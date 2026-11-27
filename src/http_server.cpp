@@ -1,0 +1,344 @@
+#include "http_server.hpp"
+#include "server_jobs.hpp"
+
+#include <httplib.h>
+
+#include <atomic>
+#include <cerrno>
+#include <charconv>
+#include <csignal>
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string_view>
+#include <sys/random.h>
+#include <system_error>
+#include <thread>
+
+namespace {
+using httplib::Request;
+using httplib::Response;
+constexpr auto upload_limit = 4 * 1024 * 1024;
+constexpr auto content_type = "application/json";
+volatile std::sig_atomic_t interrupted = 0;
+
+void interrupt(int) { interrupted = 1; }
+
+void message(Response& response, int status, const char* error) {
+    response.status = status;
+    response.set_content(std::string("{\"error\":\"") + error + "\"}", content_type);
+}
+
+void json(Response& response, const std::string& body, int status = 200) {
+    response.status = status;
+    response.set_content(body, content_type);
+}
+
+std::uint32_t number(std::string_view text) {
+    std::uint32_t result = 0;
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), result);
+    if (text.empty() || parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size()) {
+        throw std::invalid_argument("invalid numeric parameter");
+    }
+    return result;
+}
+
+std::string cookie(const Request& request) {
+    const auto header = request.get_header_value("Cookie");
+    std::string_view remaining(header);
+    while (!remaining.empty()) {
+        const auto end = remaining.find(';');
+        auto item = remaining.substr(0, end);
+        const auto start = item.find_first_not_of(" \t");
+        if (start != item.npos) {
+            constexpr std::string_view name = "image_session=";
+            item.remove_prefix(start);
+            if (item.substr(0, name.size()) == name) {
+                return std::string(item.substr(name.size()));
+            }
+        }
+        if (end == remaining.npos) {
+            break;
+        }
+        remaining.remove_prefix(end + 1);
+    }
+    return {};
+}
+
+std::string token() {
+    std::array<unsigned char, 24> data{};
+    std::size_t done = 0;
+    while (done < data.size()) {
+        const auto n = getrandom(data.data() + done, data.size() - done, 0);
+        if (n < 0 && errno == EINTR) {
+            continue;
+        }
+        if (n <= 0) {
+            throw std::runtime_error("could not create a session");
+        }
+        done += static_cast<std::size_t>(n);
+    }
+    std::string result;
+    for (const auto value : data) {
+        constexpr char digits[] = "0123456789abcdef";
+        result += digits[value >> 4];
+        result += digits[value & 15];
+    }
+    return result;
+}
+
+struct Account {
+    std::string name;
+    bool admin;
+};
+
+struct Session {
+    Account account;
+    std::chrono::steady_clock::time_point expires;
+};
+
+class Routes {
+public:
+    explicit Routes(ServerJobs& jobs) : jobs_(jobs) {}
+    void mount(httplib::Server& server, int port);
+
+private:
+    using Action = std::function<void(const Request&, Response&, const Account&)>;
+    auto guarded(Action action, bool admin = false);
+    void login(const Request& request, Response& response);
+    bool requested_job(Response& response, std::uint32_t id, const Account& account);
+    std::map<std::string, Session> sessions_;
+    ServerJobs& jobs_;
+};
+
+auto Routes::guarded(Action action, bool admin) {
+    return [this, action = std::move(action), admin](const Request& req, Response& res) {
+        std::lock_guard<std::mutex> lock(jobs_.mutex);
+        const auto found = sessions_.find(cookie(req));
+        if (found == sessions_.end() || found->second.expires <= std::chrono::steady_clock::now()) {
+            message(res, 401, "login required");
+            return;
+        }
+        if (admin && !found->second.account.admin) {
+            message(res, 403, "administrator required");
+            return;
+        }
+        try {
+            action(req, res, found->second.account);
+        } catch (const std::invalid_argument&) {
+            message(res, 400, "invalid request parameter");
+        } catch (const std::length_error&) {
+            message(res, 429, "job queue is full");
+        } catch (const std::system_error& error) {
+            if (error.code() == std::errc::no_space_on_device) {
+                message(res, 507, "disk image is full");
+            } else {
+                std::cerr << error.what() << '\n';
+                message(res, 500, "disk I/O error");
+            }
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            message(res, 500, "request failed");
+        }
+    };
+}
+
+void Routes::login(const Request& req, Response& res) {
+    std::lock_guard<std::mutex> lock(jobs_.mutex);
+    const auto name = req.get_param_value("user");
+    const auto password = req.get_param_value("password");
+    if ((name != "alice" && name != "bob" && name != "admin") || password != name + "-demo") {
+        message(res, 401, "invalid credentials");
+        return;
+    }
+    const auto now = std::chrono::steady_clock::now();
+    for (auto it = sessions_.begin(); it != sessions_.end();) {
+        if (it->second.expires <= now) {
+            it = sessions_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (sessions_.size() >= 128) {
+        message(res, 429, "too many sessions");
+        return;
+    }
+    const auto session = token();
+    sessions_.erase(cookie(req));
+    sessions_.emplace(session, Session{{name, name == "admin"}, now + std::chrono::hours(4)});
+    res.set_header("Set-Cookie", "image_session=" + session + "; HttpOnly; SameSite=Strict; Path=/");
+    json(res, std::string("{\"user\":\"") + name + "\",\"admin\":" +
+              (name == "admin" ? "true}" : "false}"));
+}
+
+bool Routes::requested_job(Response& res, std::uint32_t id, const Account& account) {
+    if (jobs_.visible(id, account.name, account.admin)) {
+        return true;
+    }
+    message(res, 404, "job not found");
+    return false;
+}
+
+void Routes::mount(httplib::Server& server, int port) {
+    const auto suffix = ":" + std::to_string(port);
+    server.set_pre_routing_handler([suffix](const Request& req, Response& res) {
+        const auto host = req.get_header_value("Host");
+        const auto origin = req.get_header_value("Origin");
+        if ((host != "127.0.0.1" + suffix && host != "localhost" + suffix) ||
+            (!origin.empty() && origin != "http://" + host)) {
+            message(res, 403, "local origin required");
+            return httplib::Server::HandlerResponse::Handled;
+        }
+        return httplib::Server::HandlerResponse::Unhandled;
+    });
+
+    server.Get("/", [](const Request&, Response& res) {
+        res.set_content("Parallel Image Processing API\nPOST /api/login\nGET /api/jobs\n",
+                        "text/plain; charset=UTF-8");
+    });
+    server.Post("/api/login", [this](const Request& req, Response& res) { login(req, res); });
+    server.Post("/api/logout", guarded([this](const Request& req, Response& res, const Account&) {
+        sessions_.erase(cookie(req));
+        res.set_header("Set-Cookie", "image_session=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/");
+        json(res, "{}");
+    }));
+    server.Get("/api/me", guarded([](const Request&, Response& res, const Account& account) {
+        json(res, "{\"user\":\"" + account.name + "\",\"admin\":" +
+                  (account.admin ? "true}" : "false}"));
+    }));
+    server.Get("/api/jobs", guarded([this](const Request&, Response& res, const Account& account) {
+        json(res, jobs_.list(account.name, account.admin));
+    }));
+    server.Post("/api/jobs", guarded([this](const Request& req, Response& res, const Account& account) {
+        const auto operation = req.get_param_value("operation");
+        const auto priority = req.get_param_value("priority");
+        if ((operation != "invert" && operation != "grayscale") ||
+            (priority != "normal" && priority != "high")) {
+            message(res, 400, "choose an operation and priority");
+            return;
+        }
+        if (req.get_header_value("Content-Type") != "application/octet-stream") {
+            message(res, 415, "use application/octet-stream for a P6 PPM");
+            return;
+        }
+        Image image{};
+        try {
+            std::istringstream stream(req.body);
+            image = decode_ppm(stream);
+        } catch (const std::runtime_error&) {
+            message(res, 422, "invalid P6 PPM image");
+            return;
+        }
+        const auto id = jobs_.submit(account.name, req.body, std::move(image),
+            operation == "grayscale" ? Operation::grayscale : Operation::invert,
+            priority == "high" ? Priority::high : Priority::normal);
+        json(res, "{\"id\":" + std::to_string(id) + '}', 202);
+    }));
+    server.Get(R"(/api/jobs/(\d+))", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (requested_job(res, id, a)) {
+            json(res, jobs_.status(id));
+        }
+    }));
+    server.Get(R"(/api/jobs/(\d+)/events)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        const auto after = req.has_param("after") ? number(req.get_param_value("after")) : 0;
+        if (requested_job(res, id, a)) {
+            json(res, jobs_.events(id, after));
+        }
+    }));
+    server.Get(R"(/api/jobs/(\d+)/result)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) {
+            return;
+        }
+        if (!jobs_.complete(id)) {
+            message(res, 409, "result is not ready");
+            return;
+        }
+        const auto data = jobs_.result(id);
+        res.set_header("Content-Disposition", "attachment; filename=job-" + std::to_string(id) + ".ppm");
+        res.set_content(std::string(data.begin(), data.end()), "image/x-portable-pixmap");
+    }));
+    server.Get(R"(/api/jobs/(\d+)/tiles/(\d+))", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) {
+            return;
+        }
+        const auto data = jobs_.tile(id, number(req.matches[2].str()));
+        if (!data) {
+            message(res, 404, "completed tile not found");
+            return;
+        }
+        res.set_content(std::string(data->begin(), data->end()), "application/octet-stream");
+    }));
+    server.Get("/api/admin/state", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.state());
+    }, true));
+    server.Get("/api/admin/events", guarded([this](const Request& req, Response& res, const Account&) {
+        const auto after = req.has_param("after") ? number(req.get_param_value("after")) : 0;
+        json(res, jobs_.events(std::nullopt, after));
+    }, true));
+    server.Post("/api/admin/terminate", guarded([this](const Request& req, Response& res, const Account&) {
+        const auto pid = number(req.get_param_value("pid"));
+        const auto id = number(req.get_param_value("job"));
+        const auto tile = number(req.get_param_value("tile"));
+        const auto attempt = number(req.get_param_value("attempt"));
+        if (pid == 0 || pid > static_cast<std::uint32_t>(std::numeric_limits<pid_t>::max()) ||
+            !jobs_.terminate(static_cast<pid_t>(pid), id, tile, attempt)) {
+            message(res, 409, "worker is no longer running this attempt");
+            return;
+        }
+        json(res, "{\"requested\":true}", 202);
+    }, true));
+}
+}
+
+void serve_http(const char* image, int port, std::chrono::milliseconds delay) {
+    ServerJobs jobs(image, delay);
+    httplib::Server server;
+    server.set_payload_max_length(upload_limit);
+    server.set_read_timeout(5);
+    server.set_write_timeout(5);
+    server.set_default_headers({{"Cache-Control", "no-store"}, {"X-Content-Type-Options", "nosniff"}});
+    if (port == 0) {
+        port = server.bind_to_any_port("127.0.0.1");
+        if (port < 0) {
+            throw std::runtime_error("cannot bind local HTTP port");
+        }
+    } else if (!server.bind_to_port("127.0.0.1", port)) {
+        throw std::runtime_error("cannot bind local HTTP port");
+    }
+    Routes routes(jobs);
+    routes.mount(server, port);
+
+    interrupted = 0;
+    const auto previous_int = std::signal(SIGINT, interrupt);
+    const auto previous_term = std::signal(SIGTERM, interrupt);
+    std::atomic<bool> done{false};
+    std::thread listener([&] {
+        server.listen_after_bind();
+        done = true;
+    });
+    auto stop = [&] {
+        server.stop();
+        listener.join();
+        std::signal(SIGINT, previous_int);
+        std::signal(SIGTERM, previous_term);
+    };
+    try {
+        std::cout << "server_ready port=" << port << '\n';
+        while (!interrupted && !done) {
+            {
+                std::lock_guard<std::mutex> lock(jobs.mutex);
+                jobs.tick();
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(3));
+        }
+    } catch (...) {
+        stop();
+        throw;
+    }
+    stop();
+}

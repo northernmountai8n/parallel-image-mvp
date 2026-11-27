@@ -1,0 +1,12 @@
+worker_ready pid=245 seq=1 time_ms=15
+worker_ready pid=246 seq=2 time_ms=15
+worker_ready pid=247 seq=3 time_ms=15
+worker_ready pid=248 seq=4 time_ms=15
+job_queued pid=0 seq=5 time_ms=15 job=2
+dispatch pid=245 seq=6 time_ms=15 job=2 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=246 seq=7 time_ms=15 job=2 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=247 seq=8 time_ms=15 job=2 tile=2 attempt=1 x=128 y=0 width=1 height=64
+dispatch pid=248 seq=9 time_ms=15 job=2 tile=3 attempt=1 x=0 y=64 width=64 height=1
+commit pid=245 seq=10 time_ms=17 job=2 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=245 seq=11 time_ms=17 job=2 tile=4 attempt=1 x=64 y=64 width=64 height=1
+image_mvp: inode image: No space left on device

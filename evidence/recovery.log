@@ -1,0 +1,44 @@
+worker_ready pid=172 seq=1 time_ms=7
+worker_ready pid=173 seq=2 time_ms=7
+worker_ready pid=174 seq=3 time_ms=7
+worker_ready pid=175 seq=4 time_ms=7
+job_queued pid=0 seq=5 time_ms=7 job=1
+dispatch pid=172 seq=6 time_ms=8 job=1 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=173 seq=7 time_ms=8 job=1 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=174 seq=8 time_ms=8 job=1 tile=2 attempt=1 x=128 y=0 width=64 height=64
+dispatch pid=175 seq=9 time_ms=8 job=1 tile=3 attempt=1 x=192 y=0 width=64 height=64
+job_queued pid=0 seq=10 time_ms=8 job=2
+commit pid=172 seq=11 time_ms=508 job=1 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=172 seq=12 time_ms=508 job=2 tile=0 attempt=1 x=0 y=0 width=64 height=64
+commit pid=173 seq=13 time_ms=508 job=1 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=173 seq=14 time_ms=508 job=2 tile=1 attempt=1 x=64 y=0 width=64 height=64
+commit pid=174 seq=15 time_ms=508 job=1 tile=2 attempt=1 x=128 y=0 width=64 height=64
+dispatch pid=174 seq=16 time_ms=508 job=2 tile=2 attempt=1 x=128 y=0 width=1 height=64
+commit pid=175 seq=17 time_ms=508 job=1 tile=3 attempt=1 x=192 y=0 width=64 height=64
+dispatch pid=175 seq=18 time_ms=508 job=2 tile=3 attempt=1 x=0 y=64 width=64 height=1
+worker_exit pid=172 seq=19 time_ms=508 job=2 tile=0 attempt=1 x=0 y=0 width=64 height=64 signal=9 exit_code=-1
+requeue pid=172 seq=20 time_ms=508 job=2 tile=0 attempt=2 x=0 y=0 width=64 height=64
+worker_ready pid=176 seq=21 time_ms=509
+dispatch pid=176 seq=22 time_ms=509 job=2 tile=4 attempt=1 x=64 y=64 width=64 height=1
+commit pid=173 seq=23 time_ms=1009 job=2 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=173 seq=24 time_ms=1009 job=2 tile=5 attempt=1 x=128 y=64 width=1 height=1
+commit pid=174 seq=25 time_ms=1009 job=2 tile=2 attempt=1 x=128 y=0 width=1 height=64
+dispatch pid=174 seq=26 time_ms=1009 job=2 tile=0 attempt=2 x=0 y=0 width=64 height=64
+commit pid=176 seq=27 time_ms=1009 job=2 tile=4 attempt=1 x=64 y=64 width=64 height=1
+dispatch pid=176 seq=28 time_ms=1009 job=1 tile=4 attempt=1 x=256 y=0 width=1 height=64
+commit pid=175 seq=29 time_ms=1009 job=2 tile=3 attempt=1 x=0 y=64 width=64 height=1
+dispatch pid=175 seq=30 time_ms=1009 job=1 tile=5 attempt=1 x=0 y=64 width=64 height=1
+commit pid=173 seq=31 time_ms=1509 job=2 tile=5 attempt=1 x=128 y=64 width=1 height=1
+dispatch pid=173 seq=32 time_ms=1509 job=1 tile=6 attempt=1 x=64 y=64 width=64 height=1
+commit pid=176 seq=33 time_ms=1509 job=1 tile=4 attempt=1 x=256 y=0 width=1 height=64
+dispatch pid=176 seq=34 time_ms=1509 job=1 tile=7 attempt=1 x=128 y=64 width=64 height=1
+commit pid=174 seq=35 time_ms=1509 job=2 tile=0 attempt=2 x=0 y=0 width=64 height=64
+dispatch pid=174 seq=36 time_ms=1509 job=1 tile=8 attempt=1 x=192 y=64 width=64 height=1
+commit pid=175 seq=37 time_ms=1509 job=1 tile=5 attempt=1 x=0 y=64 width=64 height=1
+dispatch pid=175 seq=38 time_ms=1509 job=1 tile=9 attempt=1 x=256 y=64 width=1 height=1
+commit pid=173 seq=39 time_ms=2009 job=1 tile=6 attempt=1 x=64 y=64 width=64 height=1
+commit pid=176 seq=40 time_ms=2009 job=1 tile=7 attempt=1 x=128 y=64 width=64 height=1
+commit pid=174 seq=41 time_ms=2009 job=1 tile=8 attempt=1 x=192 y=64 width=64 height=1
+commit pid=175 seq=42 time_ms=2009 job=1 tile=9 attempt=1 x=256 y=64 width=1 height=1
+image_written width=257 height=65
+image_written width=129 height=65

@@ -1,0 +1,45 @@
+worker_ready pid=324
+worker_ready pid=325
+worker_ready pid=326
+worker_ready pid=327
+dispatch pid=324 job=1 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=325 job=1 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=326 job=1 tile=2 attempt=1 x=128 y=0 width=64 height=64
+dispatch pid=327 job=1 tile=3 attempt=1 x=192 y=0 width=64 height=64
+commit pid=324 job=1 tile=0 attempt=1 x=0 y=0 width=64 height=64
+dispatch pid=324 job=1 tile=4 attempt=1 x=256 y=0 width=1 height=64
+commit pid=325 job=1 tile=1 attempt=1 x=64 y=0 width=64 height=64
+dispatch pid=325 job=1 tile=5 attempt=1 x=0 y=64 width=64 height=64
+commit pid=324 job=1 tile=4 attempt=1 x=256 y=0 width=1 height=64
+dispatch pid=324 job=1 tile=6 attempt=1 x=64 y=64 width=64 height=64
+commit pid=325 job=1 tile=5 attempt=1 x=0 y=64 width=64 height=64
+dispatch pid=325 job=1 tile=7 attempt=1 x=128 y=64 width=64 height=64
+commit pid=324 job=1 tile=6 attempt=1 x=64 y=64 width=64 height=64
+dispatch pid=324 job=1 tile=8 attempt=1 x=192 y=64 width=64 height=64
+commit pid=325 job=1 tile=7 attempt=1 x=128 y=64 width=64 height=64
+dispatch pid=325 job=1 tile=9 attempt=1 x=256 y=64 width=1 height=64
+commit pid=324 job=1 tile=8 attempt=1 x=192 y=64 width=64 height=64
+dispatch pid=324 job=1 tile=10 attempt=1 x=0 y=128 width=64 height=64
+commit pid=325 job=1 tile=9 attempt=1 x=256 y=64 width=1 height=64
+dispatch pid=325 job=1 tile=11 attempt=1 x=64 y=128 width=64 height=64
+commit pid=324 job=1 tile=10 attempt=1 x=0 y=128 width=64 height=64
+dispatch pid=324 job=1 tile=12 attempt=1 x=128 y=128 width=64 height=64
+commit pid=325 job=1 tile=11 attempt=1 x=64 y=128 width=64 height=64
+dispatch pid=325 job=1 tile=13 attempt=1 x=192 y=128 width=64 height=64
+commit pid=324 job=1 tile=12 attempt=1 x=128 y=128 width=64 height=64
+dispatch pid=324 job=1 tile=14 attempt=1 x=256 y=128 width=1 height=64
+commit pid=325 job=1 tile=13 attempt=1 x=192 y=128 width=64 height=64
+dispatch pid=325 job=1 tile=15 attempt=1 x=0 y=192 width=64 height=1
+commit pid=324 job=1 tile=14 attempt=1 x=256 y=128 width=1 height=64
+dispatch pid=324 job=1 tile=16 attempt=1 x=64 y=192 width=64 height=1
+commit pid=325 job=1 tile=15 attempt=1 x=0 y=192 width=64 height=1
+dispatch pid=325 job=1 tile=17 attempt=1 x=128 y=192 width=64 height=1
+commit pid=326 job=1 tile=2 attempt=1 x=128 y=0 width=64 height=64
+dispatch pid=326 job=1 tile=18 attempt=1 x=192 y=192 width=64 height=1
+commit pid=324 job=1 tile=16 attempt=1 x=64 y=192 width=64 height=1
+dispatch pid=324 job=1 tile=19 attempt=1 x=256 y=192 width=1 height=1
+commit pid=325 job=1 tile=17 attempt=1 x=128 y=192 width=64 height=1
+commit pid=324 job=1 tile=19 attempt=1 x=256 y=192 width=1 height=1
+commit pid=326 job=1 tile=18 attempt=1 x=192 y=192 width=64 height=1
+commit pid=327 job=1 tile=3 attempt=1 x=192 y=0 width=64 height=64
+image_written width=257 height=193

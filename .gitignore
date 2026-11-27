@@ -1,0 +1,6 @@
+/build/
+/demo-output/
+__pycache__/
+*.img
+*.vhdx
+*.cookies
