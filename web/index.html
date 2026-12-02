@@ -1275,6 +1275,7 @@
       normQ: [],
       events: [],
       eventCursor: 0,
+      jobHistory: new Map(),
       fsData: null,
       lruBench: null,
       policyBench: null,
@@ -1318,7 +1319,9 @@
       if (nextTok() !== 'P6') throw new Error('Not P6 PPM');
       const w = parseInt(nextTok(), 10), h = parseInt(nextTok(), 10), maxv = parseInt(nextTok(), 10);
       if (!w || !h || maxv !== 255) throw new Error('Unsupported PPM header');
-      pos++; // single whitespace separator
+      pos++; // single whitespace separator; subsequent whitespace may be a pixel
+      if (!Number.isSafeInteger(w*h) || w < 1 || h < 1 || bytes.length-pos !== w*h*3)
+        throw new Error('PPM pixel length does not match dimensions');
       const rgba = new Uint8ClampedArray(w * h * 4);
       for (let i = 0, j = 0; j < w * h * 3 && pos + j + 2 < bytes.length; i += 4, j += 3) {
         rgba[i] = bytes[pos + j]; rgba[i + 1] = bytes[pos + j + 1]; rgba[i + 2] = bytes[pos + j + 2]; rgba[i + 3] = 255;
@@ -1422,13 +1425,29 @@
       return res.arrayBuffer();
     }
 
+    let pollVersion = 0;
+    let pollBusy = false;
+    function resetLiveData() {
+      ++pollVersion;
+      pollBusy = false;
+      state.jobHistory.clear();
+      state.eventCursor = 0;
+      state.events = [];
+      state.jobs = [];
+      state.activeTiles = [];
+      state.activeJobId = null;
+      state.retiredPids = [];
+      state.workers = [];
+      state.highQ = []; state.normQ = [];
+      state.inputImages = new Map();
+      state.tilePixels = new Map();
+    }
     async function liveLogin(user, pass) {
       const body = new URLSearchParams({ user, password: pass });
       const me = await api('/api/login', { method: 'POST', body });
       state.user = me.user;
       state.isAdmin = !!me.admin;
-      state.eventCursor = 0;
-      state.events = [];
+      resetLiveData();
       updateAuthUI();
       await pollLive();
       if (state.isAdmin) await refreshStorageData();
@@ -1436,19 +1455,25 @@
 
     async function pollLive() {
       if (!state.live || !state.user) return;
+      const version = ++pollVersion;
+      pollBusy = true;
       try {
         const jobs = await api('/api/jobs');
+        if (version !== pollVersion) return;
         state.jobs = jobs;
         if (!state.activeJobId && jobs.length) state.activeJobId = jobs[jobs.length - 1].id;
         if (state.activeJobId && !jobs.some(j => j.id === state.activeJobId)) {
           state.activeJobId = jobs.length ? jobs[jobs.length - 1].id : null;
         }
         if (state.activeJobId) {
-          const detail = await api(`/api/jobs/${state.activeJobId}`);
+          const id = state.activeJobId;
+          const detail = await api(`/api/jobs/${id}`);
+          if (version !== pollVersion) return;
           state.activeTiles = detail.tiles;
+          const inputs = state.inputImages, pixels = state.tilePixels;
           if (!state.inputImages.has(state.activeJobId)) {
             api(`/api/jobs/${state.activeJobId}/input`).then(buf => {
-              state.inputImages.set(state.activeJobId, decodeP6PPM(buf));
+              inputs.set(id, decodeP6PPM(buf));
               renderCanvas();
             }).catch(() => {});
           }
@@ -1457,21 +1482,22 @@
             if (t.status === 'completed' && !state.tilePixels.has(key)) {
               state.tilePixels.set(key, 'loading');
               api(`/api/jobs/${state.activeJobId}/tiles/${t.tile}`).then(buf => {
-                state.tilePixels.set(key, rgbToImageData(buf, t.width, t.height));
+                pixels.set(key, rgbToImageData(buf, t.width, t.height));
                 renderCanvas();
-              }).catch(() => state.tilePixels.delete(key));
+              }).catch(() => pixels.delete(key));
             }
           }
-          if (!state.isAdmin) {
-            const ev = await api(`/api/jobs/${state.activeJobId}/events?after=${state.eventCursor}`);
-            if (ev.events.length) {
-              state.events.push(...ev.events);
-              state.eventCursor = ev.cursor;
-            }
-          }
+          const history = state.jobHistory.get(id) || { cursor: 0, events: [] };
+          const ev = await api(`/api/jobs/${id}/events?after=${history.cursor}`);
+          if (version !== pollVersion) return;
+          history.events.push(...ev.events);
+          history.cursor = ev.cursor;
+          state.jobHistory.set(id, history);
+          if (!state.isAdmin) state.events = history.events;
         }
         if (state.isAdmin) {
           const st = await api('/api/admin/state');
+          if (version !== pollVersion) return;
           state.workers = st.workers;
           state.highQ = st.high;
           state.normQ = st.normal;
@@ -1483,6 +1509,7 @@
           document.querySelectorAll('[data-wcnt]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.wcnt) === st.worker_count));
 
           const ev = await api(`/api/admin/events?after=${state.eventCursor}`);
+          if (version !== pollVersion) return;
           if (ev.events.length) {
             for (const e of ev.events) {
               if (e.type === 'worker_exit' && !state.retiredPids.includes(e.pid)) state.retiredPids.push(e.pid);
@@ -1493,12 +1520,14 @@
           }
         }
         renderAll();
+        if (document.getElementById('tileDrawer').classList.contains('open')) renderTileDrawer();
       } catch (err) {
+        if (version !== pollVersion) return;
         if (String(err.message).includes('login')) {
           state.user = null;
           updateAuthUI();
         }
-      }
+      } finally { if (version === pollVersion) pollBusy = false; }
     }
 
     /* -------------------- OFFLINE SIMULATOR (WHEN OPENED AS FILE://) -------------------- */
@@ -1957,7 +1986,7 @@
       }
     }
 
-    function downloadActive(fmt) {
+    async function downloadActive(fmt) {
       const j = getActiveJob();
       if (!j || j.status !== 'completed') { toast('作业完成后可下载'); return; }
       if (fmt === 'ppm' && state.live) {
@@ -1966,6 +1995,21 @@
       }
       const c = document.createElement('canvas'); c.width = j.width; c.height = j.height;
       const ctx = c.getContext('2d');
+      if (state.live) {
+        try {
+          const img = decodeP6PPM(await api(`/api/jobs/${j.id}/result`));
+          if (img.width !== j.width || img.height !== j.height) throw new Error('成图尺寸不匹配');
+          ctx.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+          const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('PNG 编码失败');
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url; link.download = `job-${j.id}.png`; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          toast(`↓ 已导出 job-${j.id}.png`);
+          return;
+        } catch (err) { toast('PNG 下载失败：' + err.message); return; }
+      }
       for (const t of state.activeTiles) {
         const px = state.tilePixels.get(`${j.id}:${t.tile}`);
         if (px && px !== 'loading') ctx.putImageData(px, t.x, t.y);
@@ -2054,6 +2098,7 @@
     async function restoreBackup(name) {
       if (state.live && state.isAdmin) {
         const res = await api('/api/admin/backups/restore', { method:'POST', body: new URLSearchParams({ name }) });
+        resetLiveData();
         document.getElementById('backupStatusMsg').textContent = `✓ 已恢复快照 ${res.name} (checksum=${res.checksum.slice(0,16)}...)，已自动验证 ${res.verified_jobs} 项已完成作业完整无损！`;
         await pollLive(); await refreshStorageData();
       } else {
@@ -2100,6 +2145,7 @@
     }
     async function doLogout() {
       if (state.live) { try { await api('/api/logout', { method:'POST' }); } catch (_) {} }
+      if (state.live) resetLiveData();
       state.user = null; state.isAdmin = false; updateAuthUI(); closeOverlays();
       toast('已注销会话，请重新登录');
     }
@@ -2418,7 +2464,8 @@
         <div class="kpi-card"><div class="kpi-label">坐标与尺寸</div><div class="mono" style="font-weight:700;">(${t.x}, ${t.y}) · ${t.width}×${t.height}</div></div>
         <div class="kpi-card"><div class="kpi-label">最近 PID / 状态</div><div class="mono" style="font-weight:700;">${t.pid ? 'PID ' + t.pid : '待派发'} · ${t.status}</div></div>`;
       document.getElementById('tdKillBtn').style.display = (t.status === 'running' && state.isAdmin) ? 'inline-flex' : 'none';
-      const hist = state.events.filter(e => e.job === job.id && e.tile === t.tile);
+      const records = state.live ? (state.jobHistory.get(job.id)?.events || []) : state.events;
+      const hist = records.filter(e => e.job === job.id && e.tile === t.tile);
       document.getElementById('tdChain').innerHTML = hist.length ? hist.map(h => {
         const cls = h.type==='worker_exit'?'killed':h.type==='requeue'?'requeue':h.type==='commit'?'commit':'';
         return `<div class="chain-node ${cls}">
@@ -2727,7 +2774,7 @@
             updateAuthUI();
             await pollLive();
             if (state.isAdmin) await refreshStorageData();
-            setInterval(pollLive, 260);
+            setInterval(() => { if (!pollBusy) pollLive(); }, 260);
             return;
           }
         } catch (_) {}

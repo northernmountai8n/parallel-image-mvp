@@ -1,0 +1,53 @@
+UpdateCTestConfiguration  from :/project/build/DartConfiguration.tcl
+Parse Config file:/project/build/DartConfiguration.tcl
+Test project /project/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: image_mvp_smoke
+
+1: Test command: /usr/bin/python3.12 "/project/tests/smoke.py" "/project/build/image_mvp" "/project/build/demo-output"
+1: Working Directory: /project/build
+1: Test timeout computed to be: 20
+1: PASS: 4 worker PIDs, 20 tiles, 1x1 corner, exact serial match, tiny and truncated input
+1/5 Test #1: image_mvp_smoke ..................   Passed    0.06 sec
+test 2
+    Start 2: image_mvp_scheduling
+
+2: Test command: /usr/bin/python3.12 "-B" "/project/tests/scheduling.py" "/project/build/image_mvp" "/project/build/scheduling-output"
+2: Working Directory: /project/build
+2: Test timeout computed to be: 25
+2: PASS: non-preemptive priority, real SIGKILL recovery, unique commits, serial matches, grayscale
+2/5 Test #2: image_mvp_scheduling .............   Passed    2.07 sec
+test 3
+    Start 3: image_mvp_storage
+
+3: Test command: /usr/bin/python3.12 "-B" "/project/tests/storage.py" "/project/build/image_mvp" "/project/build/storage-output"
+3: Working Directory: /project/build
+3: Test timeout computed to be: 30
+3: PASS: inode layout, nested paths, block reuse, exclusive mount, ENOSPC rollback, reopened export
+3/5 Test #3: image_mvp_storage ................   Passed    0.16 sec
+test 4
+    Start 4: image_mvp_network
+
+4: Test command: /usr/bin/python3.12 "-B" "/project/tests/network.py" "/project/build/image_mvp" "/project/build/network-output"
+4: Working Directory: /project/build
+4: Test timeout computed to be: 40
+4: PASS: independent sessions, concurrent uploads, live priority, admin recovery, permission checks, exact restart downloads, disk exhaustion
+4/5 Test #4: image_mvp_network ................   Passed    3.54 sec
+test 5
+    Start 5: image_mvp_extensions
+
+5: Test command: /usr/bin/python3.12 "-B" "/project/tests/extensions.py" "/project/build/image_mvp" "/project/build/extensions-output"
+5: Working Directory: /project/build
+5: Test timeout computed to be: 50
+5: PASS: web UI, Halo convolutions, serial verify, dynamic scaling, LRU cache, backup/restore, policy bench, server crash resume
+5/5 Test #5: image_mvp_extensions .............   Passed    2.58 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   8.44 sec
