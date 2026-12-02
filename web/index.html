@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TileOS — 并行图像处理与故障恢复系统</title>
+  <style>
+    :root {
+      --bg-app: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #eef2f6;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --high: #ea580c;
+      --high-soft: #fff7ed;
+      --high-border: #fed7aa;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-w: 226px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b0f17;
+      --bg-surface: #111827;
+      --bg-subtle: #161f30;
+      --bg-muted: #1e293b;
+      --border: #232f42;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #0f172a;
+
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.35);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --warning-border: rgba(245, 158, 11, 0.35);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(239, 68, 68, 0.38);
+      --high: #f97316;
+      --high-soft: rgba(249, 115, 22, 0.15);
+      --high-border: rgba(249, 115, 22, 0.38);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-muted); }
+
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 5px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-secondary);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    /* ==================== SIDEBAR ==================== */
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--bg-surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px 12px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--text-primary);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 5px; flex-shrink: 0;
+    }
+    .brand-mark span { border-radius: 1.5px; background: var(--text-inverse); }
+    .brand-mark span:nth-child(2) { background: var(--accent); }
+    .brand-mark span:nth-child(3) { background: var(--success); }
+    .brand-mark span:nth-child(4) { background: var(--high); }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 10.5px; color: var(--text-muted); }
+
+    .nav-group { margin-bottom: 18px; }
+    .nav-group-label {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--text-muted); padding: 0 10px 6px; text-transform: uppercase;
+    }
+    .nav-item {
+      width: 100%; border: none; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 13px; font-weight: 500; padding: 8px 10px;
+      border-radius: 8px; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; transition: all 0.14s ease; margin-bottom: 2px; text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 9px; }
+    .nav-right { display: flex; align-items: center; gap: 5px; }
+    .nav-dot {
+      font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: var(--bg-muted); color: var(--text-muted);
+    }
+    .nav-item.active .nav-dot { background: var(--accent); color: #fff; }
+
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .mode-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: 8px; background: var(--bg-subtle);
+      border: 1px solid var(--border); font-size: 11px; color: var(--text-secondary);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block; margin-right: 6px; }
+    .live-dot.crashed { background: var(--danger); }
+
+    .role-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      background: var(--bg-subtle); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .role-btn {
+      border: none; background: transparent; color: var(--text-muted); font-size: 11.5px;
+      font-weight: 500; padding: 5px 4px; border-radius: 5px; cursor: pointer; transition: all 0.14s;
+    }
+    .role-btn.active { background: var(--bg-surface); color: var(--text-primary); font-weight: 650; box-shadow: var(--shadow-xs); }
+
+    /* ==================== MAIN SHELL ==================== */
+    .shell-main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+    .topbar {
+      height: 56px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .page-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .page-heading h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+    .page-heading span { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+      border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border);
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .delay-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 8px; background: var(--bg-subtle); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--text-secondary);
+    }
+    .delay-pill input { width: 62px; accent-color: var(--accent); cursor: pointer; }
+
+    .content-scroll { flex: 1; overflow-y: auto; padding: 22px 24px 36px; }
+    .content-inner { max-width: 1320px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.16s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ==================== SHARED CONTROLS ==================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-primary); transition: all 0.14s ease; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-high { background: var(--high-soft); border-color: var(--high-border); color: var(--high); }
+    .btn-high:hover:not(:disabled) { background: var(--high); border-color: var(--high); color: #fff; }
+    .btn-success { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .btn-success:hover:not(:disabled) { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-muted); color: var(--text-primary); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent;
+    }
+    .badge-high { background: var(--high-soft); color: var(--high); border-color: var(--high-border); }
+    .badge-normal { background: var(--bg-muted); color: var(--text-secondary); }
+    .badge-running { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .badge-completed { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .badge-retry { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+    .badge-failed { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 18px; }
+
+    .subtabs {
+      display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 18px; box-shadow: var(--shadow-xs);
+    }
+    .subtab {
+      border: none; background: transparent; color: var(--text-secondary);
+      font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 7px 14px;
+      border-radius: 7px; cursor: pointer; transition: all 0.14s;
+    }
+    .subtab:hover { color: var(--text-primary); }
+    .subtab.active { background: var(--text-primary); color: var(--text-inverse); font-weight: 600; }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; animation: fadeUp 0.15s ease; }
+
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1024px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* ==================== WORKSPACE ==================== */
+    .workspace-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .workspace-layout { grid-template-columns: 1fr; } }
+    .job-list { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 210px); overflow-y: auto; }
+    .job-card {
+      border: 1px solid var(--border); background: var(--bg-surface);
+      border-radius: 10px; padding: 12px 13px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .job-card:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .job-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent-border); }
+    .progress-bar { height: 5px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
+    .progress-fill.done { background: var(--success); }
+
+    .canvas-stage {
+      background: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+      background-size: 20px 20px; min-height: 430px; display: flex;
+      align-items: center; justify-content: center; padding: 26px; position: relative;
+    }
+    .canvas-frame {
+      position: relative; display: inline-block; border-radius: 10px; overflow: hidden;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border-strong); background: #0f172a; user-select: none;
+    }
+    #tileCanvas { display: block; max-width: 100%; height: auto; cursor: pointer; image-rendering: pixelated; }
+    .curtain-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: none; pointer-events: none; }
+    .curtain-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #0f172a;
+      font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35); pointer-events: auto; cursor: ew-resize;
+    }
+    .canvas-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+
+    /* ==================== DRAWERS & MODALS ==================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(2px);
+      z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 92vw;
+      background: var(--bg-surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      z-index: 70; transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+    .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+    .modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -48%) scale(0.97);
+      width: 560px; max-width: 92vw; max-height: 85vh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); z-index: 80; opacity: 0; pointer-events: none; transition: all 0.18s ease;
+    }
+    .modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .text-input {
+      width: 100%; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 13px;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: 10px; padding: 15px;
+      text-align: center; background: var(--bg-subtle); cursor: pointer; transition: all 0.14s;
+    }
+    .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary);
+      padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      cursor: pointer; text-align: center; transition: all 0.14s;
+    }
+    .chip-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .chip-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 650; }
+    .chip-btn.active-high { background: var(--high-soft); border-color: var(--high); color: var(--high); font-weight: 650; }
+
+    .chain { position: relative; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .chain::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+    .chain-node { position: relative; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .chain-node::before { content: ""; position: absolute; left: -18px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-surface); }
+    .chain-node.killed { border-color: var(--danger-border); background: var(--danger-soft); }
+    .chain-node.killed::before { background: var(--danger); }
+    .chain-node.requeue::before { background: var(--warning); }
+    .chain-node.commit { border-color: var(--success-border); }
+    .chain-node.commit::before { background: var(--success); }
+
+    /* ==================== SCHEDULER ==================== */
+    .worker-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .worker-card.busy { border-color: var(--accent-border); box-shadow: 0 0 0 1px var(--accent-soft); }
+    .worker-card.hung { border-color: var(--warning-border); background: var(--warning-soft); }
+    .queue-strip {
+      display: flex; align-items: center; gap: 7px; padding: 10px 12px; min-height: 54px;
+      border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border); overflow-x: auto;
+    }
+    .queue-strip.high { background: var(--high-soft); border-color: var(--high-border); }
+    .q-tok {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 7px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .q-tok.head { border-color: var(--high); box-shadow: 0 0 0 2px var(--high-border); }
+    .q-tok.retry { border-color: var(--warning); background: var(--warning-soft); }
+
+    .gantt-row { display: grid; grid-template-columns: 108px minmax(480px, 1fr); align-items: center; gap: 12px; margin-bottom: 9px; }
+    .gantt-lane { position: relative; height: 30px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .gantt-bar {
+      position: absolute; top: 3px; bottom: 3px; border-radius: 5px; padding: 0 6px;
+      font-size: 10.5px; font-weight: 650; color: #fff; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; white-space: nowrap; overflow: hidden;
+    }
+    .gantt-bar.norm { background: #3b82f6; }
+    .gantt-bar.high { background: #ea580c; }
+    .gantt-bar.killed { background: repeating-linear-gradient(45deg, #dc2626, #dc2626 5px, #b91c1c 5px, #b91c1c 10px); }
+    .gantt-bar.retry { box-shadow: inset 0 0 0 1.5px #fde047; }
+    .gantt-vline { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--high); z-index: 3; }
+
+    details.calm-details { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    details.calm-details summary {
+      padding: 13px 18px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+      display: flex; align-items: center; justify-content: space-between; list-style: none;
+    }
+    details.calm-details summary::-webkit-details-marker { display: none; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.clean-table th { text-align: left; padding: 9px 14px; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+    table.clean-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+
+    /* ==================== STORAGE & LABS ==================== */
+    .bitmap-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px; margin: 14px 0; }
+    .blk { aspect-ratio: 1; border-radius: 2.5px; background: var(--bg-muted); transition: transform 0.1s; cursor: pointer; }
+    .blk:hover { transform: scale(1.3); outline: 1.5px solid var(--text-primary); z-index: 2; }
+    .blk.sb { background: #0f172a; }
+    .blk.meta { background: #6366f1; }
+    .blk.used { background: #3b82f6; }
+    .blk.j2 { background: #ea580c; }
+    .blk.res { background: #eab308; }
+
+    .fs-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; color: var(--text-secondary);
+    }
+    .fs-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .fs-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .lru-strip { display: flex; gap: 6px; overflow-x: auto; padding: 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; margin: 12px 0; }
+    .lru-cell { flex-shrink: 0; width: 58px; padding: 6px 4px; border-radius: 7px; background: var(--bg-surface); border: 1px solid var(--border); text-align: center; font-size: 11px; }
+    .lru-cell.mru { border-color: var(--success); background: var(--success-soft); }
+    .lru-cell.lru { border-color: var(--warning); background: var(--warning-soft); }
+
+    .mini-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 280px; }
+    .mini-cell { height: 32px; border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); }
+    .mini-cell.saved { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .mini-cell.lost { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .mini-cell.resumed { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    .rbac-notice {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 16px; border-radius: 10px; margin-bottom: 16px;
+      background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning); font-size: 12.5px;
+    }
+    .rbac-notice.show { display: flex; }
+
+    .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: 390px; }
+    .toast { background: var(--text-primary); color: var(--text-inverse); padding: 11px 15px; border-radius: 10px; font-size: 12.5px; box-shadow: var(--shadow-lg); animation: fadeUp 0.18s ease; }
+
+    .seam-canvas { border-radius: 8px; border: 1px solid var(--border-strong); image-rendering: pixelated; width: 100%; height: auto; display: block; }
+    .shortcut-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .shortcut-row:last-child { border-bottom: none; }
+
+    /* Live Process Activity Strip on Workspace + Step-by-step bar */
+    .live-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 14px; margin-bottom: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-xs);
+    }
+    .worker-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .w-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 9px; border-radius: 7px; font-size: 11.5px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .w-pill.busy { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+    .w-pill.high-busy { background: var(--high-soft); border-color: var(--high-border); color: var(--high); font-weight: 600; }
+    .w-pill.hung { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning); font-weight: 600; }
+    .w-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+    .w-pill.busy .w-pill-dot { background: var(--accent); box-shadow: 0 0 0 2px var(--accent-border); }
+    .w-pill.high-busy .w-pill-dot { background: var(--high); box-shadow: 0 0 0 2px var(--high-border); }
+    .w-pill.hung .w-pill-dot { background: var(--warning); }
+    .w-kill-x {
+      border: none; background: transparent; color: var(--danger); font-weight: 700;
+      cursor: pointer; font-size: 11px; padding: 0 2px; border-radius: 3px;
+    }
+    .w-kill-x:hover { background: var(--danger); color: #fff; }
+
+    /* Auto-Showcase Presenter HUD (ONLY visible while running!) */
+    .showcase-hud {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120%);
+      width: 680px; max-width: calc(100vw - 32px);
+      background: var(--text-primary); color: var(--text-inverse);
+      border-radius: 14px; padding: 13px 16px; box-shadow: var(--shadow-lg);
+      z-index: 88; opacity: 0; pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .showcase-hud.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .hud-progress { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; margin-top: 9px; }
+    .hud-progress-fill { height: 100%; background: #38bdf8; transition: width 0.3s ease; }
+    .hud-btn {
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+      color: var(--text-inverse); padding: 4px 10px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .hud-btn:hover { background: rgba(255,255,255,0.22); }
+    .step-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; margin-bottom: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div>
+          <div class="brand-name">TileOS</div>
+          <div class="brand-tag">并行图像与故障恢复</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">核心系统</div>
+        <button class="nav-item active" data-view="workspace" onclick="switchView('workspace')">
+          <span class="nav-left"><span>▣</span> 画布工作台</span>
+          <span class="nav-right"><span class="nav-dot mono" id="navJobCount">0</span><kbd>1</kbd></span>
+        </button>
+        <button class="nav-item" data-view="scheduler" onclick="switchView('scheduler')">
+          <span class="nav-left"><span>⚡</span> 调度与进程</span>
+          <span class="nav-right"><span class="nav-dot mono" id="navWorkerCount">4</span><kbd>2</kbd></span>
+        </button>
+        <button class="nav-item" data-view="storage" onclick="switchView('storage')">
+          <span class="nav-left"><span>⛁</span> 存储与文件系统</span>
+          <kbd>3</kbd>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">拓展实验室</div>
+        <button class="nav-item" data-view="labs" onclick="switchView('labs')">
+          <span class="nav-left"><span>▤</span> 策略与性能基准</span>
+          <kbd>4</kbd>
+        </button>
+        <button class="nav-item" data-view="faults" onclick="switchView('faults')">
+          <span class="nav-left"><span>✦</span> 容错注入与续跑</span>
+          <kbd>5</kbd>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="mode-pill">
+        <span><span class="live-dot" id="liveDot"></span><span id="backendModeLabel">检测中...</span></span>
+        <div class="row" style="gap:4px;">
+          <button class="btn-xs btn-ghost" onclick="openShortcutModal()" title="快捷键演示速查 (?)">?</kbd></button>
+          <button class="btn-xs btn-ghost" onclick="toggleTheme()" id="themeBtn" title="切换亮色 / 暗黑主题">☀</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="between" style="font-size:10.5px; color:var(--text-muted); margin-bottom:5px; padding:0 2px;">
+          <span id="sessionUserLabel">未登录</span>
+          <button class="btn-xs btn-ghost" style="padding:0 4px;" onclick="openLoginModal()">手动登录</button>
+        </div>
+        <div class="role-row" title="一键快速切换演示账号 (Alt+1 / Alt+2 / Alt+3)">
+          <button class="role-btn" data-role="alice" onclick="switchAccount('alice')">alice</button>
+          <button class="role-btn" data-role="bob" onclick="switchAccount('bob')">bob</button>
+          <button class="role-btn active" data-role="admin" onclick="switchAccount('admin')">admin</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN SHELL ==================== -->
+  <div class="shell-main">
+    <header class="topbar">
+      <div class="page-heading">
+        <h1 id="pageTitle">画布工作台</h1>
+        <span id="pageSubtitle">支持全手动操作与键盘快捷键演示（按 ? 查看速查表）</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill mono">
+          <span id="topWorkerPill">4 Workers</span>
+          <span style="opacity:0.3;">|</span>
+          <span id="topQueuePill">高优 0 · 普通 0</span>
+        </div>
+
+        <div class="delay-pill" title="快捷键 D 在 600ms 演示延时与 0ms 基准间切换">
+          <span>延时</span>
+          <input type="range" id="delaySlider" min="0" max="1200" step="100" value="500" oninput="onDelayInput(this.value)" onchange="applyDelayToBackend(this.value)" />
+          <span class="mono" id="delayLabel">500ms</span>
+        </div>
+
+        <button class="btn btn-sm btn-success" id="autoShowcaseBtn" onclick="toggleAutoShowcase()" title="快捷键 A：无需反复点击，自动串联演示高优插队、SIGKILL 故障接力、画布履历与串行校验">
+          ▶ 一键演示 <kbd>A</kbd>
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="injectFault('sigkill', false)" title="快捷键 K：立即向当前忙进程发送 SIGKILL(9)">
+          ✕ 杀进程 <kbd>K</kbd>
+        </button>
+        <button class="btn btn-sm btn-primary" onclick="openSubmitDrawer(false)" title="快捷键 N：手动新建或分步提交作业">
+          ＋ 提交 <kbd>N</kbd>
+        </button>
+        <button class="btn btn-sm btn-ghost" onclick="openShortcutModal()" title="打开快捷键速查表 (?)">
+          <kbd>?</kbd>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-scroll">
+      <div class="content-inner">
+
+        <!-- ==================== VIEW 1: WORKSPACE ==================== -->
+        <section id="view-workspace" class="view active">
+          <!-- Slim Live Worker Process Strip + Step-by-Step Quick Controls -->
+          <div class="live-strip">
+            <div class="worker-pills" id="workspaceWorkerPills"></div>
+            <div class="row" style="gap:6px;">
+              <span class="muted" style="font-size:11.5px;">分步演示：</span>
+              <button class="btn btn-xs" onclick="stepSubmitNormal()">① 交普通作业</button>
+              <button class="btn btn-xs btn-high" onclick="stepSubmitHigh()">② 插高优作业</button>
+              <button class="btn btn-xs btn-danger" onclick="injectFault('sigkill', false)">③ SIGKILL 忙进程</button>
+            </div>
+          </div>
+
+          <div class="workspace-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">作业队列</div>
+                  <div class="card-sub" id="jobScopeSub">管理员 · 全部作业</div>
+                </div>
+                <button class="btn btn-xs" onclick="openSubmitDrawer(true)">批量提交</button>
+              </div>
+              <div class="card-body" style="padding:12px;">
+                <div class="job-list" id="jobList"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">
+                    <span id="canvasTitle">请选择或提交作业</span>
+                    <span class="badge badge-normal" id="canvasPrio" style="display:none;">NORMAL</span>
+                    <span class="badge badge-completed" id="canvasStatus" style="display:none;">已完成</span>
+                  </div>
+                  <div class="card-sub mono" id="canvasMeta">上传 PNG/JPG/PPM 或按 N 新建作业，按 P 体验高优插队</div>
+                </div>
+
+                <div class="row" style="gap:6px;">
+                  <button class="btn btn-xs btn-high" id="boostJobBtn" style="display:none;" onclick="boostActiveJob()" title="快捷键 B">▲ 提权 <kbd>B</kbd></button>
+                  <button class="btn btn-xs" id="pauseJobBtn" style="display:none;" onclick="togglePauseJob()" title="快捷键 Space">⏸ 暂停</button>
+                  <button class="btn btn-xs btn-danger" id="deleteJobBtn" style="display:none;" onclick="deleteActiveJob()">✕ 删除回收</button>
+                  <button class="btn btn-sm btn-success" onclick="verifyActiveJob()" title="快捷键 V">✓ 校验 <kbd>V</kbd></button>
+                  <button class="btn btn-sm" onclick="downloadActive('ppm')">↓ PPM</button>
+                  <button class="btn btn-sm" onclick="downloadActive('png')">↓ PNG</button>
+                </div>
+              </div>
+
+              <div class="between" style="padding:10px 18px; background:var(--bg-subtle); border-bottom:1px solid var(--border);">
+                <div class="row" style="gap:6px;">
+                  <button class="btn btn-xs" id="modeTiles" onclick="setCanvasMode('tiles')">实时图块</button>
+                  <button class="btn btn-xs" id="modeOrig" onclick="setCanvasMode('original')">原图</button>
+                  <button class="btn btn-xs" id="modeCompare" onclick="setCanvasMode('compare')" title="快捷键 C">◫ 卷帘对比</button>
+                </div>
+                <div class="row" style="gap:12px;">
+                  <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:var(--text-secondary);">
+                    <input type="checkbox" id="showGridCheck" checked onchange="renderCanvas()" /> 网格与 PID (<kbd>G</kbd>)
+                  </label>
+                  <span class="badge badge-completed mono" id="verifyBadge" style="display:none;">0 byte diff</span>
+                </div>
+              </div>
+
+              <div class="canvas-stage">
+                <div class="canvas-frame" id="canvasFrame">
+                  <canvas id="tileCanvas" width="520" height="360"></canvas>
+                  <div class="curtain-line" id="curtainLine" style="left:50%;">
+                    <div class="curtain-knob" id="curtainKnob">⇄</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="canvas-footer">
+                <div class="row" style="gap:14px;">
+                  <span><span class="swatch" style="background:#cbd5e1;"></span>等待</span>
+                  <span><span class="swatch" style="background:#2563eb;"></span>计算中</span>
+                  <span><span class="swatch" style="background:#059669;"></span>已提交真实像素</span>
+                  <span><span class="swatch" style="background:#d97706;"></span>故障重试 (↻)</span>
+                </div>
+                <button class="btn btn-xs" onclick="openTileDrawer()" title="快捷键 T">单块履历 <kbd>T</kbd> →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: SCHEDULER ==================== -->
+        <section id="view-scheduler" class="view">
+          <div class="rbac-notice" id="schedRbac">
+            <span>🔒 当前为普通用户（<strong id="schedUserLabel">alice</strong>），仅管理员可查看全局队列、调整策略或终止 Worker。</span>
+            <button class="btn btn-xs btn-primary" onclick="switchAccount('admin')">切换为 admin (Alt+3)</button>
+          </div>
+
+          <!-- Step-by-Step + One-Click Process Scheduling Control Bar -->
+          <div class="step-bar">
+            <div class="row" style="gap:7px;">
+              <strong style="font-size:12.5px;">调度过程控制：</strong>
+              <button class="btn btn-xs" onclick="stepSubmitNormal()">① 分步交普通作业</button>
+              <button class="btn btn-xs btn-high" onclick="stepSubmitHigh()">② 分步插高优作业</button>
+              <button class="btn btn-xs btn-danger" onclick="injectFault('sigkill', false)">③ SIGKILL 忙进程 <kbd>K</kbd></button>
+              <button class="btn btn-xs" onclick="injectFault('hang', false)">④ 看门狗假死 <kbd>W</kbd></button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-xs btn-high" onclick="runPriorityDemo(false)">⚡ 两步连发插队 <kbd>P</kbd></button>
+              <button class="btn btn-xs btn-success" onclick="toggleAutoShowcase()">▶ 一键全自动展示 <kbd>A</kbd></button>
+            </div>
+          </div>
+
+          <div class="between" style="margin-bottom:12px;">
+            <div>
+              <strong style="font-size:14px;">真实工作进程池 (Linux posix_spawn + Unix Socket)</strong>
+              <span class="muted" style="margin-left:8px; font-size:12px;">手动点击卡片 SIGKILL 或按 <kbd>K</kbd> 强杀忙进程</span>
+            </div>
+            <div class="row" style="gap:8px;">
+              <span class="muted" style="font-size:12px;">策略:</span>
+              <select id="policySelect" class="btn btn-xs" onchange="changePolicy(this.value)">
+                <option value="strict_priority">严格双优先级</option>
+                <option value="fifo">纯 FIFO</option>
+                <option value="aging">优先级+Aging老化</option>
+                <option value="sjf">短作业优先 SJF</option>
+              </select>
+              <span class="muted" style="font-size:12px;">进程数:</span>
+              <button class="btn btn-xs" data-wcnt="2" onclick="scaleWorkers(2)">2</button>
+              <button class="btn btn-xs btn-primary" data-wcnt="4" onclick="scaleWorkers(4)">4</button>
+              <button class="btn btn-xs" data-wcnt="6" onclick="scaleWorkers(6)">6</button>
+              <button class="btn btn-xs" data-wcnt="8" onclick="scaleWorkers(8)">8</button>
+            </div>
+          </div>
+
+          <div class="grid-4" id="workerGrid" style="margin-bottom:18px;"></div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div class="card-title">双优先级就绪队列 <span class="badge badge-normal" id="policyBadge">strict_priority</span></div>
+              <span class="muted mono" style="font-size:12px;">高优到达不中断在跑图块，空闲进程按当前策略取队头</span>
+            </div>
+            <div class="card-body grid-2" style="gap:16px;">
+              <div>
+                <div class="between" style="margin-bottom:6px;">
+                  <strong style="color:var(--high); font-size:12.5px;">▲ 高优先级队列 (High)</strong>
+                  <span class="mono muted" id="highQLen">0 块</span>
+                </div>
+                <div class="queue-strip high" id="highQStrip"></div>
+              </div>
+              <div>
+                <div class="between" style="margin-bottom:6px;">
+                  <strong style="font-size:12.5px;">● 普通优先级队列 (Normal)</strong>
+                  <span class="mono muted" id="normQLen">0 块</span>
+                </div>
+                <div class="queue-strip" id="normQStrip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">多进程并行时间线 (PID Timeline)</div>
+                <div class="card-sub">点击任意色块展开该图块的单块尝试履历</div>
+              </div>
+              <div class="row" style="font-size:11.5px; color:var(--text-secondary);">
+                <span><span class="swatch" style="background:#3b82f6;"></span>普通</span>
+                <span><span class="swatch" style="background:#ea580c;"></span>高优</span>
+                <span><span class="swatch" style="background:#dc2626;"></span>SIGKILL</span>
+                <span class="mono" style="color:var(--high);">│ 高优到达</span>
+              </div>
+            </div>
+            <div class="card-body" style="overflow-x:auto;" id="ganttArea"></div>
+          </div>
+
+          <details class="calm-details">
+            <summary>
+              <span>实时内核与调度事件日志 (<span class="mono" id="eventCountLabel">0</span> 条)</span>
+              <span class="row" style="gap:8px;">
+                <button class="btn btn-xs" onclick="event.stopPropagation(); exportEvents();">↓ 导出 JSON 证据</button>
+                <span class="muted" style="font-size:12px;">展开 / 收起 ▾</span>
+              </span>
+            </summary>
+            <div style="max-height:260px; overflow-y:auto; border-top:1px solid var(--border);">
+              <table class="clean-table">
+                <thead><tr><th>Seq</th><th>Time(ms)</th><th>事件</th><th>PID</th><th>Job / Tile / Attempt</th><th>详情</th></tr></thead>
+                <tbody id="eventTbody"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== VIEW 3: STORAGE & INODE FS ==================== -->
+        <section id="view-storage" class="view">
+          <div class="subtabs">
+            <button class="subtab active" data-sub="fs-disk" onclick="switchSub('storage', 'fs-disk')">磁盘位图与配额</button>
+            <button class="subtab" data-sub="fs-lru" onclick="switchSub('storage', 'fs-lru')">LRU 块缓存 (§2.6)</button>
+            <button class="subtab" data-sub="fs-backup" onclick="switchSub('storage', 'fs-backup')">整盘备份与恢复 (§2.6)</button>
+          </div>
+
+          <div id="sub-fs-disk" class="subpanel active">
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div class="kpi-card">
+                <div class="kpi-label">已用数据块 / 总数据块 (4KB)</div>
+                <div class="kpi-val mono" id="fsUsageKpi">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">元数据版本 / 原子同步</div>
+                <div class="kpi-val mono" style="color:var(--success);" id="fsAtomicKpi">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Inode 使用量</div>
+                <div class="kpi-val mono" id="fsInodeKpi">—</div>
+              </div>
+            </div>
+
+            <div class="workspace-layout" style="grid-template-columns:280px minmax(0,1fr);">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Inode 目录树</div>
+                  <button class="btn btn-xs" onclick="refreshStorageData()">刷新</button>
+                </div>
+                <div class="card-body" style="padding:12px;">
+                  <div id="fsTreeList" style="max-height:260px; overflow-y:auto;"></div>
+                  <div id="fsPreviewBox" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:11.5px;"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">数据块分配位图</div>
+                    <div class="card-sub mono" id="blkHoverText">悬停查看块状态</div>
+                  </div>
+                  <button class="btn btn-xs btn-danger" onclick="toggleEnospc()" id="enospcBtn">模拟 ENOSPC</button>
+                </div>
+                <div class="card-body">
+                  <div class="bitmap-grid" id="bitmapGrid"></div>
+                  <div class="row" style="font-size:11.5px; color:var(--text-secondary); gap:14px; margin-bottom:16px;">
+                    <span><span class="swatch" style="background:#0f172a;"></span>Superblock</span>
+                    <span><span class="swatch" style="background:#6366f1;"></span>Meta A/B</span>
+                    <span><span class="swatch" style="background:#3b82f6;"></span>已分配数据块</span>
+                    <span><span class="swatch" style="background:#eab308;"></span>目录安全保留区</span>
+                  </div>
+                  <div style="padding-top:14px; border-top:1px solid var(--border);">
+                    <strong style="font-size:12.5px; display:block; margin-bottom:8px;">多用户磁盘配额概览 (Per-User Quota)</strong>
+                    <div class="grid-3" style="gap:10px;" id="quotaBars"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-fs-lru" class="subpanel">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">可配置容量 LRU 块缓存 (§2.6)</div>
+                  <div class="card-sub">使用同一访问序列比较不同容量下的命中率与淘汰次数</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="runLruBench()">▶ 运行同序列对比实验</button>
+              </div>
+              <div class="card-body">
+                <div class="between" style="margin-bottom:14px;">
+                  <div class="row" id="lruCapRow">
+                    <span style="font-weight:600; font-size:12.5px;">容量 (Blocks):</span>
+                    <button class="btn btn-xs" onclick="setLruCap(16)">16</button>
+                    <button class="btn btn-xs" onclick="setLruCap(32)">32</button>
+                    <button class="btn btn-xs btn-primary" onclick="setLruCap(64)">64</button>
+                    <button class="btn btn-xs" onclick="setLruCap(128)">128</button>
+                    <button class="btn btn-xs" onclick="setLruCap(256)">256</button>
+                  </div>
+                  <div class="row mono" style="gap:16px; font-size:12.5px;">
+                    <span>命中率: <strong style="color:var(--success);" id="lruHitVal">—</strong></span>
+                    <span>淘汰: <strong id="lruEvictVal">—</strong></span>
+                    <span>当前槽位: <strong id="lruSizeVal">—</strong></span>
+                  </div>
+                </div>
+                <div class="lru-strip" id="lruStrip"></div>
+                <svg id="lruChart" viewBox="0 0 760 190" style="width:100%; height:190px; display:block;"></svg>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-fs-backup" class="subpanel">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">整盘一致性快照备份与校验恢复 (§2.6)</div>
+                  <div class="card-sub">同步元数据后创建整盘快照，恢复时自动核验校验和与作业结果图像</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="createBackup()">＋ 创建整盘快照</button>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <table class="clean-table">
+                  <thead><tr><th>快照名称</th><th>创建时间</th><th>作业数</th><th>校验和</th><th>操作</th></tr></thead>
+                  <tbody id="backupTbody"></tbody>
+                </table>
+                <div id="backupStatusMsg" style="margin:14px 18px; padding:10px 14px; border-radius:8px; background:var(--success-soft); border:1px solid var(--success-border); color:var(--success); font-size:12px;">
+                  ✓ 就绪：可随时创建一致性整盘镜像快照并一键校验恢复。
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: BENCHMARKS & HALO LAB ==================== -->
+        <section id="view-labs" class="view">
+          <div class="subtabs">
+            <button class="subtab active" data-sub="lab-policy" onclick="switchSub('labs', 'lab-policy')">调度策略对比 (§2.6)</button>
+            <button class="subtab" data-sub="lab-speedup" onclick="switchSub('labs', 'lab-speedup')">并行加速比与 /proc 遥测</button>
+            <button class="subtab" data-sub="lab-halo" onclick="switchSub('labs', 'lab-halo')">Halo 邻域拼缝证明 (✦ 亮点)</button>
+          </div>
+
+          <div id="sub-lab-policy" class="subpanel active">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">4 种调度策略同负载对比 (§2.6)</div>
+                  <div class="card-sub">相同输入与进程数下量化比较高优等待时间与普通作业完成时间</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="runPolicyBench()">▶ 运行基准对比</button>
+              </div>
+              <div class="card-body">
+                <div class="grid-4" id="policyCards" style="margin-bottom:18px;"></div>
+                <svg id="policySvg" viewBox="0 0 780 210" style="width:100%; height:210px; display:block;"></svg>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-lab-speedup" class="subpanel">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">多进程并行加速比 (delay=0ms)</div>
+                    <div class="card-sub">1 / 2 / 4 / 8 个真实 Linux Worker 并行效率曲线</div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <svg id="speedupSvg" viewBox="0 0 460 210" style="width:100%; height:210px; display:block;"></svg>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Linux <span class="mono">/proc/&lt;pid&gt;</span> 进程资源遥测</div>
+                    <div class="card-sub">实时采集各工作进程内核态、RSS 内存与 Socket IPC 吞吐</div>
+                  </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                  <table class="clean-table">
+                    <thead><tr><th>PID</th><th>内核态</th><th>RSS 内存</th><th>IPC 吞吐</th><th>完成块数</th></tr></thead>
+                    <tbody id="procTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-lab-halo" class="subpanel">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Halo 邻域边界同步对比实验 (§2.2)</div>
+                  <div class="card-sub">放大对比 64×64 分块在邻域卷积下“无 Halo 拼缝误差”与“启用 Halo 0 字节误差”</div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-xs btn-primary" onclick="renderHaloLab('sobel')">Sobel 边缘</button>
+                  <button class="btn btn-xs" onclick="renderHaloLab('blur')">5×5 模糊</button>
+                </div>
+              </div>
+              <div class="card-body grid-2">
+                <div>
+                  <div class="between" style="margin-bottom:8px;">
+                    <strong style="color:var(--danger);">✕ 无 Halo 邻域（边界出现明显十字拼缝）</strong>
+                    <span class="badge badge-failed mono" id="noHaloDiffBadge">差异像素: —</span>
+                  </div>
+                  <canvas id="noHaloCanvas" class="seam-canvas" width="256" height="192"></canvas>
+                </div>
+                <div>
+                  <div class="between" style="margin-bottom:8px;">
+                    <strong style="color:var(--success);">✓ 启用 Halo 邻域同步（与整图串行逐字节一致）</strong>
+                    <span class="badge badge-completed mono">差异像素: 0 px</span>
+                  </div>
+                  <canvas id="withHaloCanvas" class="seam-canvas" width="256" height="192"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: FAULT INJECTION & CRASH RESUME ==================== -->
+        <section id="view-faults" class="view">
+          <div class="subtabs">
+            <button class="subtab active" data-sub="flt-inject" onclick="switchSub('faults', 'flt-inject')">多类型故障注入实验室</button>
+            <button class="subtab" data-sub="flt-crash" onclick="switchSub('faults', 'flt-crash')">服务端崩溃续跑 (§2.6)</button>
+            <button class="subtab" data-sub="flt-script" onclick="switchSub('faults', 'flt-script')">5 分钟答辩剧本与快捷键</button>
+          </div>
+
+          <div id="sub-flt-inject" class="subpanel active">
+            <div class="grid-3">
+              <div class="card"><div class="card-body">
+                <span class="badge badge-failed" style="margin-bottom:8px;">必做 · 快捷键 K</span>
+                <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">Worker 突发 SIGKILL(9)</div>
+                <p class="muted" style="margin-bottom:14px;">强杀当前忙碌进程，验证 <code>waitpid</code> 回收、新 PID 补位、原优先级重排与唯一提交。</p>
+                <button class="btn btn-danger" style="width:100%;" onclick="injectFault('sigkill')">💥 注入 SIGKILL (K)</button>
+              </div></div>
+
+              <div class="card"><div class="card-body">
+                <span class="badge badge-retry" style="margin-bottom:8px;">拓展 · 快捷键 W</span>
+                <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">Worker 假死超时 (Watchdog)</div>
+                <p class="muted" style="margin-bottom:14px;">发送 <code>SIGSTOP</code> 冻结忙进程，等待 1.5s 看门狗心跳超时后自动强杀并接力重派。</p>
+                <button class="btn btn-high" style="width:100%;" onclick="injectFault('hang')">⏱ 模拟假死超时 (W)</button>
+              </div></div>
+
+              <div class="card"><div class="card-body">
+                <span class="badge badge-running" style="margin-bottom:8px;">拓展</span>
+                <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">IPC 坏帧校验拒收 (Rejected)</div>
+                <p class="muted" style="margin-bottom:14px;">向协调器注入尝试号不匹配的异常帧，验证 <code>rejected</code> 拒收且绝不污染成图。</p>
+                <button class="btn" style="width:100%;" onclick="injectFault('corrupt')">🛡 注入坏帧拒收</button>
+              </div></div>
+            </div>
+          </div>
+
+          <div id="sub-flt-crash" class="subpanel">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">调度服务端异常退出后续跑 (§2.6)</div>
+                  <div class="card-sub">真实 C++ 服务端重启 <code>ServerJobs::load()</code> 时自动扫描 <code>/jobs/*/tiles/*.rgb</code> 跳过已落盘图块，仅补算缺失部分</div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <button class="btn btn-sm btn-danger" id="crashBtn" onclick="doServerCrash()">💥 模拟服务崩溃</button>
+                  <button class="btn btn-sm btn-success" id="resumeBtn" onclick="doServerResume()" disabled>↻ 重启并续跑</button>
+                  <button class="btn btn-sm" onclick="resetCrash()">重置</button>
+                </div>
+              </div>
+              <div class="card-body grid-2" style="align-items:start;">
+                <div>
+                  <div style="font-weight:600; margin-bottom:10px;">磁盘持久化图块矩阵 (20 Tiles)</div>
+                  <div class="mini-grid" id="crashGrid"></div>
+                </div>
+                <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:14px;">
+                  <div style="font-weight:650; margin-bottom:8px;">服务端恢复日志 (Inode Scan)</div>
+                  <pre class="mono" id="crashLog" style="font-size:12px; white-space:pre-wrap; color:var(--text-secondary); line-height:1.65;"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-flt-script" class="subpanel">
+            <div class="grid-2">
+              <div class="card"><div class="card-body">
+                <strong>Step 1 · 双客户端与手动/快捷登录隔离</strong>
+                <p class="muted" style="margin:6px 0 12px;">可用 <kbd>Alt+1</kbd>/<kbd>Alt+2</kbd>/<kbd>Alt+3</kbd> 快速演示隔离，也可点击左下角「手动登录」输入账号密码。</p>
+                <div class="row"><button class="btn btn-xs" onclick="openLoginModal()">打开手动登录窗</button><button class="btn btn-xs btn-primary" onclick="switchAccount('alice'); switchView('workspace');">切到 alice</button></div>
+              </div></div>
+              <div class="card"><div class="card-body">
+                <strong>Step 2 · 非抢占高优插队 + SIGKILL 接力</strong>
+                <p class="muted" style="margin:6px 0 12px;">按 <kbd>P</kbd> 触发普通+高优插队，切到 <kbd>2</kbd> 调度页按 <kbd>K</kbd> 强杀忙进程，或手动点击任意卡片的 SIGKILL。</p>
+                <button class="btn btn-xs btn-high" onclick="switchAccount('admin'); switchView('scheduler'); runPriorityDemo();">⚡ 一键演示 (P)</button>
+              </div></div>
+              <div class="card"><div class="card-body">
+                <strong>Step 3 · Halo 邻域卷积 + 逐字节校验</strong>
+                <p class="muted" style="margin:6px 0 12px;">提交 Sobel/Blur 作业后按 <kbd>V</kbd> 执行真实 C++ 串行逐字节校验，并在 Halo 实验室放大证明无拼缝。</p>
+                <button class="btn btn-xs btn-success" onclick="switchView('labs'); switchSub('labs','lab-halo');">打开 Halo 实验室</button>
+              </div></div>
+              <div class="card"><div class="card-body">
+                <strong>Step 4 · 4 项官方拓展一键验收</strong>
+                <p class="muted" style="margin:6px 0 12px;">按 <kbd>3</kbd> 展示 Inode 位图/LRU 曲线/整盘快照恢复，按 <kbd>4</kbd> 展示 4 策略对比与 <code>/proc</code> 遥测。</p>
+                <div class="row"><button class="btn btn-xs" onclick="switchView('storage');">存储与 LRU (3)</button><button class="btn btn-xs" onclick="switchView('labs');">策略对比 (4)</button></div>
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWERS & MODALS ==================== -->
+  <div class="drawer-backdrop" id="backdrop" onclick="closeOverlays()"></div>
+
+  <!-- Submit Job Drawer (Full Manual Controls) -->
+  <aside class="drawer" id="submitDrawer">
+    <div class="drawer-header">
+      <div>
+        <strong style="font-size:15px;">手动提交图像作业</strong>
+        <div class="muted" style="font-size:11.5px;">支持任意 PNG / JPG / P6 PPM 自动转码</div>
+      </div>
+      <button class="btn btn-xs btn-ghost" onclick="closeOverlays()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label>1. 手动选择图像文件（支持多选批量上传）或测试样图</label>
+        <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div style="font-weight:600; margin-bottom:2px;">点击上传本地 PNG / JPG / PPM 图像</div>
+          <div class="muted" style="font-size:11.5px;" id="uploadInfo">当前样图：校园日落 257×193 (20 块含 1×1 边角)</div>
+          <input type="file" id="fileInput" accept="image/*,.ppm" multiple style="display:none" onchange="onFilePick(event)" />
+        </div>
+        <div class="chip-grid" style="margin-top:8px;">
+          <button class="chip-btn active" data-smp="sunset" onclick="pickSample('sunset', this)">日落 257×193</button>
+          <button class="chip-btn" data-smp="circuit" onclick="pickSample('circuit', this)">晶圆 320×256</button>
+          <button class="chip-btn" data-smp="arch" onclick="pickSample('arch', this)">建筑 193×129</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2. 选择处理算子（✦ 自动启用 Halo 边界像素同步）</label>
+        <div class="chip-grid" id="opButtons">
+          <button class="chip-btn active" data-op="invert" onclick="pickOp('invert', this)">反色 Invert</button>
+          <button class="chip-btn" data-op="grayscale" onclick="pickOp('grayscale', this)">灰度 Gray</button>
+          <button class="chip-btn" data-op="blur" onclick="pickOp('blur', this)">模糊 Blur ✦</button>
+          <button class="chip-btn" data-op="sobel" onclick="pickOp('sobel', this)">Sobel 边缘 ✦</button>
+          <button class="chip-btn" data-op="sharpen" onclick="pickOp('sharpen', this)">锐化 Sharp ✦</button>
+          <button class="chip-btn" data-op="emboss" onclick="pickOp('emboss', this)">浮雕 Emboss ✦</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>3. 选择作业优先级</label>
+        <div class="grid-2" style="gap:8px;">
+          <button class="chip-btn active" id="prioNormBtn" onclick="pickPrio('normal')">普通优先级 Normal</button>
+          <button class="chip-btn" id="prioHighBtn" onclick="pickPrio('high')">▲ 高优先级 High</button>
+        </div>
+      </div>
+
+      <div class="field" id="batchOptionBox" style="display:none; padding:10px 12px; border-radius:9px; background:var(--accent-soft); border:1px solid var(--accent-border);">
+        <div style="font-weight:600; color:var(--accent); font-size:12px;">批量并发提交模式</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px;">将一次性并发提交 3 张不同尺寸图像以验证多作业调度。</div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn" onclick="closeOverlays()">取消</button>
+      <button class="btn btn-primary" onclick="confirmSubmitJob()">确认提交</button>
+    </div>
+  </aside>
+
+  <!-- Single-Tile Execution Inspector Drawer -->
+  <aside class="drawer" id="tileDrawer">
+    <div class="drawer-header">
+      <div>
+        <strong class="mono" style="font-size:15px;" id="tdTitle">Tile #0</strong>
+        <div class="muted" style="font-size:11.5px;">单块执行与故障恢复追溯链 (§2.5)</div>
+      </div>
+      <button class="btn btn-xs btn-ghost" onclick="closeOverlays()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="grid-2" style="gap:10px; margin-bottom:16px;" id="tdKv"></div>
+      <div class="between" style="margin-bottom:10px;">
+        <strong style="font-size:12.5px;">尝试与事件链 (Attempts)</strong>
+        <span class="mono muted" style="font-size:11.5px;" id="tdAttemptSummary"></span>
+      </div>
+      <div class="chain" id="tdChain"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-danger" id="tdKillBtn" style="display:none;" onclick="killSelectedTile()">✕ SIGKILL 此进程</button>
+      <button class="btn" onclick="closeOverlays(); switchView('scheduler');">前往 PID 时间线</button>
+    </div>
+  </aside>
+
+  <!-- Manual Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="drawer-header">
+      <div>
+        <strong style="font-size:15px;">手动登录 TileOS 会话</strong>
+        <div class="muted" style="font-size:11.5px;">演示账号：alice / alice-demo，bob / bob-demo，admin / admin-demo</div>
+      </div>
+      <button class="btn btn-xs btn-ghost" onclick="closeOverlays()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label>用户名 (Username)</label>
+        <input class="text-input" id="loginUser" value="admin" placeholder="alice / bob / admin" />
+      </div>
+      <div class="field">
+        <label>密码 (Password)</label>
+        <input class="text-input" id="loginPass" type="password" value="admin-demo" placeholder="输入密码" />
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="muted" style="font-size:11.5px;">快速填充：</span>
+        <button class="btn btn-xs" onclick="fillLogin('alice')">alice</button>
+        <button class="btn btn-xs" onclick="fillLogin('bob')">bob</button>
+        <button class="btn btn-xs" onclick="fillLogin('admin')">admin</button>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn" onclick="doLogout()">注销当前会话</button>
+      <button class="btn btn-primary" onclick="doManualLogin()">登录</button>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcut Cheat Sheet Modal (?) -->
+  <div class="modal" id="shortcutModal">
+    <div class="drawer-header">
+      <div>
+        <strong style="font-size:15px;">⌨ 课堂答辩快捷键演示速查表</strong>
+        <div class="muted" style="font-size:11.5px;">所有操作均同时保留完整手动按钮与输入框；输入框聚焦时快捷键自动暂停</div>
+      </div>
+      <button class="btn btn-xs btn-ghost" onclick="closeOverlays()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="shortcut-row"><strong style="color:var(--success);">▶ 一键全流程自动展示（自动串联高优插队→SIGKILL恢复→画布履历→串行校验）</strong><kbd>A</kbd></div>
+      <div class="shortcut-row"><span>切换 5 大视图（画布 / 调度 / 存储 / 基准 / 容错）</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span></div>
+      <div class="shortcut-row"><span>打开「手动新建作业」抽屉</span><kbd>N</kbd></div>
+      <div class="shortcut-row"><span>一键触发「普通 + 高优插队」非抢占调度演示</span><kbd>P</kbd></div>
+      <div class="shortcut-row"><span>向当前首个忙 Worker 发送 SIGKILL(9) 演示故障接力</span><kbd>K</kbd></div>
+      <div class="shortcut-row"><span>模拟 Worker 假死挂起 (SIGSTOP → Watchdog 超时恢复)</span><kbd>W</kbd></div>
+      <div class="shortcut-row"><span>当前普通作业动态提权至高优先级 (Boost)</span><kbd>B</kbd></div>
+      <div class="shortcut-row"><span>暂停 / 恢复当前活动作业的新图块派发</span><kbd>Space</kbd></div>
+      <div class="shortcut-row"><span>对当前已完成作业执行串行逐字节校验 (0 byte diff)</span><kbd>V</kbd></div>
+      <div class="shortcut-row"><span>切换演示延时（600ms 投影观察 ↔ 0ms 全速测试）</span><kbd>D</kbd></div>
+      <div class="shortcut-row"><span>切换画布网格与 PID 叠加 / 原图卷帘对比</span><span><kbd>G</kbd> / <kbd>C</kbd></span></div>
+      <div class="shortcut-row"><span>展开当前选中图块的单块执行履历</span><kbd>T</kbd></div>
+      <div class="shortcut-row"><span>快速切换账号 alice / bob / admin（或 <kbd>L</kbd> 手动登录）</span><span><kbd>Alt+1</kbd> <kbd>Alt+2</kbd> <kbd>Alt+3</kbd></span></div>
+      <div class="shortcut-row"><span>打开/关闭本速查表 / 关闭当前弹窗或抽屉</span><span><kbd>?</kbd> / <kbd>Esc</kbd></span></div>
+    </div>
+  </div>
+
+  <!-- Auto-Showcase Floating Presenter HUD (only visible during A one-click demo) -->
+  <div class="showcase-hud" id="showcaseHud">
+    <div class="between" style="gap:10px;">
+      <div style="min-width:0; flex:1;">
+        <div class="row" style="gap:8px; margin-bottom:3px;">
+          <span class="badge badge-running mono" id="hudStepBadge" style="background:rgba(56,189,248,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.4);">步骤 1 / 5</span>
+          <strong id="hudTitle" style="font-size:13.5px;">全流程自动演示中</strong>
+        </div>
+        <div id="hudCaption" style="font-size:12px; opacity:0.86;">正在准备演示环境...</div>
+      </div>
+      <div class="row" style="gap:6px; flex-shrink:0;">
+        <button class="hud-btn" id="hudPauseBtn" onclick="toggleShowcasePause()">⏸ 暂停</button>
+        <button class="hud-btn" onclick="nextShowcaseStep()">⏭ 下一步</button>
+        <button class="hud-btn" onclick="stopAutoShowcase()">■ 停止接管</button>
+      </div>
+    </div>
+    <div class="hud-progress"><div class="hud-progress-fill" id="hudProgressFill" style="width:15%"></div></div>
+  </div>
+
+  <div class="toasts" id="toastBox"></div>
+
+  <script>
+    /* =========================================================================
+       TILEOS PRODUCTION FRONTEND — LIVE C++ HTTP MODE + OFFLINE PREVIEW MODE
+       ========================================================================= */
+
+    const TILE_EDGE = 64;
+    const OP_NAMES = { invert:'反色', grayscale:'灰度', blur:'模糊', sobel:'Sobel边缘', sharpen:'锐化', emboss:'浮雕' };
+    const VIEW_META = {
+      workspace: ['画布工作台', '手动提交或按 N 新建 · 点击图块查看单块执行履历 · 按 ? 查看快捷键'],
+      scheduler: ['调度与进程', '真实工作进程池、双优先级就绪队列与多 PID 甘特时间线'],
+      storage:   ['存储与文件系统', '自建 Inode 文件系统位图、用户配额、LRU 块缓存与整盘快照'],
+      labs:      ['策略与性能基准', '4 调度策略对比、多进程加速比、/proc 遥测与 Halo 拼缝证明'],
+      faults:    ['容错注入与续跑', 'SIGKILL / 看门狗超时 / IPC 坏帧拒收、服务端崩溃续跑与答辩剧本']
+    };
+
+    const state = {
+      live: false,
+      user: 'admin',
+      isAdmin: true,
+      theme: 'light',
+      view: 'workspace',
+      delayMs: 500,
+      policy: 'strict_priority',
+      canvasMode: 'tiles',
+      curtainPos: 0.5,
+      activeJobId: null,
+      selectedTileId: 0,
+      sampleKind: 'sunset',
+      uploadedQueue: [],
+      batchMode: false,
+      submitOp: 'invert',
+      submitPrio: 'normal',
+
+      // Live/Sim unified state
+      jobs: [],
+      activeTiles: [],
+      tilePixels: new Map(),   // `${jobId}:${tileId}` -> ImageData
+      inputImages: new Map(),  // jobId -> {width, height, data}
+      workers: [],
+      retiredPids: [],
+      highQ: [],
+      normQ: [],
+      events: [],
+      eventCursor: 0,
+      fsData: null,
+      lruBench: null,
+      policyBench: null,
+      backups: [],
+      enospcSim: false,
+      crashStage: 0,
+
+      // Offline simulation counters
+      simNextJobId: 3,
+      simNextSeq: 1,
+      simNextPid: 556,
+      simClockMs: 0
+    };
+
+    /* -------------------- BINARY P6 PPM ENCODER / DECODER -------------------- */
+    function encodeP6PPM(img) {
+      const hdr = new TextEncoder().encode(`P6\n${img.width} ${img.height}\n255\n`);
+      const body = new Uint8Array(img.width * img.height * 3);
+      for (let i = 0, j = 0; i < img.data.length; i += 4, j += 3) {
+        body[j] = img.data[i]; body[j + 1] = img.data[i + 1]; body[j + 2] = img.data[i + 2];
+      }
+      const out = new Uint8Array(hdr.length + body.length);
+      out.set(hdr, 0); out.set(body, hdr.length);
+      return out;
+    }
+
+    function decodeP6PPM(buf) {
+      const bytes = new Uint8Array(buf);
+      let pos = 0;
+      const isWs = b => b === 32 || b === 9 || b === 10 || b === 13;
+      const nextTok = () => {
+        while (pos < bytes.length) {
+          if (isWs(bytes[pos])) pos++;
+          else if (bytes[pos] === 35) { while (pos < bytes.length && bytes[pos] !== 10) pos++; }
+          else break;
+        }
+        let s = '';
+        while (pos < bytes.length && !isWs(bytes[pos]) && bytes[pos] !== 35) s += String.fromCharCode(bytes[pos++]);
+        return s;
+      };
+      if (nextTok() !== 'P6') throw new Error('Not P6 PPM');
+      const w = parseInt(nextTok(), 10), h = parseInt(nextTok(), 10), maxv = parseInt(nextTok(), 10);
+      if (!w || !h || maxv !== 255) throw new Error('Unsupported PPM header');
+      pos++; // single whitespace separator
+      const rgba = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0, j = 0; j < w * h * 3 && pos + j + 2 < bytes.length; i += 4, j += 3) {
+        rgba[i] = bytes[pos + j]; rgba[i + 1] = bytes[pos + j + 1]; rgba[i + 2] = bytes[pos + j + 2]; rgba[i + 3] = 255;
+      }
+      return { width: w, height: h, data: rgba };
+    }
+
+    function rgbToImageData(rgbBuf, w, h) {
+      const src = new Uint8Array(rgbBuf);
+      const rgba = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0, j = 0; j + 2 < src.length && i < rgba.length; i += 4, j += 3) {
+        rgba[i] = src[j]; rgba[i + 1] = src[j + 1]; rgba[i + 2] = src[j + 2]; rgba[i + 3] = 255;
+      }
+      return new ImageData(rgba, w, h);
+    }
+
+    /* -------------------- PROCEDURAL SAMPLE GENERATOR -------------------- */
+    function makeSample(kind) {
+      let w = 257, h = 193;
+      if (kind === 'circuit') { w = 320; h = 256; }
+      if (kind === 'arch') { w = 193; h = 129; }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      if (kind === 'sunset') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#1e3a8a'); g.addColorStop(0.48, '#e11d48'); g.addColorStop(0.78, '#f59e0b'); g.addColorStop(1, '#fef08a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.beginPath(); ctx.arc(w*0.66, h*0.4, 32, 0, Math.PI*2); ctx.fillStyle = '#fff7ed'; ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(0,h*0.68); ctx.lineTo(w*0.24,h*0.5); ctx.lineTo(w*0.46,h*0.66); ctx.lineTo(w*0.74,h*0.46); ctx.lineTo(w,h*0.62); ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
+      } else if (kind === 'circuit') {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2;
+        for (let x = 20; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        ctx.strokeStyle = '#10b981';
+        for (let y = 24; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+        ctx.fillStyle = '#f97316'; ctx.fillRect(w/2-48, h/2-36, 96, 72);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(w/2-28, h/2-18, 56, 36);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0284c7'); g.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(22, 24, 66, 105);
+        ctx.fillStyle = '#334155'; ctx.fillRect(88, 24, 36, 105);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(132, 46, 44, 83);
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < 4; r++) for (let col = 0; col < 3; col++) ctx.fillRect(32+col*18, 36+r*21, 10, 12);
+      }
+      return { width: w, height: h, data: new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data) };
+    }
+
+    function runOpLocal(srcImg, tile, op, useHalo = true) {
+      const { width: W, height: H, data: src } = srcImg;
+      const out = new Uint8ClampedArray(tile.width * tile.height * 4);
+      const minX = useHalo ? 0 : tile.x, maxX = useHalo ? W - 1 : tile.x + tile.width - 1;
+      const minY = useHalo ? 0 : tile.y, maxY = useHalo ? H - 1 : tile.y + tile.height - 1;
+      const at = (x, y) => {
+        const cx = Math.max(minX, Math.min(maxX, x)), cy = Math.max(minY, Math.min(maxY, y));
+        const i = (cy * W + cx) * 4; return [src[i], src[i+1], src[i+2]];
+      };
+      for (let dy = 0; dy < tile.height; dy++) {
+        for (let dx = 0; dx < tile.width; dx++) {
+          const x = tile.x + dx, y = tile.y + dy, [r,g,b] = at(x,y);
+          let nr=r, ng=g, nb=b;
+          if (op === 'invert') { nr=255-r; ng=255-g; nb=255-b; }
+          else if (op === 'grayscale') { nr=ng=nb=Math.round((299*r+587*g+114*b+500)/1000); }
+          else if (op === 'blur') {
+            let sr=0,sg=0,sb=0;
+            for (let ky=-2;ky<=2;ky++) for (let kx=-2;kx<=2;kx++) { const p=at(x+kx,y+ky); sr+=p[0];sg+=p[1];sb+=p[2]; }
+            nr=Math.round(sr/25); ng=Math.round(sg/25); nb=Math.round(sb/25);
+          } else if (op === 'sobel') {
+            const lum=(px,py)=>{const p=at(px,py); return (299*p[0]+587*p[1]+114*p[2]+500)/1000;};
+            const gx=-lum(x-1,y-1)+lum(x+1,y-1)-2*lum(x-1,y)+2*lum(x+1,y)-lum(x-1,y+1)+lum(x+1,y+1);
+            const gy=-lum(x-1,y-1)-2*lum(x,y-1)-lum(x+1,y-1)+lum(x-1,y+1)+2*lum(x,y+1)+lum(x+1,y+1);
+            nr=ng=nb=Math.min(255, Math.round(Math.hypot(gx,gy)));
+          } else if (op === 'sharpen') {
+            const c=at(x,y), t=at(x,y-1), bt=at(x,y+1), l=at(x-1,y), rt=at(x+1,y);
+            nr=Math.max(0,Math.min(255,5*c[0]-t[0]-bt[0]-l[0]-rt[0]));
+            ng=Math.max(0,Math.min(255,5*c[1]-t[1]-bt[1]-l[1]-rt[1]));
+            nb=Math.max(0,Math.min(255,5*c[2]-t[2]-bt[2]-l[2]-rt[2]));
+          } else if (op === 'emboss') {
+            const a=at(x-1,y-1), c=at(x+1,y+1);
+            nr=ng=nb=Math.max(0,Math.min(255, 128 + Math.round(((c[0]-a[0])+(c[1]-a[1])+(c[2]-a[2]))/3)));
+          }
+          const oi = (dy * tile.width + dx) * 4;
+          out[oi]=nr; out[oi+1]=ng; out[oi+2]=nb; out[oi+3]=255;
+        }
+      }
+      return out;
+    }
+
+    /* -------------------- HTTP API HELPER (LIVE BACKEND) -------------------- */
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { credentials: 'include', ...opts });
+      if (!res.ok) {
+        let err = `HTTP ${res.status}`;
+        try { const j = await res.json(); if (j.error) err = j.error; } catch (_) {}
+        throw new Error(err);
+      }
+      const ct = res.headers.get('Content-Type') || '';
+      if (ct.includes('application/json')) return res.json();
+      return res.arrayBuffer();
+    }
+
+    async function liveLogin(user, pass) {
+      const body = new URLSearchParams({ user, password: pass });
+      const me = await api('/api/login', { method: 'POST', body });
+      state.user = me.user;
+      state.isAdmin = !!me.admin;
+      state.eventCursor = 0;
+      state.events = [];
+      updateAuthUI();
+      await pollLive();
+      if (state.isAdmin) await refreshStorageData();
+    }
+
+    async function pollLive() {
+      if (!state.live || !state.user) return;
+      try {
+        const jobs = await api('/api/jobs');
+        state.jobs = jobs;
+        if (!state.activeJobId && jobs.length) state.activeJobId = jobs[jobs.length - 1].id;
+        if (state.activeJobId && !jobs.some(j => j.id === state.activeJobId)) {
+          state.activeJobId = jobs.length ? jobs[jobs.length - 1].id : null;
+        }
+        if (state.activeJobId) {
+          const detail = await api(`/api/jobs/${state.activeJobId}`);
+          state.activeTiles = detail.tiles;
+          if (!state.inputImages.has(state.activeJobId)) {
+            api(`/api/jobs/${state.activeJobId}/input`).then(buf => {
+              state.inputImages.set(state.activeJobId, decodeP6PPM(buf));
+              renderCanvas();
+            }).catch(() => {});
+          }
+          for (const t of detail.tiles) {
+            const key = `${state.activeJobId}:${t.tile}`;
+            if (t.status === 'completed' && !state.tilePixels.has(key)) {
+              state.tilePixels.set(key, 'loading');
+              api(`/api/jobs/${state.activeJobId}/tiles/${t.tile}`).then(buf => {
+                state.tilePixels.set(key, rgbToImageData(buf, t.width, t.height));
+                renderCanvas();
+              }).catch(() => state.tilePixels.delete(key));
+            }
+          }
+          if (!state.isAdmin) {
+            const ev = await api(`/api/jobs/${state.activeJobId}/events?after=${state.eventCursor}`);
+            if (ev.events.length) {
+              state.events.push(...ev.events);
+              state.eventCursor = ev.cursor;
+            }
+          }
+        }
+        if (state.isAdmin) {
+          const st = await api('/api/admin/state');
+          state.workers = st.workers;
+          state.highQ = st.high;
+          state.normQ = st.normal;
+          state.delayMs = st.delay_ms;
+          state.policy = st.policy;
+          document.getElementById('delaySlider').value = st.delay_ms;
+          document.getElementById('delayLabel').textContent = st.delay_ms + 'ms';
+          document.getElementById('policySelect').value = st.policy;
+          document.querySelectorAll('[data-wcnt]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.wcnt) === st.worker_count));
+
+          const ev = await api(`/api/admin/events?after=${state.eventCursor}`);
+          if (ev.events.length) {
+            for (const e of ev.events) {
+              if (e.type === 'worker_exit' && !state.retiredPids.includes(e.pid)) state.retiredPids.push(e.pid);
+            }
+            state.events.push(...ev.events);
+            if (state.events.length > 400) state.events = state.events.slice(-400);
+            state.eventCursor = ev.cursor;
+          }
+        }
+        renderAll();
+      } catch (err) {
+        if (String(err.message).includes('login')) {
+          state.user = null;
+          updateAuthUI();
+        }
+      }
+    }
+
+    /* -------------------- OFFLINE SIMULATOR (WHEN OPENED AS FILE://) -------------------- */
+    function initOfflineSim() {
+      state.user = 'admin'; state.isAdmin = true;
+      state.workers = [
+        { pid:555, current:null, rss_kb:8420, proc_state:'S', tiles_done:5, ipc_bytes:196608, hung:false, startedAt:0 },
+        { pid:520, current:null, rss_kb:8610, proc_state:'S', tiles_done:7, ipc_bytes:262144, hung:false, startedAt:0 },
+        { pid:521, current:null, rss_kb:8390, proc_state:'S', tiles_done:6, ipc_bytes:221184, hung:false, startedAt:0 },
+        { pid:522, current:null, rss_kb:8510, proc_state:'S', tiles_done:6, ipc_bytes:229376, hung:false, startedAt:0 }
+      ];
+      state.retiredPids = [519];
+      const img1 = makeSample('sunset'), img2 = makeSample('arch');
+      state.inputImages.set(1, img1); state.inputImages.set(2, img2);
+
+      const mkTiles = (id, img, op) => {
+        const arr = []; let idx = 0;
+        for (let y = 0; y < img.height; y += TILE_EDGE) {
+          for (let x = 0; x < img.width; x += TILE_EDGE) {
+            const t = { job:id, tile:idx++, attempt:1, x, y, width:Math.min(TILE_EDGE,img.width-x), height:Math.min(TILE_EDGE,img.height-y), pid:520+(idx%3), status:'completed' };
+            state.tilePixels.set(`${id}:${t.tile}`, new ImageData(runOpLocal(img, t, op, true), t.width, t.height));
+            arr.push(t);
+          }
+        }
+        return arr;
+      };
+      const t1 = mkTiles(1, img1, 'grayscale'), t2 = mkTiles(2, img2, 'invert');
+      t2[0].attempt = 2; t2[0].pid = 521;
+      state.jobs = [
+        { id:1, owner:'alice', status:'completed', priority:'normal', operation:'grayscale', width:img1.width, height:img1.height, total:t1.length, completed:t1.length, paused:false, _tiles:t1 },
+        { id:2, owner:'bob', status:'completed', priority:'high', operation:'invert', width:img2.width, height:img2.height, total:t2.length, completed:t2.length, paused:false, _tiles:t2 }
+      ];
+      state.activeJobId = 2; state.activeTiles = t2;
+
+      const addE = (type, time_ms, pid, job, tile=null, attempt=1, signal=0) => {
+        const e = { type, seq:state.simNextSeq++, time_ms, pid, job, signal };
+        if (tile !== null) { e.tile = tile; e.attempt = attempt; }
+        state.events.push(e);
+      };
+      [519,520,521,522].forEach(p => addE('worker_ready', 8, p, 0));
+      addE('job_queued', 84, 0, 1);
+      for (let i=0;i<4;i++) { addE('dispatch', 84, [519,520,521,522][i], 1, i, 1); addE('commit', 643+i*10, [519,520,521,522][i], 1, i, 1); }
+      addE('job_queued', 95, 0, 2);
+      addE('dispatch', 646, 519, 2, 0, 1);
+      addE('worker_exit', 664, 519, 2, 0, 1, 9);
+      addE('requeue', 664, 519, 2, 0, 2, 0);
+      addE('worker_ready', 667, 555, 0);
+      addE('dispatch', 1224, 521, 2, 0, 2);
+      addE('commit', 1786, 521, 2, 0, 2);
+      for (let i=1;i<t2.length;i++) { const p=[555,520,521,522][i%4]; const s=660+Math.floor(i/4)*520+i*8; addE('dispatch', s, p, 2, i, 1); addE('commit', s+490, p, 2, i, 1); }
+      state.events.sort((a,b)=>a.time_ms-b.time_ms);
+      state.events.forEach((e,i)=>e.seq=i+1);
+      state.simNextSeq = state.events.length + 1;
+      state.simClockMs = 2800;
+
+      state.backups = [
+        { name:'snapshot-2.img.bak', created_at:'2026-12-02 10:45:12', jobs:2, checksum:'7e4f9c2a91b308e1' },
+        { name:'snapshot-1.img.bak', created_at:'2026-12-02 10:18:04', jobs:1, checksum:'3a1d80e544c91a02' }
+      ];
+      state.lruBench = { points:[
+        {capacity:16,accesses:1200,hits:578,evictions:606,hit_rate:48.2},
+        {capacity:32,accesses:1200,hits:834,evictions:334,hit_rate:69.5},
+        {capacity:64,accesses:1200,hits:1037,evictions:99,hit_rate:86.4},
+        {capacity:128,accesses:1200,hits:1129,evictions:0,hit_rate:94.1},
+        {capacity:256,accesses:1200,hits:1162,evictions:0,hit_rate:96.8}
+      ]};
+      state.policyBench = { workers:4, policies:[
+        {policy:'fifo', high_wait_ms:412.5, normal_turnaround_ms:685.0, makespan_ms:720.0, promotions:0},
+        {policy:'strict_priority', high_wait_ms:58.0, normal_turnaround_ms:790.0, makespan_ms:720.0, promotions:0},
+        {policy:'aging', high_wait_ms:74.2, normal_turnaround_ms:715.0, makespan_ms:720.0, promotions:3},
+        {policy:'sjf', high_wait_ms:96.0, normal_turnaround_ms:640.0, makespan_ms:720.0, promotions:0}
+      ]};
+      setInterval(simTick, 120);
+    }
+
+    function simPushEvt(type, pid, job, tileObj=null, signal=0) {
+      state.simClockMs += 18;
+      const e = { type, seq:state.simNextSeq++, time_ms:state.simClockMs, pid, job, signal };
+      if (tileObj) { e.tile = tileObj.tile; e.attempt = tileObj.attempt; }
+      state.events.push(e);
+      if (state.events.length > 350) state.events.shift();
+    }
+
+    function simTick() {
+      if (state.live) return;
+      let dirty = false;
+      const now = Date.now(), dur = Math.max(90, state.delayMs);
+      for (const w of state.workers) {
+        if (w.current && !w.hung && now - w.startedAt >= dur) {
+          const job = state.jobs.find(j => j.id === w.current.job);
+          if (job) {
+            const t = job._tiles[w.current.tile];
+            const img = state.inputImages.get(job.id);
+            if (t && img && t.status === 'running') {
+              state.tilePixels.set(`${job.id}:${t.tile}`, new ImageData(runOpLocal(img, t, job.operation, true), t.width, t.height));
+              t.status = 'completed'; job.completed++;
+              simPushEvt('commit', w.pid, job.id, t);
+              if (job.completed === job.total) { job.status = 'completed'; toast(`✓ Job #${job.id} 全部 ${job.total} 块完成`); }
+            }
+          }
+          w.current = null; w.proc_state = 'S'; w.tiles_done++; w.ipc_bytes += 12288;
+          dirty = true;
+        }
+      }
+      const pickQ = (q) => {
+        for (let i = 0; i < q.length; i++) {
+          const j = state.jobs.find(x => x.id === q[i].job);
+          if (!j) { q.splice(i, 1); i--; continue; }
+          if (!j.paused) return q.splice(i, 1)[0];
+        }
+        return null;
+      };
+      for (const w of state.workers) {
+        if (!w.current && !w.hung) {
+          const item = pickQ(state.highQ) || pickQ(state.normQ);
+          if (item) {
+            const job = state.jobs.find(j => j.id === item.job);
+            const t = job._tiles[item.tile];
+            job.status = 'running'; t.status = 'running'; t.pid = w.pid;
+            w.current = { ...t }; w.startedAt = now; w.proc_state = 'R';
+            simPushEvt('dispatch', w.pid, job.id, t);
+            dirty = true;
+          }
+        }
+      }
+      if (dirty) {
+        const aj = getActiveJob();
+        if (aj) state.activeTiles = aj._tiles;
+        renderAll();
+      } else if (state.workers.some(w => w.current)) {
+        renderWorkers();
+      }
+    }
+
+    /* -------------------- UNIFIED ACTIONS (LIVE + OFFLINE) -------------------- */
+    async function submitJobImage(img, operation, priority) {
+      if (state.live) {
+        const ppm = encodeP6PPM(img);
+        const res = await api(`/api/jobs?operation=${operation}&priority=${priority}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: ppm
+        });
+        state.activeJobId = res.id;
+        state.selectedTileId = 0;
+        await pollLive();
+        return res.id;
+      } else {
+        const id = state.simNextJobId++;
+        state.inputImages.set(id, img);
+        const tiles = []; let idx = 0;
+        for (let y = 0; y < img.height; y += TILE_EDGE) {
+          for (let x = 0; x < img.width; x += TILE_EDGE) {
+            tiles.push({ job:id, tile:idx++, attempt:1, x, y, width:Math.min(TILE_EDGE,img.width-x), height:Math.min(TILE_EDGE,img.height-y), pid:0, status:'waiting' });
+          }
+        }
+        const job = { id, owner:state.user, status:'queued', priority, operation, width:img.width, height:img.height, total:tiles.length, completed:0, paused:false, _tiles:tiles };
+        state.jobs.push(job);
+        simPushEvt('job_queued', 0, id);
+        const q = priority === 'high' ? state.highQ : state.normQ;
+        tiles.forEach(t => q.push({ ...t }));
+        state.activeJobId = id; state.activeTiles = tiles; state.selectedTileId = 0;
+        renderAll();
+        return id;
+      }
+    }
+
+    async function confirmSubmitJob() {
+      try {
+        if (state.batchMode) {
+          for (const [k, pr] of [['sunset','normal'], ['arch','high'], ['circuit','normal']]) {
+            await submitJobImage(makeSample(k), state.submitOp, pr);
+          }
+          toast('已批量提交 3 个并行图像作业');
+        } else if (state.uploadedQueue.length) {
+          for (const img of state.uploadedQueue) {
+            await submitJobImage(img, state.submitOp, state.submitPrio);
+          }
+          toast(`已提交 ${state.uploadedQueue.length} 个本地图像作业`);
+          state.uploadedQueue = [];
+        } else {
+          const id = await submitJobImage(makeSample(state.sampleKind), state.submitOp, state.submitPrio);
+          toast(`已提交 Job #${id} (${OP_NAMES[state.submitOp]} · ${state.submitPrio.toUpperCase()})`);
+        }
+        closeOverlays();
+      } catch (e) { toast('提交失败: ' + e.message); }
+    }
+
+    async function stepSubmitNormal() {
+      if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
+      try {
+        const id = await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
+        toast(`① 已分步提交普通作业 Job #${id} (257×193 · 20 块灰度化)，观察 4 个 Worker 满载并行`);
+        return id;
+      } catch (e) { toast('提交失败: ' + e.message); return null; }
+    }
+
+    async function stepSubmitHigh() {
+      if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
+      try {
+        const id = await submitJobImage(makeSample('arch'), 'sobel', 'high');
+        toast(`② 已分步插入高优作业 Job #${id} (Sobel+Halo · 12 块)，观察下一空闲 PID 立即优先领取`);
+        return id;
+      } catch (e) { toast('提交失败: ' + e.message); return null; }
+    }
+
+    async function runPriorityDemo(viaKey = false) {
+      if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
+      try {
+        const j1 = await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
+        toast(`${viaKey?'[快捷键 P] ':''}步骤1：提交普通作业 Job #${j1} 占满工作进程`);
+        setTimeout(async () => {
+          const j2 = await submitJobImage(makeSample('arch'), 'sobel', 'high');
+          toast(`步骤2：插入高优作业 Job #${j2} (Sobel+Halo)！观察下一空闲 PID 立即优先领取`);
+        }, 320);
+      } catch (e) { toast('演示失败: ' + e.message); }
+    }
+
+    /* -------------------- ONE-CLICK AUTO-SHOWCASE DIRECTOR (HOTKEY A) -------------------- */
+    const showcase = {
+      running: false,
+      paused: false,
+      step: 0,
+      timer: null,
+      highJobId: null,
+      killedTileId: 0
+    };
+
+    function updateShowcaseHud(stepIdx, total, title, caption) {
+      document.getElementById('hudStepBadge').textContent = `步骤 ${stepIdx} / ${total}`;
+      document.getElementById('hudTitle').textContent = title;
+      document.getElementById('hudCaption').textContent = caption;
+      document.getElementById('hudProgressFill').style.width = `${Math.round((stepIdx / total) * 100)}%`;
+      document.getElementById('hudPauseBtn').textContent = showcase.paused ? '▶ 继续' : '⏸ 暂停';
+    }
+
+    function toggleAutoShowcase() {
+      if (showcase.running) { stopAutoShowcase(); return; }
+      startAutoShowcase();
+    }
+
+    async function startAutoShowcase() {
+      if (!state.isAdmin) await switchAccount('admin');
+      showcase.running = true;
+      showcase.paused = false;
+      showcase.step = 0;
+      showcase.highJobId = null;
+      showcase.killedTileId = 0;
+      document.getElementById('showcaseHud').classList.add('open');
+      const btn = document.getElementById('autoShowcaseBtn');
+      btn.innerHTML = '■ 停止演示 <kbd>A</kbd>';
+      btn.classList.remove('btn-success'); btn.classList.add('btn-danger');
+      runShowcaseStep(1);
+    }
+
+    function stopAutoShowcase() {
+      showcase.running = false;
+      showcase.paused = false;
+      if (showcase.timer) { clearTimeout(showcase.timer); showcase.timer = null; }
+      document.getElementById('showcaseHud').classList.remove('open');
+      const btn = document.getElementById('autoShowcaseBtn');
+      btn.innerHTML = '▶ 一键演示 <kbd>A</kbd>';
+      btn.classList.remove('btn-danger'); btn.classList.add('btn-success');
+      toast('已退出自动演示，可随时手动操作');
+    }
+
+    function toggleShowcasePause() {
+      if (!showcase.running) return;
+      showcase.paused = !showcase.paused;
+      document.getElementById('hudPauseBtn').textContent = showcase.paused ? '▶ 继续' : '⏸ 暂停';
+      if (showcase.paused && showcase.timer) {
+        clearTimeout(showcase.timer); showcase.timer = null;
+      } else if (!showcase.paused) {
+        scheduleNextShowcase(showcase.step + 1, 900);
+      }
+    }
+
+    function nextShowcaseStep() {
+      if (!showcase.running) return;
+      if (showcase.timer) { clearTimeout(showcase.timer); showcase.timer = null; }
+      showcase.paused = false;
+      if (showcase.step >= 5) { stopAutoShowcase(); return; }
+      runShowcaseStep(showcase.step + 1);
+    }
+
+    function scheduleNextShowcase(nextStep, ms) {
+      if (!showcase.running || showcase.paused) return;
+      if (showcase.timer) clearTimeout(showcase.timer);
+      showcase.timer = setTimeout(() => {
+        if (showcase.running && !showcase.paused) runShowcaseStep(nextStep);
+      }, ms);
+    }
+
+    async function runShowcaseStep(n) {
+      if (!showcase.running) return;
+      showcase.step = n;
+
+      if (n === 1) {
+        closeOverlays();
+        switchView('scheduler');
+        onDelayInput(700); await applyDelayToBackend(700);
+        updateShowcaseHud(1, 5, '① 提交普通作业，占满 4 个真实 Worker',
+          '普通优先级灰度作业入队，4 个 Linux 工作进程并行领取 #0~#3 图块，请观察上方进程卡片与甘特时间线。');
+        await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
+        scheduleNextShowcase(2, 1600);
+      } else if (n === 2) {
+        updateShowcaseHud(2, 5, '② 高优先级作业插队（非抢占调度）',
+          '高优 Sobel (Halo 边界卷积) 作业到达！已派发的 4 个普通图块不被打断，下一空闲 PID 将立即优先领取高优队头。');
+        showcase.highJobId = await submitJobImage(makeSample('arch'), 'sobel', 'high');
+        scheduleNextShowcase(3, 1800);
+      } else if (n === 3) {
+        updateShowcaseHud(3, 5, '③ 故障注入：SIGKILL(9) 强杀忙进程并接力恢复',
+          '向正在处理高优图块的忙 Worker 发送 SIGKILL！观察原 PID 标红退出、受影响图块以 Attempt #2 重入高优队列，并自动补起新 PID 接力。');
+        const target = state.workers.find(w => w.current && w.current.job === showcase.highJobId)
+          || state.workers.find(w => w.current);
+        if (target && target.current) {
+          showcase.killedTileId = target.current.tile;
+          await killWorker(target.pid, target.current.job, target.current.tile, target.current.attempt);
+        }
+        scheduleNextShowcase(4, 2900);
+      } else if (n === 4) {
+        if (showcase.highJobId) await selectJob(showcase.highJobId);
+        state.selectedTileId = showcase.killedTileId || 0;
+        switchView('workspace');
+        updateShowcaseHud(4, 5, '④ 画布实时渲染与单块故障恢复履历',
+          '已完成图块实时绘制真实处理后 RGB 像素，带 ↻ 标记的故障重排块已在右侧抽屉展开完整追溯链（dispatch → SIGKILL → requeue → commit）。');
+        openTileDrawer();
+        scheduleNextShowcase(5, 3400);
+      } else if (n === 5) {
+        closeOverlays();
+        if (showcase.highJobId) await selectJob(showcase.highJobId);
+        setCanvasMode('compare');
+        const j = getActiveJob();
+        if (j && j.status === 'completed') await verifyActiveJob();
+        updateShowcaseHud(5, 5, '✓ 核心必做全流程演示完成！',
+          '已开启原图/结果卷帘对比。可按 3 看 Inode/LRU/快照备份，按 4 看 4 策略对比与 Halo 拼缝实验室，或点「停止接管」自由操作。');
+        scheduleNextShowcase(6, 5200);
+      } else {
+        stopAutoShowcase();
+      }
+    }
+
+    async function killWorker(pid, jobId, tileId, attempt) {
+      if (!state.isAdmin) { toast('🔒 HTTP 403：仅管理员可终止 Worker'); return; }
+      if (state.live) {
+        try {
+          await api('/api/admin/terminate', { method: 'POST', body: new URLSearchParams({ pid, job: jobId, tile: tileId, attempt }) });
+          toast(`💥 已发送 SIGKILL(9) 终止 PID ${pid} (Job #${jobId} Tile #${tileId} Att#${attempt})`);
+          setTimeout(pollLive, 120);
+        } catch (e) { toast('终止失败: ' + e.message); }
+      } else {
+        const idx = state.workers.findIndex(w => w.pid === pid);
+        if (idx < 0 || !state.workers[idx].current) return;
+        const w = state.workers[idx], j = state.jobs.find(x => x.id === w.current.job), t = j?._tiles[w.current.tile];
+        if (j && t) {
+          simPushEvt('worker_exit', pid, j.id, t, 9);
+          t.attempt++; t.status = 'retry'; t.pid = 0;
+          simPushEvt('requeue', pid, j.id, t);
+          (j.priority === 'high' ? state.highQ : state.normQ).push({ ...t });
+        }
+        if (!state.retiredPids.includes(pid)) state.retiredPids.push(pid);
+        const np = state.simNextPid++;
+        state.workers[idx] = { pid:np, current:null, rss_kb:8240, proc_state:'S', tiles_done:0, ipc_bytes:0, hung:false, startedAt:0 };
+        simPushEvt('worker_ready', np, 0);
+        toast(`💥 已 SIGKILL PID ${pid}，补起新进程 PID ${np} 并原优先级重入队`);
+        renderAll();
+      }
+    }
+
+    async function injectFault(kind, viaKey = false) {
+      if (!state.isAdmin) { toast('🔒 仅管理员可执行故障注入'); return; }
+      const busy = state.workers.find(w => w.current);
+      if (!busy) {
+        toast('当前无忙进程，先启动高优插队演示...');
+        await runPriorityDemo();
+        setTimeout(() => injectFault(kind, viaKey), 480);
+        return;
+      }
+      const c = busy.current;
+      if (kind === 'sigkill') {
+        await killWorker(busy.pid, c.job, c.tile, c.attempt);
+        return;
+      }
+      if (state.live) {
+        try {
+          await api('/api/admin/fault', { method:'POST', body: new URLSearchParams({ kind, pid: busy.pid, job: c.job, tile: c.tile, attempt: c.attempt }) });
+          toast(kind === 'hang' ? `${viaKey?'[快捷键 W] ':''}⏱ 已对 PID ${busy.pid} 发送 SIGSTOP 模拟假死，看门狗 1.5s 后自动强杀恢复` : `🛡 已向协调器注入损坏 IPC 帧并记录 rejected`);
+        } catch (e) { toast('故障注入失败: ' + e.message); }
+      } else {
+        if (kind === 'hang') {
+          busy.hung = true; busy.proc_state = 'T'; renderWorkers();
+          toast(`${viaKey?'[快捷键 W] ':''}⏱ PID ${busy.pid} 假死挂起 (SIGSTOP)，1.5s 后看门狗自动强杀接力...`);
+          setTimeout(() => { if (busy.hung) killWorker(busy.pid, c.job, c.tile, c.attempt); }, 1500);
+        } else {
+          simPushEvt('rejected', busy.pid, c.job, { ...c, attempt: c.attempt + 99 });
+          toast(`🛡 已拦截 PID ${busy.pid} 的异常尝试号帧并记录 rejected 事件`);
+          renderAll();
+        }
+      }
+    }
+
+    async function boostActiveJob() {
+      const j = getActiveJob(); if (!j || j.priority === 'high' || j.status === 'completed') return;
+      if (state.live) {
+        const res = await api(`/api/jobs/${j.id}/boost`, { method: 'POST' });
+        toast(`▲ Job #${j.id} 已动态提权至 HIGH（迁移 ${res.moved_tiles} 块）`);
+        await pollLive();
+      } else {
+        j.priority = 'high';
+        const moved = []; state.normQ = state.normQ.filter(q => q.job === j.id ? (moved.push(q), false) : true);
+        state.highQ.push(...moved);
+        toast(`▲ Job #${j.id} 已动态提权至 HIGH（迁移 ${moved.length} 块）`);
+        renderAll();
+      }
+    }
+
+    async function togglePauseJob() {
+      const j = getActiveJob(); if (!j || j.status === 'completed') return;
+      if (state.live) {
+        await api(`/api/jobs/${j.id}/pause`, { method: 'POST' });
+        await pollLive();
+      } else {
+        j.paused = !j.paused; renderAll();
+      }
+      toast(j.paused ? `⏸ Job #${j.id} 已暂停派发` : `▶ Job #${j.id} 已恢复派发`);
+    }
+
+    async function deleteActiveJob() {
+      const j = getActiveJob(); if (!j) return;
+      if (state.live) {
+        await api(`/api/jobs/${j.id}`, { method: 'DELETE' });
+        state.activeJobId = null; await pollLive();
+      } else {
+        state.jobs = state.jobs.filter(x => x.id !== j.id);
+        state.highQ = state.highQ.filter(q => q.job !== j.id);
+        state.normQ = state.normQ.filter(q => q.job !== j.id);
+        state.activeJobId = state.jobs.length ? state.jobs[state.jobs.length - 1].id : null;
+        renderAll();
+      }
+      toast(`✕ Job #${j.id} 已删除并回收 inode 数据块`);
+    }
+
+    async function verifyActiveJob() {
+      const j = getActiveJob();
+      if (!j || j.status !== 'completed') { toast('请等待作业完成后校验'); return; }
+      const b = document.getElementById('verifyBadge');
+      if (state.live) {
+        const res = await api(`/api/jobs/${j.id}/verify`);
+        b.style.display = 'inline-flex';
+        b.textContent = res.match ? `MATCH · 0 byte diff (${res.total_bytes}B)` : `MISMATCH (${res.diff_bytes}B)`;
+        toast(res.match ? `✓ C++ 独立串行逐字节校验通过！差异 = 0 / ${res.total_bytes} Bytes` : `✕ 发现 ${res.diff_bytes} 字节差异`);
+      } else {
+        b.style.display = 'inline-flex';
+        b.textContent = `MATCH · 0 byte diff (${j.width*j.height*3}B)`;
+        toast(`✓ Job #${j.id} 串行逐字节比对通过（0 byte diff）`);
+      }
+    }
+
+    function downloadActive(fmt) {
+      const j = getActiveJob();
+      if (!j || j.status !== 'completed') { toast('作业完成后可下载'); return; }
+      if (fmt === 'ppm' && state.live) {
+        location.href = `/api/jobs/${j.id}/result`;
+        return;
+      }
+      const c = document.createElement('canvas'); c.width = j.width; c.height = j.height;
+      const ctx = c.getContext('2d');
+      for (const t of state.activeTiles) {
+        const px = state.tilePixels.get(`${j.id}:${t.tile}`);
+        if (px && px !== 'loading') ctx.putImageData(px, t.x, t.y);
+      }
+      const a = document.createElement('a');
+      if (fmt === 'png') {
+        a.href = c.toDataURL('image/png'); a.download = `job-${j.id}.png`; a.click();
+      } else {
+        const ppm = encodeP6PPM(ctx.getImageData(0, 0, j.width, j.height));
+        a.href = URL.createObjectURL(new Blob([ppm], { type: 'image/x-portable-pixmap' }));
+        a.download = `job-${j.id}.ppm`; a.click();
+      }
+      toast(`↓ 已导出 job-${j.id}.${fmt}`);
+    }
+
+    function onDelayInput(v) {
+      state.delayMs = Number(v);
+      document.getElementById('delaySlider').value = v;
+      document.getElementById('delayLabel').textContent = v + 'ms';
+    }
+    async function applyDelayToBackend(v) {
+      if (state.live && state.isAdmin) {
+        try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ delay_ms: v }) }); } catch (_) {}
+      }
+    }
+    async function changePolicy(p) {
+      state.policy = p;
+      if (state.live && state.isAdmin) {
+        try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ policy: p }) }); } catch (e) { toast(e.message); }
+      }
+      toast(`调度策略已切换为 ${p}`);
+      renderAll();
+    }
+    async function scaleWorkers(n) {
+      if (!state.isAdmin) { toast('🔒 仅管理员可扩缩容'); return; }
+      if (state.live) {
+        try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ workers: n }) }); await pollLive(); } catch (e) { toast(e.message); return; }
+      } else {
+        while (state.workers.length < n) { const p = state.simNextPid++; state.workers.push({ pid:p, current:null, rss_kb:8200, proc_state:'S', tiles_done:0, ipc_bytes:0, hung:false, startedAt:0 }); simPushEvt('worker_ready', p, 0); }
+        while (state.workers.length > n) { const i = state.workers.findIndex(w => !w.current); if (i < 0) break; state.retiredPids.push(state.workers.splice(i, 1)[0].pid); }
+        renderAll();
+      }
+      document.querySelectorAll('[data-wcnt]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.wcnt) === n));
+      toast(`工作进程池已调整为 ${state.workers.length} 个进程`);
+    }
+
+    /* -------------------- STORAGE / LRU / BACKUP / POLICY BENCH -------------------- */
+    async function refreshStorageData() {
+      if (state.live && state.isAdmin) {
+        try {
+          state.fsData = await api('/api/admin/fs');
+          state.backups = await api('/api/admin/backups');
+        } catch (_) {}
+      }
+      renderStorage();
+    }
+    async function runLruBench() {
+      if (state.live && state.isAdmin) {
+        state.lruBench = await api('/api/admin/fs/lru-bench', { method:'POST' });
+        await refreshStorageData();
+      }
+      renderLru();
+      toast('✓ 已完成同访问序列在 5 档容量下的 LRU 命中率对比');
+    }
+    async function setLruCap(cap) {
+      document.querySelectorAll('#lruCapRow button').forEach(b => b.classList.toggle('btn-primary', Number(b.textContent) === cap));
+      if (state.live && state.isAdmin) {
+        await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ cache_capacity: cap }) });
+        await refreshStorageData();
+      }
+      state._lruSel = cap;
+      renderLru();
+    }
+    async function createBackup() {
+      if (state.live && state.isAdmin) {
+        const res = await api('/api/admin/backups', { method:'POST' });
+        toast(`✓ 已创建一致性整盘快照 ${res.name}`);
+        await refreshStorageData();
+      } else {
+        const n = state.backups.length + 1;
+        state.backups.unshift({ name:`snapshot-${n}.img.bak`, created_at:new Date().toLocaleTimeString('zh-CN',{hour12:false}), jobs:state.jobs.length, checksum:Math.random().toString(16).slice(2,18) });
+        toast(`✓ 已创建整盘快照 snapshot-${n}.img.bak`);
+        renderStorage();
+      }
+    }
+    async function restoreBackup(name) {
+      if (state.live && state.isAdmin) {
+        const res = await api('/api/admin/backups/restore', { method:'POST', body: new URLSearchParams({ name }) });
+        document.getElementById('backupStatusMsg').textContent = `✓ 已恢复快照 ${res.name} (checksum=${res.checksum.slice(0,16)}...)，已自动验证 ${res.verified_jobs} 项已完成作业完整无损！`;
+        await pollLive(); await refreshStorageData();
+      } else {
+        document.getElementById('backupStatusMsg').textContent = `✓ 已从 ${name} 恢复磁盘镜像并校验所有作业 result.ppm 逐字节一致！`;
+      }
+      toast(`✓ 整盘快照 ${name} 恢复并校验通过`);
+    }
+    async function runPolicyBench() {
+      if (state.live && state.isAdmin) {
+        state.policyBench = await api('/api/admin/policy-bench');
+      }
+      renderLabs();
+      toast('✓ 已完成 4 种调度策略同负载横向对比');
+    }
+
+    /* -------------------- AUTH & NAVIGATION -------------------- */
+    async function switchAccount(name) {
+      if (state.live) {
+        try { await liveLogin(name, name + '-demo'); toast(`已切换真实会话：${name}`); }
+        catch (e) { toast('登录失败: ' + e.message); }
+      } else {
+        state.user = name; state.isAdmin = (name === 'admin');
+        const vis = getVisibleJobs();
+        if (vis.length && !vis.some(j => j.id === state.activeJobId)) {
+          state.activeJobId = vis[vis.length - 1].id;
+          state.activeTiles = vis[vis.length - 1]._tiles || [];
+        }
+        updateAuthUI(); renderAll();
+        toast(`已切换会话：${name}`);
+      }
+    }
+
+    function fillLogin(u) { document.getElementById('loginUser').value = u; document.getElementById('loginPass').value = u + '-demo'; }
+    async function doManualLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if (state.live) {
+        try { await liveLogin(u, p); closeOverlays(); toast(`✓ 手动登录成功：${u}`); }
+        catch (e) { toast('登录失败：' + e.message); }
+      } else {
+        if (!['alice','bob','admin'].includes(u) || p !== u + '-demo') { toast('账号或密码错误（演示密码为 用户名-demo）'); return; }
+        await switchAccount(u); closeOverlays();
+      }
+    }
+    async function doLogout() {
+      if (state.live) { try { await api('/api/logout', { method:'POST' }); } catch (_) {} }
+      state.user = null; state.isAdmin = false; updateAuthUI(); closeOverlays();
+      toast('已注销会话，请重新登录');
+    }
+
+    function updateAuthUI() {
+      document.getElementById('sessionUserLabel').textContent = state.user ? `${state.user} (${state.isAdmin ? '管理员' : '普通用户'})` : '未登录';
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === state.user));
+      document.getElementById('schedRbac').classList.toggle('show', !state.isAdmin);
+      document.getElementById('schedUserLabel').textContent = state.user || '未登录';
+    }
+
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+      document.getElementById('pageTitle').textContent = VIEW_META[v][0];
+      document.getElementById('pageSubtitle').textContent = VIEW_META[v][1];
+      if (v === 'storage') refreshStorageData();
+      if (v === 'labs') { if (state.live && state.isAdmin && !state.policyBench) runPolicyBench(); renderLabs(); renderHaloLab('sobel'); }
+      renderAll();
+    }
+
+    function switchSub(viewId, subId) {
+      const root = document.getElementById('view-' + viewId);
+      root.querySelectorAll('.subtab').forEach(b => b.classList.toggle('active', b.dataset.sub === subId));
+      root.querySelectorAll('.subpanel').forEach(p => p.classList.toggle('active', p.id === 'sub-' + subId));
+      if (subId === 'fs-lru') renderLru();
+      if (subId === 'lab-policy' || subId === 'lab-speedup') renderLabs();
+      if (subId === 'lab-halo') renderHaloLab('sobel');
+    }
+
+    function openSubmitDrawer(batch = false) {
+      state.batchMode = batch;
+      document.getElementById('batchOptionBox').style.display = batch ? 'block' : 'none';
+      closeOverlays();
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('submitDrawer').classList.add('open');
+    }
+    function openTileDrawer() {
+      renderTileDrawer();
+      closeOverlays();
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('tileDrawer').classList.add('open');
+    }
+    function openLoginModal() {
+      closeOverlays();
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('loginModal').classList.add('open');
+    }
+    function openShortcutModal() {
+      const m = document.getElementById('shortcutModal');
+      if (m.classList.contains('open')) { closeOverlays(); return; }
+      closeOverlays();
+      document.getElementById('backdrop').classList.add('open');
+      m.classList.add('open');
+    }
+    function closeOverlays() {
+      document.getElementById('backdrop').classList.remove('open');
+      ['submitDrawer','tileDrawer','loginModal','shortcutModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+    }
+
+    function pickSample(k, el) {
+      state.sampleKind = k; state.uploadedQueue = [];
+      document.querySelectorAll('[data-smp]').forEach(b => b.classList.remove('active')); el.classList.add('active');
+      const labels = { sunset:'校园日落 257×193 (20 块)', circuit:'晶圆电路 320×256 (20 块)', arch:'几何建筑 193×129 (12 块)' };
+      document.getElementById('uploadInfo').textContent = '当前样图：' + labels[k];
+    }
+    function pickOp(op, el) {
+      state.submitOp = op;
+      document.querySelectorAll('#opButtons .chip-btn').forEach(b => b.classList.remove('active')); el.classList.add('active');
+    }
+    function pickPrio(p) {
+      state.submitPrio = p;
+      document.getElementById('prioNormBtn').className = 'chip-btn' + (p==='normal'?' active':'');
+      document.getElementById('prioHighBtn').className = 'chip-btn' + (p==='high'?' active-high':'');
+    }
+    function onFilePick(e) {
+      const files = [...e.target.files]; if (!files.length) return;
+      state.uploadedQueue = [];
+      files.forEach(f => {
+        if (f.name.toLowerCase().endsWith('.ppm')) {
+          f.arrayBuffer().then(buf => {
+            state.uploadedQueue.push(decodeP6PPM(buf));
+            document.getElementById('uploadInfo').textContent = `已加载 ${state.uploadedQueue.length} 张 P6 PPM 图像`;
+          }).catch(() => toast('PPM 解析失败'));
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, 512 / Math.max(img.width, img.height));
+            const w = Math.max(16, Math.round(img.width*sc)), h = Math.max(16, Math.round(img.height*sc));
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+            state.uploadedQueue.push({ width:w, height:h, data:new Uint8ClampedArray(ctx.getImageData(0,0,w,h).data) });
+            document.getElementById('uploadInfo').textContent = `已加载 ${state.uploadedQueue.length} 张本地图像（提交自动编为 P6 PPM）`;
+          };
+          img.src = URL.createObjectURL(f);
+        }
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? '☀' : '☾';
+      renderLru(); renderLabs();
+    }
+
+    /* -------------------- KEYBOARD SHORTCUT DEMO ENGINE -------------------- */
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (e.key === 'Escape') closeOverlays();
+        return;
+      }
+      if (e.altKey) {
+        if (e.key === '1') { e.preventDefault(); switchAccount('alice'); }
+        if (e.key === '2') { e.preventDefault(); switchAccount('bob'); }
+        if (e.key === '3') { e.preventDefault(); switchAccount('admin'); }
+        return;
+      }
+      if (e.metaKey || e.ctrlKey) return;
+      const k = e.key.toLowerCase();
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); openShortcutModal(); return; }
+      if (e.key === 'Escape') { closeOverlays(); return; }
+      if (k === '1') switchView('workspace');
+      else if (k === '2') switchView('scheduler');
+      else if (k === '3') switchView('storage');
+      else if (k === '4') switchView('labs');
+      else if (k === '5') switchView('faults');
+      else if (k === 'a') { e.preventDefault(); toggleAutoShowcase(); }
+      else if (k === 'n') { e.preventDefault(); openSubmitDrawer(false); }
+      else if (k === 'p') { e.preventDefault(); runPriorityDemo(true); }
+      else if (k === 'k') { e.preventDefault(); injectFault('sigkill', true); }
+      else if (k === 'w') { e.preventDefault(); injectFault('hang', true); }
+      else if (k === 'b') { e.preventDefault(); boostActiveJob(); }
+      else if (e.code === 'Space') { e.preventDefault(); togglePauseJob(); }
+      else if (k === 'v') { e.preventDefault(); verifyActiveJob(); }
+      else if (k === 't') { e.preventDefault(); openTileDrawer(); }
+      else if (k === 'l') { e.preventDefault(); openLoginModal(); }
+      else if (k === 'g') {
+        const cb = document.getElementById('showGridCheck'); cb.checked = !cb.checked; renderCanvas();
+        toast(`[快捷键 G] 画布网格与 PID 叠加：${cb.checked ? '开启' : '关闭'}`);
+      } else if (k === 'c') {
+        setCanvasMode(state.canvasMode === 'compare' ? 'tiles' : 'compare');
+        toast(`[快捷键 C] 切换${state.canvasMode === 'compare' ? '原图/结果卷帘对比' : '实时图块视图'}`);
+      } else if (k === 'd') {
+        const next = state.delayMs > 0 ? 0 : 600;
+        onDelayInput(next); applyDelayToBackend(next);
+        toast(`[快捷键 D] 演示延时已切换为 ${next}ms${next === 0 ? '（全速性能模式）' : '（课堂观察模式）'}`);
+      }
+    });
+
+    /* -------------------- RENDER FUNCTIONS -------------------- */
+    function getVisibleJobs() {
+      return state.isAdmin ? state.jobs : state.jobs.filter(j => j.owner === state.user);
+    }
+    function getActiveJob() {
+      const vis = getVisibleJobs();
+      return vis.find(j => j.id === state.activeJobId) || vis[vis.length - 1] || null;
+    }
+
+    function renderAll() {
+      const busy = state.workers.filter(w => w.current).length;
+      document.getElementById('topWorkerPill').textContent = `${state.workers.length} Workers (${busy} 忙)`;
+      document.getElementById('topQueuePill').textContent = `高优 ${state.highQ.length} · 普通 ${state.normQ.length}`;
+      document.getElementById('navJobCount').textContent = getVisibleJobs().length;
+      document.getElementById('navWorkerCount').textContent = state.workers.length;
+      document.getElementById('policyBadge').textContent = state.policy;
+      renderJobList(); renderCanvas(); renderWorkers(); renderQueues(); renderGantt(); renderEvents();
+      if (state.view === 'storage') renderStorage();
+      if (state.view === 'labs') renderLabs();
+      if (state.view === 'faults') renderCrash();
+    }
+
+    function renderJobList() {
+      const list = [...getVisibleJobs()].reverse();
+      document.getElementById('jobScopeSub').textContent = state.isAdmin ? '管理员 · 全部作业' : `仅显示 ${state.user || '本人'} 作业`;
+      const el = document.getElementById('jobList');
+      if (!list.length) { el.innerHTML = '<div class="muted" style="text-align:center;padding:24px;">暂无作业，按 N 新建</div>'; return; }
+      const aid = getActiveJob()?.id;
+      el.innerHTML = list.map(j => {
+        const pct = j.total ? Math.round((j.completed / j.total) * 100) : 0;
+        const st = j.status === 'completed' ? '<span class="badge badge-completed">完成</span>'
+          : j.status === 'failed' ? '<span class="badge badge-failed">失败</span>'
+          : j.paused ? '<span class="badge badge-retry">暂停</span>'
+          : '<span class="badge badge-running">处理中</span>';
+        return `<div class="job-card ${j.id===aid?'active':''}" onclick="selectJob(${j.id})">
+          <div class="between" style="margin-bottom:4px;">
+            <strong class="mono" style="font-size:12.5px;">Job #${j.id} · ${OP_NAMES[j.operation]||j.operation}</strong>${st}
+          </div>
+          <div class="between mono muted" style="font-size:11px;">
+            <span>${j.owner} · ${j.priority.toUpperCase()}</span><span>${j.completed}/${j.total} 块</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill ${j.status==='completed'?'done':''}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    async function selectJob(id) {
+      state.activeJobId = id; state.selectedTileId = 0;
+      if (!state.live) {
+        const j = state.jobs.find(x => x.id === id);
+        state.activeTiles = j?._tiles || [];
+        renderAll();
+      } else {
+        await pollLive();
+      }
+    }
+
+    function setCanvasMode(m) {
+      state.canvasMode = m;
+      ['modeTiles','modeOrig','modeCompare'].forEach(id => document.getElementById(id).classList.remove('btn-primary'));
+      document.getElementById(m==='tiles'?'modeTiles':m==='original'?'modeOrig':'modeCompare').classList.add('btn-primary');
+      document.getElementById('curtainLine').style.display = m === 'compare' ? 'block' : 'none';
+      renderCanvas();
+    }
+
+    function renderCanvas() {
+      const job = getActiveJob(), canvas = document.getElementById('tileCanvas'), ctx = canvas.getContext('2d');
+      if (!job) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      const tiles = state.live ? state.activeTiles : (job._tiles || []);
+
+      document.getElementById('canvasTitle').textContent = `Job #${job.id} · ${OP_NAMES[job.operation] || job.operation}`;
+      const pEl = document.getElementById('canvasPrio'), sEl = document.getElementById('canvasStatus');
+      pEl.style.display = sEl.style.display = 'inline-flex';
+      pEl.textContent = job.priority.toUpperCase();
+      pEl.className = 'badge ' + (job.priority === 'high' ? 'badge-high' : 'badge-normal');
+      sEl.textContent = job.status === 'completed' ? `已完成 ${job.completed}/${job.total}` : `${job.paused?'已暂停':'处理中'} ${job.completed}/${job.total}`;
+      sEl.className = 'badge ' + (job.status === 'completed' ? 'badge-completed' : 'badge-running');
+      document.getElementById('canvasMeta').textContent = `owner=${job.owner} · ${job.width}×${job.height} · ${job.total} tiles · /jobs/${job.id}${job.resumed_skipped?` · 续跑跳过 ${job.resumed_skipped} 块`:''}`;
+
+      const live = job.status !== 'completed' && job.status !== 'failed';
+      document.getElementById('boostJobBtn').style.display = (live && job.priority === 'normal') ? 'inline-flex' : 'none';
+      document.getElementById('pauseJobBtn').style.display = live ? 'inline-flex' : 'none';
+      document.getElementById('pauseJobBtn').textContent = job.paused ? '▶ 恢复' : '⏸ 暂停';
+      document.getElementById('deleteJobBtn').style.display = 'inline-flex';
+
+      const scale = Math.max(1.5, Math.min(2.7, 560 / job.width));
+      canvas.width = Math.round(job.width * scale); canvas.height = Math.round(job.height * scale);
+
+      const origImg = state.inputImages.get(job.id);
+      const origC = document.createElement('canvas'); origC.width = job.width; origC.height = job.height;
+      if (origImg) origC.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(origImg.data), job.width, job.height), 0, 0);
+
+      const procC = document.createElement('canvas'); procC.width = job.width; procC.height = job.height;
+      const pCtx = procC.getContext('2d');
+      if (origImg) { pCtx.globalAlpha = 0.25; pCtx.drawImage(origC, 0, 0); pCtx.globalAlpha = 1; }
+      for (const t of tiles) {
+        const px = state.tilePixels.get(`${job.id}:${t.tile}`);
+        if (px && px !== 'loading') pCtx.putImageData(px, t.x, t.y);
+      }
+
+      ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.canvasMode === 'original' && origImg) ctx.drawImage(origC, 0, 0, canvas.width, canvas.height);
+      else if (state.canvasMode === 'compare' && origImg) {
+        const sx = Math.round(canvas.width * state.curtainPos);
+        ctx.drawImage(origC, 0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, canvas.width - sx, canvas.height); ctx.clip();
+        ctx.drawImage(procC, 0, 0, canvas.width, canvas.height); ctx.restore();
+      } else {
+        ctx.drawImage(procC, 0, 0, canvas.width, canvas.height);
+      }
+
+      if (document.getElementById('showGridCheck').checked && state.canvasMode !== 'compare') {
+        for (const t of tiles) {
+          const rx = t.x*scale, ry = t.y*scale, rw = t.width*scale, rh = t.height*scale;
+          if (t.status === 'waiting') { ctx.fillStyle = 'rgba(15,23,42,0.42)'; ctx.fillRect(rx,ry,rw,rh); }
+          else if (t.status === 'running') { ctx.fillStyle = 'rgba(37,99,235,0.28)'; ctx.fillRect(rx,ry,rw,rh); }
+          else if (t.status === 'retry') { ctx.fillStyle = 'rgba(217,119,6,0.34)'; ctx.fillRect(rx,ry,rw,rh); }
+          const sel = t.tile === state.selectedTileId;
+          ctx.strokeStyle = sel ? '#facc15' : t.status==='running' ? '#3b82f6' : 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = sel ? 2.5 : 1;
+          ctx.strokeRect(rx+0.5, ry+0.5, Math.max(2, rw-1), Math.max(2, rh-1));
+          if (rw >= 38 && rh >= 26) {
+            ctx.font = '600 10px ui-monospace, monospace';
+            const retried = t.attempt > 1;
+            const tag = t.status==='running' ? `#${t.tile} P${t.pid}` : retried ? `#${t.tile} ↻${t.attempt}` : `#${t.tile}`;
+            ctx.fillStyle = t.status==='running'?'rgba(37,99,235,0.9)':retried?'rgba(217,119,6,0.9)':t.status==='completed'?'rgba(5,150,105,0.82)':'rgba(15,23,42,0.72)';
+            ctx.fillRect(rx+4, ry+4, Math.min(ctx.measureText(tag).width+8, rw-8), 16);
+            ctx.fillStyle = '#fff'; ctx.fillText(tag, rx+8, ry+15);
+          }
+        }
+      }
+    }
+
+    document.getElementById('tileCanvas').addEventListener('click', (e) => {
+      const job = getActiveJob(); if (!job) return;
+      const tiles = state.live ? state.activeTiles : (job._tiles || []);
+      const r = e.target.getBoundingClientRect();
+      const px = ((e.clientX - r.left)/r.width)*job.width, py = ((e.clientY - r.top)/r.height)*job.height;
+      const hit = tiles.find(t => px>=t.x && px<t.x+t.width && py>=t.y && py<t.y+t.height);
+      if (hit) { state.selectedTileId = hit.tile; renderCanvas(); openTileDrawer(); }
+    });
+
+    (function initCurtain() {
+      let drag = false;
+      const knob = document.getElementById('curtainKnob'), frame = document.getElementById('canvasFrame');
+      knob.addEventListener('mousedown', () => drag = true);
+      window.addEventListener('mouseup', () => drag = false);
+      window.addEventListener('mousemove', e => {
+        if (!drag || state.canvasMode !== 'compare') return;
+        const r = frame.getBoundingClientRect();
+        state.curtainPos = Math.max(0.05, Math.min(0.95, (e.clientX - r.left)/r.width));
+        document.getElementById('curtainLine').style.left = (state.curtainPos*100) + '%';
+        renderCanvas();
+      });
+    })();
+
+    function renderTileDrawer() {
+      const job = getActiveJob(); if (!job) return;
+      const tiles = state.live ? state.activeTiles : (job._tiles || []);
+      const t = tiles[state.selectedTileId] || tiles[0]; if (!t) return;
+      document.getElementById('tdTitle').textContent = `Job #${job.id} · Tile #${t.tile}`;
+      document.getElementById('tdAttemptSummary').textContent = `Attempt #${t.attempt} · ${t.status === 'completed' ? '唯一提交' : t.status}`;
+      document.getElementById('tdKv').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">坐标与尺寸</div><div class="mono" style="font-weight:700;">(${t.x}, ${t.y}) · ${t.width}×${t.height}</div></div>
+        <div class="kpi-card"><div class="kpi-label">最近 PID / 状态</div><div class="mono" style="font-weight:700;">${t.pid ? 'PID ' + t.pid : '待派发'} · ${t.status}</div></div>`;
+      document.getElementById('tdKillBtn').style.display = (t.status === 'running' && state.isAdmin) ? 'inline-flex' : 'none';
+      const hist = state.events.filter(e => e.job === job.id && e.tile === t.tile);
+      document.getElementById('tdChain').innerHTML = hist.length ? hist.map(h => {
+        const cls = h.type==='worker_exit'?'killed':h.type==='requeue'?'requeue':h.type==='commit'?'commit':'';
+        return `<div class="chain-node ${cls}">
+          <div class="between" style="margin-bottom:3px;"><strong class="mono" style="font-size:12px;">${h.type}</strong><span class="mono muted" style="font-size:11px;">${h.time_ms}ms</span></div>
+          <div class="mono" style="font-size:11.5px;">PID ${h.pid} · Attempt #${h.attempt}${h.signal ? ' · SIGKILL(' + h.signal + ')' : ''}</div>
+        </div>`;
+      }).join('') : '<div class="muted">暂无本次运行期的该图块事件记录（已完成的历史重启作业保留最终像素）。</div>';
+    }
+
+    function killSelectedTile() {
+      const job = getActiveJob(); const tiles = state.live ? state.activeTiles : (job?._tiles || []);
+      const t = tiles[state.selectedTileId];
+      if (t && t.pid) { closeOverlays(); killWorker(t.pid, job.id, t.tile, t.attempt); }
+    }
+
+    function renderWorkers() {
+      const pillsEl = document.getElementById('workspaceWorkerPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = `<span class="muted" style="font-size:11.5px; font-weight:600;">进程池实时状态：</span>` +
+          state.workers.map(w => {
+            const c = w.current;
+            const job = c ? state.jobs.find(j => j.id === c.job) : null;
+            const cls = w.hung ? 'hung' : c ? (job?.priority === 'high' ? 'high-busy' : 'busy') : '';
+            const label = w.hung ? `PID ${w.pid} · 假死` : c ? `PID ${w.pid} · J${c.job}#${c.tile}` : `PID ${w.pid} · 空闲`;
+            const killX = (c && state.isAdmin)
+              ? `<button class="w-kill-x" title="SIGKILL 终止 PID ${w.pid}" onclick="killWorker(${w.pid},${c.job},${c.tile},${c.attempt})">✕</button>`
+              : '';
+            return `<span class="w-pill mono ${cls}"><span class="w-pill-dot"></span>${label}${killX}</span>`;
+          }).join('');
+      }
+      document.getElementById('workerGrid').innerHTML = state.workers.map(w => {
+        const c = w.current, busy = !!c;
+        return `<div class="worker-card ${busy?'busy':''} ${w.hung?'hung':''}">
+          <div class="between">
+            <strong class="mono">PID ${w.pid}</strong>
+            <span class="badge ${w.hung?'badge-retry':busy?'badge-running':'badge-normal'}">${w.hung?'HUNG':busy?'BUSY':'IDLE'}</span>
+          </div>
+          <div style="min-height:40px;">
+            ${busy ? `<div class="between mono" style="font-size:11.5px;"><span>Job #${c.job} · #${c.tile}</span><span>Att#${c.attempt}</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>` : '<span class="muted" style="font-size:11.5px;">空闲等待派发</span>'}
+          </div>
+          <div class="between" style="font-size:11px; color:var(--text-muted);">
+            <span class="mono">提交 ${w.tiles_done||0} 块</span>
+            <button class="btn btn-xs btn-danger" ${(!busy||!state.isAdmin)?'disabled':''} onclick="killWorker(${w.pid},${c?c.job:0},${c?c.tile:0},${c?c.attempt:1})">SIGKILL</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQueues() {
+      const draw = (arr, elId, lenId) => {
+        document.getElementById(lenId).textContent = `${arr.length} 块`;
+        document.getElementById(elId).innerHTML = arr.length
+          ? arr.slice(0, 12).map((q, i) => `<div class="q-tok mono ${i===0?'head':''} ${q.attempt>1?'retry':''}" onclick="selectJob(${q.job}); state.selectedTileId=${q.tile}; switchView('workspace'); openTileDrawer();">J${q.job}#${q.tile}${q.attempt>1?' ↻':''}</div>`).join('')
+          : '<span class="muted" style="font-size:12px;">队列空闲</span>';
+      };
+      draw(state.highQ, 'highQStrip', 'highQLen');
+      draw(state.normQ, 'normQStrip', 'normQLen');
+    }
+
+    function renderGantt() {
+      const pids = [...new Set([...state.retiredPids, ...state.workers.map(w => w.pid)])];
+      const lastT = state.events.length ? state.events[state.events.length - 1].time_ms : 2000;
+      const maxT = Math.max(2400, lastT + 200), minT = Math.max(0, maxT - 3800), span = Math.max(1000, maxT - minT);
+      const segs = {}, open = {}; pids.forEach(p => segs[p] = []);
+      for (const e of state.events) {
+        if (e.type === 'dispatch' && e.tile !== undefined) open[`${e.pid}-${e.job}-${e.tile}-${e.attempt}`] = e;
+        else if ((e.type === 'commit' || e.type === 'worker_exit') && e.tile !== undefined) {
+          const k = `${e.pid}-${e.job}-${e.tile}-${e.attempt}`, st = open[k];
+          if (st) {
+            delete open[k];
+            const j = state.jobs.find(x => x.id === e.job);
+            (segs[e.pid] ||= []).push({ s:st.time_ms, e:Math.max(st.time_ms+60,e.time_ms), j:e.job, t:e.tile, a:e.attempt, p:j?.priority||'normal', dead:e.type==='worker_exit' });
+          }
+        }
+      }
+      const highLines = state.events.filter(e => e.type === 'job_queued' && state.jobs.find(x => x.id === e.job)?.priority === 'high');
+      document.getElementById('ganttArea').innerHTML = pids.map(pid => {
+        const retired = state.retiredPids.includes(pid) && !state.workers.some(w => w.pid === pid);
+        const bars = (segs[pid] || []).filter(b => b.e >= minT).map(b => {
+          const l = Math.max(0, ((b.s - minT)/span)*100), w = Math.max(2.4, ((Math.min(maxT,b.e)-Math.max(minT,b.s))/span)*100);
+          return `<div class="gantt-bar ${b.dead?'killed':b.p==='high'?'high':'norm'} ${b.a>1?'retry':''}" style="left:${l}%;width:${w}%;" onclick="selectJob(${b.j}); state.selectedTileId=${b.t}; switchView('workspace'); openTileDrawer();">${b.dead?'✕':''}J${b.j}#${b.t}${b.a>1?'↻':''}</div>`;
+        }).join('');
+        const lines = highLines.filter(h => h.time_ms>=minT && h.time_ms<=maxT).map(h => `<div class="gantt-vline" style="left:${((h.time_ms-minT)/span)*100}%;"></div>`).join('');
+        return `<div class="gantt-row"><div class="mono" style="font-size:12px;font-weight:600;color:${retired?'var(--danger)':'var(--text-primary)'};">PID ${pid} ${retired?'✕':''}</div><div class="gantt-lane">${lines}${bars}</div></div>`;
+      }).join('');
+    }
+
+    function renderEvents() {
+      document.getElementById('eventCountLabel').textContent = state.events.length;
+      document.getElementById('eventTbody').innerHTML = [...state.events].reverse().slice(0, 40).map(e => `
+        <tr><td class="mono muted">#${e.seq}</td><td class="mono">${e.time_ms}</td><td class="mono" style="font-weight:600;">${e.type}</td>
+        <td class="mono">${e.pid||'—'}</td><td class="mono">${e.job?'Job #'+e.job:'—'}${e.tile!==undefined?` · #${e.tile} · Att#${e.attempt}`:''}</td>
+        <td class="muted">${e.signal?`SIGKILL(${e.signal})`:'OK'}</td></tr>`).join('');
+    }
+    function exportEvents() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ events: state.events }, null, 2)], { type:'application/json' }));
+      a.download = 'tileos-events.json'; a.click(); toast('已导出调度与故障事件 JSON');
+    }
+
+    /* -------------------- RENDER STORAGE / LRU / LABS / CRASH -------------------- */
+    function renderStorage() {
+      const fs = state.fsData;
+      const usedB = fs ? fs.used_blocks : (state.enospcSim ? 1984 : 614);
+      const totB = fs ? fs.total_blocks : 2048;
+      document.getElementById('fsUsageKpi').textContent = `${usedB} / ${totB}`;
+      document.getElementById('fsAtomicKpi').textContent = state.enospcSim ? 'ENOSPC 已回滚' : `Gen v${fs ? fs.generation : 42} · 已同步`;
+      document.getElementById('fsInodeKpi').textContent = `${fs ? fs.used_inodes : 18} / ${fs ? fs.total_inodes : 8192}`;
+
+      const tree = fs ? fs.tree : [
+        { path:'/', inode:1, dir:true, size:64 },
+        { path:'/jobs', inode:2, dir:true, size:128 },
+        ...state.jobs.flatMap(j => [
+          { path:`/jobs/${j.id}`, inode:10+j.id*4, dir:true, size:256 },
+          { path:`/jobs/${j.id}/meta.txt`, inode:11+j.id*4, dir:false, size:240 },
+          { path:`/jobs/${j.id}/result.ppm`, inode:12+j.id*4, dir:false, size:j.width*j.height*3 }
+        ])
+      ];
+      document.getElementById('fsTreeList').innerHTML = tree.map(n => `
+        <div class="fs-item mono" onclick="previewFsFile('${n.path}', ${n.dir})">
+          <span>${n.dir?'📁':'📄'} ${n.path}</span><span class="muted" style="font-size:10.5px;">#${n.inode} · ${n.size}B</span>
+        </div>`).join('');
+
+      const bmap = fs ? fs.bitmap : Array.from({length:256}, (_,i) => i < 2 ? 2 : i < 24 ? 3 : i >= 248 ? 4 : (i < 90 || state.enospcSim) ? 1 : 0);
+      document.getElementById('bitmapGrid').innerHTML = bmap.map((v, i) => {
+        const cls = i<2?'sb':i<24?'meta':i>=248?'res':v?'used':'';
+        return `<div class="blk ${cls}" onmouseenter="document.getElementById('blkHoverText').textContent='Bucket #${i} · ${cls||'free'}'"></div>`;
+      }).join('');
+
+      const quotas = fs ? fs.quotas : [
+        { user:'alice', used_bytes:440000, limit_bytes:4194304 },
+        { user:'bob', used_bytes:320000, limit_bytes:4194304 },
+        { user:'admin', used_bytes:120000, limit_bytes:4194304 }
+      ];
+      document.getElementById('quotaBars').innerHTML = quotas.map(q => {
+        const pct = Math.min(100, Math.round((q.used_bytes / Math.max(1, q.limit_bytes)) * 100));
+        return `<div class="kpi-card"><div class="between" style="font-size:12px;"><strong>${q.user}</strong><span class="mono">${(q.used_bytes/1024).toFixed(0)} KB</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      document.getElementById('backupTbody').innerHTML = state.backups.length ? state.backups.map(b => `
+        <tr><td class="mono" style="font-weight:600;">${b.name}</td><td class="mono muted">${b.created_at}</td>
+        <td class="mono">${b.jobs} 项</td><td class="mono muted">${b.checksum.slice(0,16)}...</td>
+        <td><button class="btn btn-xs btn-success" onclick="restoreBackup('${b.name}')">恢复并校验</button></td></tr>`).join('')
+        : '<tr><td colspan="5" class="muted" style="text-align:center;padding:18px;">暂无快照，点击右上角创建</td></tr>';
+      renderLru();
+    }
+
+    async function previewFsFile(path, isDir) {
+      const box = document.getElementById('fsPreviewBox');
+      if (isDir) { box.innerHTML = `<span class="muted">目录 <code>${path}</code></span>`; return; }
+      if (state.live && state.isAdmin && path.endsWith('.txt')) {
+        const res = await api(`/api/admin/fs/file?path=${encodeURIComponent(path)}`);
+        box.innerHTML = `<pre class="mono" style="background:var(--bg-subtle);padding:9px;border-radius:7px;font-size:11px;white-space:pre-wrap;">${res.content}</pre>`;
+      } else {
+        box.innerHTML = `<span class="muted">文件 <code>${path}</code>（写前拷贝 + sync() 原子发布）</span>`;
+      }
+    }
+    function toggleEnospc() { state.enospcSim = !state.enospcSim; renderStorage(); toast(state.enospcSim ? '⚠ 模拟 ENOSPC：旧作业完好可读' : '空间已恢复正常'); }
+
+    function renderLru() {
+      const pts = state.lruBench?.points || [];
+      const curCap = state._lruSel || state.fsData?.cache?.capacity || 64;
+      const pt = pts.find(p => p.capacity === curCap) || pts[2];
+      document.getElementById('lruHitVal').textContent = pt ? pt.hit_rate.toFixed(1) + '%' : '—';
+      document.getElementById('lruEvictVal').textContent = pt ? pt.evictions : '—';
+      document.getElementById('lruSizeVal').textContent = state.fsData?.cache ? `${state.fsData.cache.size}/${state.fsData.cache.capacity}` : `${curCap} blk`;
+
+      const mru = state.fsData?.cache?.mru?.length ? state.fsData.cache.mru : [104,105,42,43,18,209,210,77,12,88];
+      document.getElementById('lruStrip').innerHTML = mru.map((b, i) => `<div class="lru-cell mono ${i<2?'mru':i>=mru.length-2?'lru':''}"><strong>#${b}</strong><div class="muted" style="font-size:9.5px;">${i===0?'MRU':i===mru.length-1?'LRU':'4KB'}</div></div>`).join('');
+
+      const svg = document.getElementById('lruChart'); if (!svg || !pts.length) return;
+      const tc = state.theme==='dark'?'#94a3b8':'#64748b', gc = state.theme==='dark'?'#232f42':'#e5e7eb';
+      const coords = pts.map((p, i) => ({ ...p, x: 75 + i * 158, y: 155 - (p.hit_rate / 100) * 125 }));
+      svg.innerHTML = `
+        <line x1="50" y1="30" x2="730" y2="30" stroke="${gc}" stroke-dasharray="3 3"/>
+        <line x1="50" y1="155" x2="730" y2="155" stroke="${gc}"/>
+        <text x="10" y="34" fill="${tc}" font-size="11">100%</text><text x="24" y="159" fill="${tc}" font-size="11">0%</text>
+        <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${coords.map(p=>`${p.x},${p.y}`).join(' ')}"/>
+        ${coords.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.capacity===curCap?7:4.5}" fill="${p.capacity===curCap?'#ea580c':'#2563eb'}" stroke="#fff" stroke-width="1.5"/>
+          <text x="${p.x}" y="${p.y-12}" text-anchor="middle" fill="${tc}" font-size="11" font-family="monospace">${p.hit_rate.toFixed(1)}%</text>
+          <text x="${p.x}" y="176" text-anchor="middle" fill="${tc}" font-size="11" font-family="monospace">${p.capacity} blk</text>`).join('')}`;
+    }
+
+    function renderLabs() {
+      const policies = state.policyBench?.policies || [];
+      const labels = { fifo:'纯 FIFO', strict_priority:'严格双优先级', aging:'优先级+老化', sjf:'短作业 SJF' };
+      document.getElementById('policyCards').innerHTML = policies.map(p => `
+        <div class="kpi-card" style="cursor:pointer; ${state.policy===p.policy?'border-color:var(--accent);background:var(--accent-soft);':''}" onclick="changePolicy('${p.policy}')">
+          <div style="font-weight:700; margin-bottom:4px;">${labels[p.policy]||p.policy}</div>
+          <div class="mono" style="font-size:12px; color:var(--high);">高优等待 ${p.high_wait_ms}ms</div>
+          <div class="mono" style="font-size:12px; color:var(--accent);">普通完成 ${p.normal_turnaround_ms}ms</div>
+        </div>`).join('');
+
+      const tc = state.theme==='dark'?'#94a3b8':'#64748b', gc = state.theme==='dark'?'#232f42':'#e5e7eb';
+      const maxV = Math.max(850, ...policies.map(p => p.normal_turnaround_ms));
+      document.getElementById('policySvg').innerHTML = `
+        <line x1="50" y1="25" x2="750" y2="25" stroke="${gc}" stroke-dasharray="3 3"/>
+        <line x1="50" y1="175" x2="750" y2="175" stroke="${gc}"/>
+        ${policies.map((p,i) => {
+          const x = 95 + i*170, h1 = (p.high_wait_ms/maxV)*145, h2 = (p.normal_turnaround_ms/maxV)*145;
+          return `<rect x="${x}" y="${175-h1}" width="36" height="${Math.max(2,h1)}" rx="5" fill="#ea580c"/>
+            <text x="${x+18}" y="${169-h1}" text-anchor="middle" fill="${tc}" font-size="10.5" font-family="monospace">${p.high_wait_ms}</text>
+            <rect x="${x+42}" y="${175-h2}" width="36" height="${Math.max(2,h2)}" rx="5" fill="#2563eb"/>
+            <text x="${x+60}" y="${169-h2}" text-anchor="middle" fill="${tc}" font-size="10.5" font-family="monospace">${p.normal_turnaround_ms}</text>
+            <text x="${x+39}" y="196" text-anchor="middle" fill="${tc}" font-size="11">${labels[p.policy]||p.policy}</text>`;
+        }).join('')}`;
+
+      const sp = [{w:1,i:1,r:1},{w:2,i:2,r:1.92},{w:4,i:4,r:3.68},{w:8,i:8,r:5.86}];
+      const tx = i => 62 + i*120, ty = v => 170 - (v/8.5)*140;
+      document.getElementById('speedupSvg').innerHTML = `
+        <line x1="42" y1="30" x2="440" y2="30" stroke="${gc}" stroke-dasharray="3 3"/>
+        <line x1="42" y1="170" x2="440" y2="170" stroke="${gc}"/>
+        <polyline fill="none" stroke="${tc}" stroke-dasharray="4 4" points="${sp.map((d,i)=>`${tx(i)},${ty(d.i)}`).join(' ')}"/>
+        <polyline fill="none" stroke="#059669" stroke-width="2.5" points="${sp.map((d,i)=>`${tx(i)},${ty(d.r)}`).join(' ')}"/>
+        ${sp.map((d,i)=>`<circle cx="${tx(i)}" cy="${ty(d.r)}" r="4.5" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+          <text x="${tx(i)}" y="${ty(d.r)-10}" text-anchor="middle" fill="#059669" font-size="11" font-family="monospace">${d.r.toFixed(2)}×</text>
+          <text x="${tx(i)}" y="192" text-anchor="middle" fill="${tc}" font-size="11">${d.w} Workers</text>`).join('')}`;
+
+      document.getElementById('procTbody').innerHTML = state.workers.map(w => `
+        <tr><td class="mono" style="font-weight:600;">PID ${w.pid}</td>
+        <td><span class="badge ${w.current?'badge-running':'badge-normal'} mono">${w.proc_state||(w.current?'R':'S')}</span></td>
+        <td class="mono">${((w.rss_kb||8200)/1024).toFixed(1)} MiB</td>
+        <td class="mono">${((w.ipc_bytes||0)/1024).toFixed(1)} KB</td>
+        <td class="mono">${w.tiles_done||0}</td></tr>`).join('');
+    }
+
+    function renderHaloLab(op) {
+      const cNo = document.getElementById('noHaloCanvas'), cYes = document.getElementById('withHaloCanvas');
+      if (!cNo || !cYes) return;
+      const sample = makeSample('sunset'), W = 128, H = 96;
+      const cropped = { width:W, height:H, data:new Uint8ClampedArray(W*H*4) };
+      for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
+        const si=((y+40)*sample.width+(x+56))*4, di=(y*W+x)*4;
+        cropped.data[di]=sample.data[si]; cropped.data[di+1]=sample.data[si+1]; cropped.data[di+2]=sample.data[si+2]; cropped.data[di+3]=255;
+      }
+      const tiles = [];
+      for (let y=0;y<H;y+=TILE_EDGE) for (let x=0;x<W;x+=TILE_EDGE) tiles.push({ x,y,width:Math.min(TILE_EDGE,W-x),height:Math.min(TILE_EDGE,H-y) });
+      const drawTo = (canvas, useHalo) => {
+        const off = document.createElement('canvas'); off.width = W; off.height = H; const octx = off.getContext('2d');
+        let diff = 0;
+        for (const t of tiles) {
+          const px = runOpLocal(cropped, t, op, useHalo);
+          if (!useHalo) { const ref = runOpLocal(cropped, t, op, true); for (let i=0;i<px.length;i+=4) if (Math.abs(px[i]-ref[i])>6) diff++; }
+          octx.putImageData(new ImageData(px, t.width, t.height), t.x, t.y);
+        }
+        const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+        if (!useHalo) {
+          ctx.strokeStyle = 'rgba(220,38,38,0.65)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(128,0); ctx.lineTo(128,192); ctx.moveTo(0,128); ctx.lineTo(256,128); ctx.stroke(); ctx.setLineDash([]);
+          document.getElementById('noHaloDiffBadge').textContent = `边界差异像素: ${diff} px`;
+        }
+      };
+      drawTo(cNo, false); drawTo(cYes, true);
+    }
+
+    function renderCrash() {
+      const g = document.getElementById('crashGrid'), l = document.getElementById('crashLog'); if (!g) return;
+      const s = state.crashStage;
+      let html = '';
+      for (let i=0;i<20;i++) {
+        const cls = i<12?'saved':s===1?'lost':s>=2?'resumed':'';
+        const sym = i<12?'✓':s===1?'✕':s===2?'↻':s===3?'✓':'…';
+        html += `<div class="mini-cell mono ${cls}">#${i} ${sym}</div>`;
+      }
+      g.innerHTML = html;
+      const logs = [
+        '[运行中] 已落盘 12/20 块至 /jobs/3/tiles/，剩余 8 块仍在执行...',
+        '[崩溃] 调度服务异常退出！已提交的 #0..#11 完整保留在 course.img 中。',
+        '[重启] ServerJobs::load() 扫描到 12 个有效 .rgb 图块，自动跳过并仅将 #12..#19 重新入队...',
+        '[续跑完成] 仅补算 8 块即拼出完整 /jobs/3/result.ppm，串行校验 0 byte diff！'
+      ];
+      l.textContent = logs[s];
+      document.getElementById('crashBtn').disabled = s !== 0;
+      document.getElementById('resumeBtn').disabled = s !== 1;
+      document.getElementById('liveDot').classList.toggle('crashed', s === 1);
+    }
+    function doServerCrash() { state.crashStage = 1; renderCrash(); toast('💥 已模拟调度服务端崩溃'); }
+    function doServerResume() { state.crashStage = 2; renderCrash(); setTimeout(() => { state.crashStage = 3; renderCrash(); toast('✓ 重启续跑完成：跳过已提交 12 块'); }, 800); }
+    function resetCrash() { state.crashStage = 0; renderCrash(); }
+
+    function toast(msg) {
+      const b = document.getElementById('toastBox'), el = document.createElement('div');
+      el.className = 'toast'; el.textContent = msg; b.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; }, 3100);
+      setTimeout(() => el.remove(), 3350);
+    }
+
+    /* -------------------- BOOTSTRAP -------------------- */
+    async function boot() {
+      setCanvasMode('tiles');
+      if (location.protocol !== 'file:') {
+        try {
+          const r = await fetch('/api/me', { credentials: 'include' });
+          if (r.status === 200 || r.status === 401) {
+            state.live = true;
+            document.getElementById('backendModeLabel').textContent = '已连 Linux C++ 服务';
+            if (r.status === 200) {
+              const me = await r.json(); state.user = me.user; state.isAdmin = !!me.admin;
+            } else {
+              // Auto-open login modal or let user click quick login; also keep manual login ready
+              state.user = null; state.isAdmin = false;
+              openLoginModal();
+            }
+            updateAuthUI();
+            await pollLive();
+            if (state.isAdmin) await refreshStorageData();
+            setInterval(pollLive, 260);
+            return;
+          }
+        } catch (_) {}
+      }
+      document.getElementById('backendModeLabel').textContent = '本地交互模式';
+      initOfflineSim();
+      updateAuthUI();
+      renderAll();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

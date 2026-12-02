@@ -7,6 +7,8 @@
 #include <cerrno>
 #include <charconv>
 #include <csignal>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <iostream>
 #include <limits>
@@ -15,11 +17,12 @@
 #include <sys/random.h>
 #include <system_error>
 #include <thread>
+#include <unistd.h>
 
 namespace {
 using httplib::Request;
 using httplib::Response;
-constexpr auto upload_limit = 4 * 1024 * 1024;
+constexpr auto upload_limit = 8 * 1024 * 1024;
 constexpr auto content_type = "application/json";
 volatile std::sig_atomic_t interrupted = 0;
 
@@ -42,6 +45,38 @@ std::uint32_t number(std::string_view text) {
         throw std::invalid_argument("invalid numeric parameter");
     }
     return result;
+}
+
+int signed_number(std::string_view text) {
+    int result = 0;
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), result);
+    if (text.empty() || parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size()) {
+        throw std::invalid_argument("invalid integer parameter");
+    }
+    return result;
+}
+
+std::optional<std::string> load_web_index() {
+    std::vector<std::filesystem::path> candidates = {
+        std::filesystem::path("web/index.html"),
+        std::filesystem::path("../web/index.html")
+    };
+    std::array<char, 4096> exe_buf{};
+    const auto len = readlink("/proc/self/exe", exe_buf.data(), exe_buf.size() - 1);
+    if (len > 0) {
+        exe_buf[static_cast<std::size_t>(len)] = '\0';
+        const auto exe_dir = std::filesystem::path(exe_buf.data()).parent_path();
+        candidates.push_back(exe_dir / "web/index.html");
+        candidates.push_back(exe_dir.parent_path() / "web/index.html");
+    }
+    for (const auto& path : candidates) {
+        std::ifstream file(path, std::ios::binary);
+        if (file) {
+            return std::string((std::istreambuf_iterator<char>(file)),
+                               std::istreambuf_iterator<char>());
+        }
+    }
+    return std::nullopt;
 }
 
 std::string cookie(const Request& request) {
@@ -194,8 +229,12 @@ void Routes::mount(httplib::Server& server, int port) {
     });
 
     server.Get("/", [](const Request&, Response& res) {
-        res.set_content("Parallel Image Processing API\nPOST /api/login\nGET /api/jobs\n",
-                        "text/plain; charset=UTF-8");
+        if (const auto html = load_web_index()) {
+            res.set_content(*html, "text/html; charset=UTF-8");
+        } else {
+            res.set_content("Parallel Image Processing API\nPlace web/index.html next to the project root.\n",
+                            "text/plain; charset=UTF-8");
+        }
     });
     server.Post("/api/login", [this](const Request& req, Response& res) { login(req, res); });
     server.Post("/api/logout", guarded([this](const Request& req, Response& res, const Account&) {
@@ -211,10 +250,10 @@ void Routes::mount(httplib::Server& server, int port) {
         json(res, jobs_.list(account.name, account.admin));
     }));
     server.Post("/api/jobs", guarded([this](const Request& req, Response& res, const Account& account) {
-        const auto operation = req.get_param_value("operation");
+        const auto op_str = req.get_param_value("operation");
         const auto priority = req.get_param_value("priority");
-        if ((operation != "invert" && operation != "grayscale") ||
-            (priority != "normal" && priority != "high")) {
+        Operation op = Operation::invert;
+        if (!parse_operation(op_str, op) || (priority != "normal" && priority != "high")) {
             message(res, 400, "choose an operation and priority");
             return;
         }
@@ -231,8 +270,7 @@ void Routes::mount(httplib::Server& server, int port) {
             return;
         }
         const auto id = jobs_.submit(account.name, req.body, std::move(image),
-            operation == "grayscale" ? Operation::grayscale : Operation::invert,
-            priority == "high" ? Priority::high : Priority::normal);
+            op, priority == "high" ? Priority::high : Priority::normal);
         json(res, "{\"id\":" + std::to_string(id) + '}', 202);
     }));
     server.Get(R"(/api/jobs/(\d+))", guarded([this](const Request& req, Response& res, const Account& a) {
@@ -247,6 +285,12 @@ void Routes::mount(httplib::Server& server, int port) {
         if (requested_job(res, id, a)) {
             json(res, jobs_.events(id, after));
         }
+    }));
+    server.Get(R"(/api/jobs/(\d+)/input)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) return;
+        const auto data = jobs_.input_image(id);
+        res.set_content(std::string(data.begin(), data.end()), "image/x-portable-pixmap");
     }));
     server.Get(R"(/api/jobs/(\d+)/result)", guarded([this](const Request& req, Response& res, const Account& a) {
         const auto id = number(req.matches[1].str());
@@ -273,6 +317,38 @@ void Routes::mount(httplib::Server& server, int port) {
         }
         res.set_content(std::string(data->begin(), data->end()), "application/octet-stream");
     }));
+    server.Get(R"(/api/jobs/(\d+)/verify)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) return;
+        if (!jobs_.complete(id)) {
+            message(res, 409, "result is not ready");
+            return;
+        }
+        json(res, jobs_.verify_serial(id));
+    }));
+    server.Post(R"(/api/jobs/(\d+)/boost)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) return;
+        const auto moved = jobs_.boost_job(id);
+        json(res, "{\"boosted\":true,\"moved_tiles\":" + std::to_string(moved) + '}');
+    }));
+    server.Post(R"(/api/jobs/(\d+)/pause)", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) return;
+        if (!jobs_.toggle_pause(id)) {
+            message(res, 409, "job cannot be paused");
+            return;
+        }
+        json(res, jobs_.status(id));
+    }));
+    server.Delete(R"(/api/jobs/(\d+))", guarded([this](const Request& req, Response& res, const Account& a) {
+        const auto id = number(req.matches[1].str());
+        if (!requested_job(res, id, a)) return;
+        jobs_.remove_job(id);
+        json(res, "{\"deleted\":true}");
+    }));
+
+    // Admin Endpoints
     server.Get("/api/admin/state", guarded([this](const Request&, Response& res, const Account&) {
         json(res, jobs_.state());
     }, true));
@@ -291,6 +367,48 @@ void Routes::mount(httplib::Server& server, int port) {
             return;
         }
         json(res, "{\"requested\":true}", 202);
+    }, true));
+    server.Post("/api/admin/fault", guarded([this](const Request& req, Response& res, const Account&) {
+        const auto kind = req.get_param_value("kind");
+        const auto pid = number(req.get_param_value("pid"));
+        const auto id = number(req.get_param_value("job"));
+        const auto tile = number(req.get_param_value("tile"));
+        const auto attempt = number(req.get_param_value("attempt"));
+        if (pid == 0 || !jobs_.inject_fault(kind, static_cast<pid_t>(pid), id, tile, attempt)) {
+            message(res, 409, "fault injection target unavailable");
+            return;
+        }
+        json(res, "{\"injected\":true}", 202);
+    }, true));
+    server.Post("/api/admin/config", guarded([this](const Request& req, Response& res, const Account&) {
+        std::optional<int> delay_ms, workers, cache_cap;
+        std::optional<std::string> policy;
+        if (req.has_param("delay_ms")) delay_ms = signed_number(req.get_param_value("delay_ms"));
+        if (req.has_param("policy")) policy = req.get_param_value("policy");
+        if (req.has_param("workers")) workers = signed_number(req.get_param_value("workers"));
+        if (req.has_param("cache_capacity")) cache_cap = signed_number(req.get_param_value("cache_capacity"));
+        json(res, jobs_.update_config(delay_ms, policy, workers, cache_cap));
+    }, true));
+    server.Get("/api/admin/fs", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.fs_overview());
+    }, true));
+    server.Get("/api/admin/fs/file", guarded([this](const Request& req, Response& res, const Account&) {
+        json(res, jobs_.fs_read_text(req.get_param_value("path")));
+    }, true));
+    server.Post("/api/admin/fs/lru-bench", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.run_lru_benchmark());
+    }, true));
+    server.Get("/api/admin/policy-bench", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.run_policy_benchmark());
+    }, true));
+    server.Get("/api/admin/backups", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.list_backups());
+    }, true));
+    server.Post("/api/admin/backups", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.create_backup(), 201);
+    }, true));
+    server.Post("/api/admin/backups/restore", guarded([this](const Request& req, Response& res, const Account&) {
+        json(res, jobs_.restore_backup(req.get_param_value("name")));
     }, true));
 }
 }

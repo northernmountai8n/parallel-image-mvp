@@ -6,6 +6,8 @@
 #include <memory>
 #include <mutex>
 #include <sstream>
+#include <string>
+#include <vector>
 
 class ServerJobs {
 public:
@@ -21,9 +23,29 @@ public:
     std::string events(std::optional<std::uint32_t> id, std::size_t after) const;
     bool visible(std::uint32_t id, const std::string& owner, bool admin) const;
     bool complete(std::uint32_t id) const;
+    inode_fs::Bytes input_image(std::uint32_t id) const;
     inode_fs::Bytes result(std::uint32_t id) const;
     std::optional<inode_fs::Bytes> tile(std::uint32_t id, std::uint32_t index) const;
+    std::string verify_serial(std::uint32_t id) const;
+
     bool terminate(pid_t pid, std::uint32_t id, std::uint32_t tile, std::uint32_t attempt);
+    bool inject_fault(const std::string& kind, pid_t pid, std::uint32_t id,
+                      std::uint32_t tile, std::uint32_t attempt);
+
+    std::size_t boost_job(std::uint32_t id);
+    bool toggle_pause(std::uint32_t id);
+    bool remove_job(std::uint32_t id);
+
+    std::string update_config(std::optional<int> delay_ms, std::optional<std::string> policy,
+                              std::optional<int> workers, std::optional<int> cache_cap);
+    std::string fs_overview() const;
+    std::string fs_read_text(const std::string& path) const;
+    std::string run_lru_benchmark() const;
+    std::string run_policy_benchmark() const;
+
+    std::string list_backups() const;
+    std::string create_backup();
+    std::string restore_backup(const std::string& name);
 
 private:
     struct TileState {
@@ -42,11 +64,20 @@ private:
         Image output;
         std::vector<TileState> tiles;
         std::size_t done = 0;
+        bool paused = false;
+        std::size_t resumed_skipped = 0;
     };
     struct Event {
         std::size_t seq;
         long long time_ms;
         JobEvent value;
+    };
+    struct BackupRecord {
+        std::string name;
+        std::string path;
+        std::string created_at;
+        std::size_t jobs_count;
+        std::string checksum;
     };
 
     void load();
@@ -62,6 +93,7 @@ private:
     std::unique_ptr<inode_fs::ImageDisk> disk_;
     std::map<std::uint32_t, Job> jobs_;
     std::deque<Event> events_;
+    std::vector<BackupRecord> backups_;
     std::uint32_t newest_ = 0;
     std::size_t sequence_ = 0;
     const std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();

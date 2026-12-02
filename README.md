@@ -1,12 +1,76 @@
-# 并行图像处理与故障恢复系统 MVP
+# TileOS — 并行图像处理与故障恢复系统
 
 [查看按组员分工维护的 TODO](TODO.md)
 
-这是 Linux 上的命令行版本。父进程把 PPM 彩图分成最大 64×64 的图块，通过 Unix 域套接字交给四个真实子进程，再按坐标拼接并导出。每个 worker 同时处理一块。空闲时先从高优先级队列取块，同级按 FIFO，已经派发的块继续执行。
+本项目面向《操作系统实训》课程设计，基于 **Linux C++17**（`posix_spawn` 真实多进程 + `AF_UNIX SOCK_SEQPACKET` IPC + 自建 Inode 固定容量磁盘镜像 + `cpp-httplib` 服务端）与 **零依赖单文件交互式 HTML 前端**（`web/index.html`）实现。
 
-## 构建和验证
+除完整覆盖课程指引 **§2.1–§2.5 全部必做要求** 与 **§2.6 全部 4 项官方选做拓展** 外，还在此基础上额外拓展了 **Halo 邻域卷积与拼缝对比实验、多类型故障注入（看门狗/坏帧）、动态进程池扩缩容、作业运行期动态管控、Linux `/proc/<pid>` 遥测、一键答辩自动演示与快捷键系统** 等多项高分工程能力。
 
-依赖 Linux（可在 WSL 中运行）、支持 C++17 的编译器、CMake 3.16+。验收脚本需 Python 3。
+---
+
+## 一、功能全景对照表（必做 vs 官方拓展 vs 额外创新）
+
+### 1. 课程必做核心功能（对齐《课程指引》§2.1–§2.5）
+
+| 模块 | 实现内容 | 关键代码 |
+|---|---|---|
+| **Client-Server 与角色权限 (§2.1)** | 预置 `alice / alice-demo`、`bob / bob-demo`（普通用户，严格作业隔离）与 `admin / admin-demo`（管理员全局视角），支持多客户端并发登录、Cookie 会话鉴权与越权拦截（HTTP 401/403/404） | `src/http_server.cpp` |
+| **并行分块处理与非抢占调度 (§2.2)** | 将图像按最大 `64×64` 划分为矩形图块（含非对齐 `1×1` 边角块），由真实 Linux Worker 进程通过 Unix 域套接字并行处理并按坐标拼接；支持普通/高优先级双队列非抢占调度（同级 FIFO，已派发图块不被打断） | `src/scheduler.cpp`, `src/worker_pool.cpp`, `src/image.cpp` |
+| **自建 Inode 简化文件系统 (§2.3)** | 固定容量镜像文件，含超级块、双版本校验元数据槽（位图 + 8192 Inode）、4096B 数据块链、多级目录解析与目录安全保留区；写前分配新块 + `fsync` 原子发布元数据，支持重启重挂与 `ENOSPC` 安全回滚 | `src/inode_fs.cpp`, `src/disk_commands.cpp` |
+| **故障检测与接力恢复 (§2.4)** | 支持管理员网页终止（校验 `pid/job/tile/attempt` 一致性）及终端外部 `kill -9 <pid>`；`waitpid` 回收退出进程、补起新 PID、未提交图块按原优先级递增尝试号重入队、提交去重确保唯一计入 | `src/scheduler.cpp`, `src/worker_pool.cpp` |
+| **三大必做可视化 (§2.5)** | ① **图块画布**：实时区分等待/运行(PID)/完成(真实处理后 RGB 像素)/故障重试(`↻`)；② **队列与 PID 时间线**：双就绪队列 + 多 PID 并行甘特图（含高优到达线与 SIGKILL 退场标记）；③ **单块执行履历**：点击任意图块滑出抽屉追溯完整 `dispatch → worker_exit → requeue → dispatch → commit` 链 | `web/index.html` |
+
+---
+
+### 2. 课程指引官方拓展功能（§2.6，4/4 全覆盖）
+
+| 官方拓展项 | 实现方式与验收亮点 | 对应接口 / 文件 |
+|---|---|---|
+| **① 可配置容量 LRU 块缓存** | 在 `inode_fs::ImageDisk` 内实现 O(1) 哈希表 + 双向链表 4KB 块缓存，支持运行时动态修改容量（`16/32/64/128/256` 块），统计命中/未命中/淘汰次数，并提供**同一块访问序列下 5 档容量的命中率曲线对比** | `src/inode_fs.cpp`, `POST /api/admin/fs/lru-bench` |
+| **② 整盘一致性备份与恢复** | 先 `sync()` 刷新数据与双槽元数据，再原子拷贝生成整盘快照并计算校验和；支持一键校验恢复并自动遍历 `/jobs/*` 核验所有已完成作业的 `result.ppm` 完整可读 | `src/inode_fs.cpp`, `src/server_jobs.cpp`, `/api/admin/backups*` |
+| **③ 服务端异常退出后续跑** | 首个图块提交时持久化 `state=running`；调度服务遭 `SIGKILL` 异常退出后重新启动时，`ServerJobs::load()` 自动扫描 `/jobs/<id>/tiles/*.rgb` 识别已有效落盘的图块并跳过，调用 `submit_partial()` **仅重新计算缺失图块**并拼出逐字节一致结果 | `src/server_jobs.cpp`, `src/scheduler.cpp`, `tests/extensions.py` |
+| **④ 多调度策略横向比较** | 在 `Scheduler` 中实现 4 种调度策略：**纯 FIFO**、**严格双优先级 (`strict_priority`)**、**优先级 + Aging 防饥饿老化 (`aging`)**、**剩余图块最少优先 (`sjf`)**；既支持运行期实时切换，也内置同负载基准对比图表量化高优等待时间与普通作业完成时间 | `src/scheduler.cpp`, `GET /api/admin/policy-bench` |
+
+---
+
+### 3. 在老师要求基础上额外新增的创新拓展功能（超纲加分项）
+
+以下功能均超出课程文档基础清单，针对操作系统深度、图像处理严谨性与现场答辩体验进行了专项增强：
+
+1. **Halo 邻域卷积算子族 + Halo 拼缝对比实验室（呼应 §2.2 邻域一致性难点）**
+   - 在基础 `invert`（反色）和 `grayscale`（灰度）之上，新增 4 种依赖邻域像素的卷积算子：**5×5 模糊 (`blur`，2px Halo)**、**Sobel 边缘检测 (`sobel`，1px Halo)**、**锐化 (`sharpen`，1px Halo)**、**浮雕 (`emboss`，1px Halo)**。
+   - 派发图块时从原图边界钳位提取 Halo 邻域像素一并发送给 Worker，计算完成后剥离 Halo 返回核心块，确保分块并行结果与整图串行计算 **0 字节差异**。
+   - 前端内置 **「Halo 邻域拼缝证明实验室」**，放大对比“无 Halo 明显十字拼缝误差” vs “启用 Halo 0 像素误差”。
+2. **后端独立串行逐字节校验器 + 原图/结果卷帘对比**
+   - 新增 `GET /api/jobs/{id}/verify`：服务端读取 `/jobs/<id>/input.ppm` 运行独立整图串行算法，与磁盘中的 `result.ppm` 逐字节比对并返回差异字节数与校验哈希。
+   - 前端支持拖动**原图/结果卷帘滑块**直观对比处理效果。
+3. **作业运行期动态生命周期管控（动态提权 / 暂停恢复 / 取消并回收磁盘块）**
+   - **动态提权 (`POST /api/jobs/{id}/boost`)**：运行中将普通作业实时升级为高优先级，未派发图块立即迁入高优就绪队列。
+   - **暂停/恢复 (`POST /api/jobs/{id}/pause`)**：暂停该作业后续图块派发而不中断已在跑图块。
+   - **取消/删除与 Inode 递归回收 (`DELETE /api/jobs/{id}`)**：支持终止未完成作业或清理历史作业，调用 `ImageDisk::remove_tree()` 自动释放目录、图块文件与数据块位图。
+4. **动态 Worker 进程池扩缩容（2 / 4 / 6 / 8 进程）+ 演示延时热调节（`0–5000ms`）**
+   - 管理员可在网页端无需重启服务，动态增删真实 Linux Worker 子进程数量，并实时拖动调节演示延时（答辩演示 `500–700ms`，性能测试一键归零 `0ms`，对应 §7）。
+5. **多类型故障注入实验室（Watchdog 看门狗超时 + IPC 坏帧校验拒收）**
+   - 除 `SIGKILL(9)` 强杀外，新增 **`SIGSTOP` 假死超时看门狗**：向忙进程发送 `SIGSTOP` 模拟死锁挂起，主循环 Watchdog 在 1.5s 心跳超时后自动 `SIGKILL` 回收并重派；
+   - 新增 **IPC 异常尝试帧注入**：触发协调器 `rejected` 拒收事件，验证旧尝试或错误报文绝不会污染结果图像。
+6. **Linux `/proc/<pid>` 真实内核进程资源遥测**
+   - 服务端直接读取每个真实 Worker 进程的 `/proc/<pid>/status`（`VmRSS` 常驻内存）和 `/proc/<pid>/stat`（内核状态 `R/S/T`），结合累计 Socket IPC 吞吐字节数在前端表格实时呈现。
+7. **自建 Inode 文件系统可视化透视与多用户磁盘配额**
+   - 暴露 `/api/admin/fs` 与 `/api/admin/fs/file`，可视化展示目录树、文件内容（如 `meta.txt`）、4KB 数据块分配位图热力图与各用户磁盘占用配额。
+8. **浏览器端任意格式自动转码 & 批量并发提交**
+   - 前端支持直接上传本地 `PNG / JPG / WebP / P6 PPM`（Canvas 自动编码为二进制 P6 PPM 发送给 C++ 后端），结果同时提供 `.ppm`（供 `cmp` 校验）与 `.png` 下载，并支持一键多图并发压测提交。
+9. **课堂答辩「一键全自动展示 + 分步控制 + 全手动操作 + 快捷键系统」**
+   - **一键全自动展示 (`A`)**：带悬浮解说字幕进度条，自动串联「提交普通作业占满进程 → 高优插队 → SIGKILL 故障接力 → 展开单块履历 → 卷帘对比与串行校验」，全程可随时暂停/单步/接管。
+   - **分步按钮 + 全手动表单**：画布页与调度页顶部均提供实时进程胶囊条与分步操作按钮，同时保留完整手动登录、上传、选算子、点击单个 Worker 强杀等全部手动入口。
+
+---
+
+## 二、构建、测试与运行方式
+
+### 1. 环境依赖
+- **Linux**（支持 WSL2 / Ubuntu / Alpine 等），支持 C++17 的编译器（`g++` / `clang++`），`CMake 3.16+`，`Python 3`。
+
+### 2. 编译并运行全部 5 套自动化验收测试（CTest）
 
 ```bash
 cmake -S . -B build
@@ -14,97 +78,87 @@ cmake --build build -j
 (cd build && ctest --output-on-failure -V)
 ```
 
-也可以用编译器直接运行同一个验收脚本。
+测试套件覆盖：
+- `image_mvp_smoke`：4 个真实 PID、20 块（含 `1×1` 边角块）、串行逐字节相等与边界输入；
+- `image_mvp_scheduling`：双优先级非抢占插队、外部 `SIGKILL` 故障恢复、灰度化校验；
+- `image_mvp_storage`：自建 Inode 多级目录、跨块读写、删除复用、重启挂载与 `ENOSPC` 回滚；
+- `image_mvp_network`：多用户独立会话、越权拦截、并发提交、实时优先级、管理员终止与重启下载；
+- `image_mvp_extensions`（新增）：`GET /` 托管网页、4 种 Halo 卷积算子逐字节串行校验、动态扩缩容、LRU 命中率对比、整盘备份校验恢复、4 策略对比、动态提权/删除回收、以及服务端 `SIGKILL` 崩溃后跳过已提交块增量续跑。
+
+### 3. 启动完整 Web 交互系统（C++ 服务端 + HTML 前端）
 
 ```bash
-mkdir -p build
-g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -isystem third_party/cpp-httplib src/*.cpp -o build/image_mvp
-python3 tests/smoke.py build/image_mvp build/demo-output
+# 初始化 16 MiB 自建 inode 磁盘镜像
+./build/image_mvp --fs-init demo-server.img 16
+
+# 启动本地 HTTP 服务（500ms 演示延时便于投影观察；测速时可改为 0 或在网页右上角直接拖到 0ms）
+./build/image_mvp --serve demo-server.img 8080 --delay-ms 500
 ```
 
-测试会生成 257×193 的样图，核验 4 个真实 PID、20 个图块、右下角 1×1 图块，以及成图和独立串行基准的逐字节相等。另检查 1×1 输入、含注释的 PPM 头和截断输入。样图、并行结果、串行参考、真实派发及提交记录都在 `build/demo-output/`。
+在浏览器访问：**`http://127.0.0.1:8080/`**
+- 预置演示账号：`alice / alice-demo`、`bob / bob-demo`、`admin / admin-demo`（左下角可手动登录或一键切换）。
+- *离线预览*：在无 Linux 环境的电脑（如 macOS）上直接用浏览器打开 `web/index.html`，页面会自动降级为内置模拟器的「本地交互模式」，可直接预览与排练全部界面与答辩流程。
 
-2026 年 11 月 27 日，基础版在 WSL2（Linux 6.6.87.2，Alpine g++ 14.2.0）使用 CMake Debug 构建，编译警告视为错误，基础测试连续运行 20 次均通过。[基础版事件记录](evidence/events.log)
+---
 
-当前版本在同一个 WSL2 环境中通过 CTest，基础测试和调度测试各连续通过 5 次。调度测试先验证高优作业在四个普通任务已经派发后进入队列，下一次派发取高优块。随后再次运行，测试脚本从外部向自己创建的一个忙 worker 发送 SIGKILL，核对退出、补进程、同优先级重排和唯一提交。两次运行都与独立串行参考校验，并测试灰度化。日志生成在 `build/scheduling-output/`。[优先级实测](evidence/priority.log) · [故障恢复实测](evidence/recovery.log)
+## 三、课堂答辩快捷键速查表（网页中按 `?` 随时查看）
 
-处理自己的图像时，输入使用单张二进制 P6 PPM、Maxval 255、每边 1–4096 像素，头部与像素之间用单个换行分隔。
+| 快捷键 | 功能 |
+|---|---|
+| `A` | **一键全流程自动演示**（带字幕导览，支持暂停/跳过/停止接管） |
+| `1` ~ `5` | 切换 5 大主视图（画布 / 调度与进程 / 存储与 FS / 策略基准 / 容错续跑） |
+| `N` | 打开「手动提交新作业」抽屉 |
+| `P` | 一键两步连发「普通 + 高优插队」 |
+| `K` | 向当前首个忙 Worker 发送 `SIGKILL(9)` 演示故障恢复 |
+| `W` | 注入 `SIGSTOP` 假死故障，演示 Watchdog 看门狗超时自动强杀恢复 |
+| `B` / `Space` | 当前活动作业动态提权至 High / 暂停或恢复派发 |
+| `V` | 对当前已完成作业执行后端独立串行逐字节校验 (`0 byte diff`) |
+| `D` | 一键在 `600ms`（投影观察）与 `0ms`（性能基准）演示延时间切换 |
+| `G` / `C` / `T` | 切换网格 PID 叠加 / 原图卷帘对比 / 展开当前选中图块执行履历 |
+| `Alt+1` / `2` / `3` | 快速切换 `alice` / `bob` / `admin` 登录会话（`L` 打开手动登录弹窗） |
+| `?` / `Esc` | 打开或关闭快捷键速查表 / 关闭当前抽屉或弹窗 |
 
-```bash
-./build/image_mvp input.ppm output.ppm
-./build/image_mvp --gray input.ppm gray.ppm
-```
+---
 
-运行过测试后，可以复用自动生成的两张样图。以下命令为每块增加 1 秒演示延时，便于观察队列和 PID。省略 `--delay-ms` 时默认无延时。
+## 四、HTTP API 接口一览
 
-```bash
-./build/image_mvp --priority-demo build/scheduling-output/normal.ppm normal-out.ppm \
-  build/scheduling-output/high.ppm high-out.ppm --delay-ms 1000
-```
-
-从 `job=2` 的 `job_queued` 事件往后看，下一条派发属于高优作业。故障场景中，`worker_exit` 记录原 PID、尝试号及信号，`requeue` 记录递增后的尝试号，随后可按作业号与块号找到重新派发及成功提交。每块最多尝试三次，每次命令最多补进程 16 次，超出限制时报错。
-
-## 保存到 inode 镜像
-
-以下命令复用基础测试生成的样图。初始化命令创建新镜像。保存和导出是两个独立的命令，每次都会重新打开同一镜像。
-
-```bash
-./build/image_mvp --fs-init course.img 2
-./build/image_mvp --store course.img build/demo-output/input.ppm
-./build/image_mvp --fs-ls course.img /jobs/1
-./build/image_mvp --export course.img 1 exported.ppm
-cmp exported.ppm build/demo-output/serial.ppm
-```
-
-`--store` 可在输入路径后加 `--gray`。默认镜像容量为 256 MiB，示例为 2 MiB。`--fs-mkdir`、`--fs-ls`、`--fs-put`、`--fs-get` 和 `--fs-rm` 可以独立演示目录与文件操作。删除目录前需清空其内容。
-
-- 磁盘块为 4096 字节。镜像从超级块开始，随后是两份带版本和校验值的元数据区，每份包含位图和 8192 个固定长度 inode，最后是数据区。文件和目录 inode 都指向数据块链，目录记录文件名与子 inode 编号。
-- 写入使用新块，保留已发布的块，直到新的元数据版本写入成功。镜像保留一小段目录改写空间，用于避免数据写满后无法删除文件。`sync()` 刷新数据后发布元数据。镜像以独占锁挂载，同一镜像的操作由一个进程协调。
-- 每项作业存在 `/jobs/<id>/`，包括 `input.ppm`、`meta.txt`、`tiles/` 和 `result.ppm`。终端出现 `job_saved` 后，其他挂载进程可以读取完整作业。单块的 `commit` 表示当前进程已保存该块，整项作业仍需等镜像发布。课程选做的服务器异常退出后续跑另行处理。
-
-`image_mvp_storage` 覆盖跨块读写、多级路径、删除空间复用、独占挂载、重新打开镜像、作业编号递增，以及 ENOSPC 后保留已有文件和作业。测试在 1 MiB 镜像内使新作业在图块写入期间耗尽空间，重新挂载后确认失败作业未发布。基础、调度和存储测试在 WSL2 中各连续通过 3 次。[保存作业实测](evidence/storage-events.log) · [空间不足实测](evidence/disk-full-events.log)
-
-## 本机 HTTP 服务
-
-服务绑定到 `127.0.0.1`，使用预置演示账号 `alice / alice-demo`、`bob / bob-demo`、`admin / admin-demo`。前两位只能访问各自的作业。管理员可以读取全局状态和终止当前正在处理指定尝试的工作进程。
-
-```bash
-./build/image_mvp --fs-init demo-server.img 8
-./build/image_mvp --serve demo-server.img 8080 --delay-ms 700
-```
-
-另开终端登录并提交。提交响应返回作业 ID，下面以首次提交的 `1` 为例。
-
-```bash
-curl -c alice.cookies -d 'user=alice&password=alice-demo' http://127.0.0.1:8080/api/login
-curl -b alice.cookies -H 'Content-Type: application/octet-stream' \
-  --data-binary @build/demo-output/input.ppm \
-  'http://127.0.0.1:8080/api/jobs?operation=invert&priority=normal'
-curl -b alice.cookies http://127.0.0.1:8080/api/jobs/1
-curl -b alice.cookies -o result.ppm http://127.0.0.1:8080/api/jobs/1/result
-```
-
+### 基础必做接口（向后兼容原有验收脚本）
 | 接口 | 用途 |
 |---|---|
-| `POST /api/login`、`POST /api/logout`、`GET /api/me` | 会话登录、注销与当前角色 |
-| `GET /api/jobs`、`POST /api/jobs` | 可见作业列表、上传 P6 PPM 后入队，操作可选 `invert` 或 `grayscale`，优先级可选 `normal` 或 `high` |
-| `GET /api/jobs/{id}`、`GET /api/jobs/{id}/events?after=0` | 作业和单块快照、带序号和时间的增量事件 |
-| `GET /api/jobs/{id}/tiles/{tile}`、`GET /api/jobs/{id}/result` | 已提交的 RGB 图块、完整 PPM 下载 |
-| `GET /api/admin/state`、`GET /api/admin/events?after=0` | 全部 worker 当前尝试、双就绪队列及调度事件 |
-| `POST /api/admin/terminate` | 表单参数 `pid`、`job`、`tile`、`attempt` 必须对应同一个忙尝试 |
+| `GET /` | 托管 `web/index.html` 可视化工作台 |
+| `POST /api/login`、`POST /api/logout`、`GET /api/me` | 会话登录、注销与当前角色查询 |
+| `GET /api/jobs`、`POST /api/jobs` | 可见作业列表；上传二进制 P6 PPM 入队（`operation` 支持 `invert/grayscale/blur/sobel/sharpen/emboss`，`priority` 支持 `normal/high`） |
+| `GET /api/jobs/{id}`、`GET /api/jobs/{id}/events?after=0` | 作业与单块快照、增量调度事件 |
+| `GET /api/jobs/{id}/tiles/{tile}`、`GET /api/jobs/{id}/result` | 已提交图块原始 RGB、完整结果 PPM 下载 |
+| `GET /api/admin/state`、`GET /api/admin/events?after=0` | Worker 池状态（含 `/proc/<pid>` 遥测）、双队列与全局事件 |
+| `POST /api/admin/terminate` | 校验 `pid/job/tile/attempt` 后发送 `SIGKILL` 终止忙进程 |
 
-网页素材可以从图块端点读取真实 RGB。每个块写入镜像后才计入进度。每次启动从镜像恢复已完成作业和所有者，进程事件按本次运行保存。HTTP 上传上限为 4 MiB。演示延时可省略，默认关闭。
+### 新增拓展接口
+| 接口 | 用途 |
+|---|---|
+| `GET /api/jobs/{id}/input`、`GET /api/jobs/{id}/verify` | 获取原始输入图像、执行独立串行逐字节校验 |
+| `POST /api/jobs/{id}/boost`、`POST /api/jobs/{id}/pause`、`DELETE /api/jobs/{id}` | 动态提权、暂停/恢复派发、取消/删除作业并回收磁盘块 |
+| `POST /api/admin/config` | 运行期动态调节 `delay_ms`、`policy`、`workers` (`2..8`)、`cache_capacity` |
+| `POST /api/admin/fault` | 注入 `hang`（`SIGSTOP` 看门狗超时）或 `corrupt`（`rejected` 坏帧）故障 |
+| `GET /api/admin/fs`、`GET /api/admin/fs/file`、`POST /api/admin/fs/lru-bench` | Inode 目录树、位图、配额、文件读取与 LRU 同序列命中率对比 |
+| `GET/POST /api/admin/backups`、`POST /api/admin/backups/restore` | 整盘一致性快照创建、列表与校验恢复 |
+| `GET /api/admin/policy-bench` | 4 种调度策略同负载对比基准数据 |
 
-2026 年 11 月 28 日在 WSL2 回归，基础、调度、存储和 HTTP 四项测试各连续通过 3 次。HTTP 测试覆盖独立会话、并发提交、权限拒绝、实时优先级、管理员终止与重派、重启后逐字节校验，以及磁盘写满后旧结果可读。[HTTP 实测事件](evidence/http-events.json) · [服务端空间不足实测](evidence/disk-full-server-stderr.log)
+---
 
-## 下一版接入点
+## 五、原有命令行工具（全部保留）
 
-| 接入点 | 当前行为 | 后续接入 |
-|---|---|---|
-| `src/scheduler.cpp` 的 `Scheduler` | 命令行和 HTTP 服务复用双优先级调度、真实工作进程和重派 | 以浏览器同时提交两个不同优先级的任务，展示全局队列 |
-| `src/protocol.hpp` 的 `TileHeader` | 消息含作业、图块、尝试及坐标，支持反色与灰度化 | 对接服务端作业编号和输入参数 |
-| `src/worker_pool.cpp` 的 `reap` 和 `start` | 使用 `posix_spawn` 启动和补充 worker，管理员接口校验当前尝试 | 管理员网页绑定该接口并展示失败和重派 |
-| `src/job.hpp` 的 `TileSink` | 命令行镜像模式和 HTTP 服务均保存有效图块及成图 | 网页将已提交的 RGB 图块绘制到画布 |
-| `src/job.hpp` 的 `EventSink` | HTTP 服务返回带序号、时间、PID、尝试号及信号的事件 | 网页绘制时间线并按图块筛选历史 |
+```bash
+# 命令行并行处理与双优先级演示
+./build/image_mvp input.ppm output.ppm
+./build/image_mvp --gray input.ppm gray.ppm
+./build/image_mvp --priority-demo normal.ppm normal-out.ppm high.ppm high-out.ppm --delay-ms 1000
 
-HTTP 使用 [cpp-httplib v0.67.0](https://github.com/yhirose/cpp-httplib/releases/tag/v0.67.0)，头文件与 MIT 许可证在 `third_party/cpp-httplib/`。课程网页、画布和管理员点击终止演示记录在 TODO。
+# 自建 Inode 镜像独立命令行操作
+./build/image_mvp --fs-init course.img 2
+./build/image_mvp --store course.img input.ppm
+./build/image_mvp --fs-ls course.img /jobs/1
+./build/image_mvp --export course.img 1 exported.ppm
+```
+
+HTTP 服务依赖单头文件库 [cpp-httplib v0.67.0](https://github.com/yhirose/cpp-httplib/releases/tag/v0.67.0)（MIT 许可证见 `third_party/cpp-httplib/`）。

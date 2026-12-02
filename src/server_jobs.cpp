@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <charconv>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -10,7 +14,7 @@
 
 namespace {
 using inode_fs::Bytes;
-constexpr std::size_t max_active = 8;
+constexpr std::size_t max_active = 12;
 constexpr std::size_t max_events = 16000;
 
 std::string job_path(std::uint32_t id) { return "/jobs/" + std::to_string(id); }
@@ -26,10 +30,6 @@ std::uint32_t number(std::string_view value) {
         throw std::runtime_error("invalid saved job metadata");
     }
     return out;
-}
-
-const char* operation_name(Operation operation) {
-    return operation == Operation::grayscale ? "grayscale" : "invert";
 }
 
 const char* priority_name(Priority priority) { return priority == Priority::high ? "high" : "normal"; }
@@ -53,6 +53,28 @@ void tile_json(std::ostringstream& json, const TileHeader& tile) {
          << ",\"width\":" << tile.width << ",\"height\":" << tile.height;
 }
 
+std::string json_escape(std::string_view text) {
+    std::string out;
+    out.reserve(text.size() + 8);
+    for (char c : text) {
+        if (c == '"' || c == '\\') { out.push_back('\\'); out.push_back(c); }
+        else if (c == '\n') { out += "\\n"; }
+        else if (c == '\r') { out += "\\r"; }
+        else if (c == '\t') { out += "\\t"; }
+        else if (static_cast<unsigned char>(c) >= 0x20) { out.push_back(c); }
+    }
+    return out;
+}
+
+std::string now_timestamp() {
+    const auto t = std::time(nullptr);
+    std::tm tm{};
+    localtime_r(&t, &tm);
+    std::ostringstream oss;
+    oss << std::put_time(&tm, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
+}
+
 Bytes bytes(const std::string& text) { return {text.begin(), text.end()}; }
 }
 
@@ -65,6 +87,13 @@ ServerJobs::ServerJobs(std::string image_path, std::chrono::milliseconds delay)
 }
 
 void ServerJobs::load() {
+    jobs_.clear();
+    newest_ = 0;
+    if (!storage().exists("/jobs")) {
+        storage().mkdir("/jobs");
+        storage().sync();
+        return;
+    }
     for (const auto& entry : storage().list("/jobs")) {
         const auto id = number(entry);
         newest_ = std::max(newest_, id);
@@ -81,15 +110,62 @@ void ServerJobs::load() {
         if (!width || !height || width > 4096 || height > 4096 || !id) {
             throw std::runtime_error("invalid saved image dimensions or job ID");
         }
-        const auto operation = meta["operation"] == "grayscale" ? Operation::grayscale : Operation::invert;
+        Operation operation = Operation::invert;
+        (void)parse_operation(meta["operation"], operation);
         const auto priority = meta["priority"] == "high" ? Priority::high : Priority::normal;
-        const bool done = meta["state"] == "completed";
+        const auto& saved_state = meta["state"];
+        const bool done = saved_state == "completed";
+        const bool resumable = saved_state == "running";
         const auto& saved_owner = meta["owner"];
         const auto owner = saved_owner == "alice" || saved_owner == "bob" || saved_owner == "admin"
             ? saved_owner : "local";
-        Job job{owner, operation, priority, done ? "completed" : "failed",
-                width, height, std::nullopt, {}, {}, 0};
+
         const auto headers = split_tiles({width, height, {}}, id, operation);
+
+        // §2.6 Server Crash Recovery / Resume: skip already-committed tiles on disk!
+        if (resumable && storage().exists(job_path(id) + "/input.ppm")) {
+            try {
+                const auto in_raw = storage().read_file(job_path(id) + "/input.ppm");
+                std::istringstream in_stream(std::string(in_raw.begin(), in_raw.end()));
+                auto input_img = decode_ppm(in_stream);
+                Job job{owner, operation, priority, "running", width, height,
+                        std::move(input_img), {width, height, Bytes(width * height * rgb_channels)}, {}, 0, false, 0};
+                std::vector<bool> committed(headers.size(), false);
+                for (std::size_t i = 0; i < headers.size(); ++i) {
+                    const auto tpath = tile_path(id, static_cast<std::uint32_t>(i));
+                    bool valid_saved = false;
+                    if (storage().exists(tpath)) {
+                        const auto tbytes = storage().read_file(tpath);
+                        if (tbytes.size() == pixel_bytes(headers[i])) {
+                            paste_tile(job.output, {headers[i], tbytes});
+                            committed[i] = true;
+                            valid_saved = true;
+                            ++job.done;
+                            ++job.resumed_skipped;
+                        }
+                    }
+                    job.tiles.push_back({headers[i], valid_saved ? "completed" : "waiting", 0});
+                }
+                if (job.done == headers.size()) {
+                    storage().write_file(job_path(id) + "/result.ppm", encode_ppm(job.output));
+                    describe(id, job, "completed");
+                    storage().sync();
+                    job.state = "completed";
+                    job.input.reset();
+                    job.output = {};
+                    jobs_.emplace(id, std::move(job));
+                } else {
+                    auto& stored = jobs_.emplace(id, std::move(job)).first->second;
+                    scheduler_.submit_partial(id, *stored.input, operation, priority, committed);
+                }
+                continue;
+            } catch (...) {
+                // Fall through to mark as failed if disk input was incomplete
+            }
+        }
+
+        Job job{owner, operation, priority, done ? "completed" : "failed",
+                width, height, std::nullopt, {}, {}, 0, false, 0};
         for (const auto& header : headers) {
             job.tiles.push_back({header, done ? "completed" : "waiting", 0});
         }
@@ -99,6 +175,7 @@ void ServerJobs::load() {
 }
 
 void ServerJobs::tick() {
+    scheduler_.check_watchdog();
     scheduler_.dispatch();
     scheduler_.receive(0);
 }
@@ -117,7 +194,7 @@ void ServerJobs::reopen() {
 
 void ServerJobs::describe(std::uint32_t id, const Job& job, const char* state) {
     std::ostringstream text;
-    text << "job=" << id << "\nowner=" << job.owner << "\noperation=" << operation_name(job.operation)
+    text << "job=" << id << "\nowner=" << job.owner << "\noperation=" << operation_to_string(job.operation)
          << "\npriority=" << priority_name(job.priority) << "\nwidth=" << job.width
          << "\nheight=" << job.height << "\ntile_edge=" << tile_edge << "\nstate=" << state << '\n';
     storage().write_file(job_path(id) + "/meta.txt", bytes(text.str()));
@@ -137,7 +214,7 @@ std::uint32_t ServerJobs::submit(const std::string& owner, const std::string& da
     const auto id = newest_ + 1;
     const auto path = job_path(id);
     Job job{owner, operation, priority, "queued", input.width, input.height, std::move(input),
-            {}, {}, 0};
+            {}, {}, 0, false, 0};
     job.output = {job.width, job.height, Bytes(job.input->pixels.size())};
     for (const auto& header : split_tiles(*job.input, id, operation)) {
         job.tiles.push_back({header});
@@ -168,6 +245,9 @@ void ServerJobs::store(const Tile& tile) {
         if (final) {
             storage().write_file(job_path(id) + "/result.ppm", encode_ppm(job.output));
             describe(id, job, "completed");
+        } else if (job.done == 0) {
+            // Persist running state on first committed tile for §2.6 crash-resume detection
+            describe(id, job, "running");
         }
         storage().sync();
         if (final) {
@@ -189,7 +269,11 @@ void ServerJobs::record(const JobEvent& event) {
     if (!event.tile || event.kind == EventKind::rejected) {
         return;
     }
-    auto& job = jobs_.at(event.tile->job_id);
+    const auto it = jobs_.find(event.tile->job_id);
+    if (it == jobs_.end()) {
+        return;
+    }
+    auto& job = it->second;
     auto& tile = job.tiles.at(event.tile->tile_id);
     tile.header = *event.tile;
     if (event.kind == EventKind::dispatch) {
@@ -209,7 +293,9 @@ void ServerJobs::record(const JobEvent& event) {
 }
 
 void ServerJobs::fail(std::uint32_t id, const std::string& reason) {
-    auto& job = jobs_.at(id);
+    const auto it = jobs_.find(id);
+    if (it == jobs_.end()) return;
+    auto& job = it->second;
     job.state = "failed";
     job.input.reset();
     job.output = {};
@@ -231,6 +317,10 @@ bool ServerJobs::complete(std::uint32_t id) const {
     return std::string_view(jobs_.at(id).state) == "completed";
 }
 
+inode_fs::Bytes ServerJobs::input_image(std::uint32_t id) const {
+    return storage().read_file(job_path(id) + "/input.ppm");
+}
+
 inode_fs::Bytes ServerJobs::result(std::uint32_t id) const {
     return storage().read_file(job_path(id) + "/result.ppm");
 }
@@ -243,12 +333,40 @@ std::optional<Bytes> ServerJobs::tile(std::uint32_t id, std::uint32_t index) con
     return storage().read_file(tile_path(id, index));
 }
 
+std::string ServerJobs::verify_serial(std::uint32_t id) const {
+    const auto& job = jobs_.at(id);
+    const auto in_raw = storage().read_file(job_path(id) + "/input.ppm");
+    const auto res_raw = storage().read_file(job_path(id) + "/result.ppm");
+    std::istringstream in_stream(std::string(in_raw.begin(), in_raw.end()));
+    const auto input = decode_ppm(in_stream);
+    const auto expected = encode_ppm(process_serial(input, job.operation));
+
+    std::size_t diff_bytes = 0;
+    const auto max_len = std::max(res_raw.size(), expected.size());
+    const auto min_len = std::min(res_raw.size(), expected.size());
+    for (std::size_t i = 0; i < min_len; ++i) {
+        if (res_raw[i] != expected[i]) ++diff_bytes;
+    }
+    diff_bytes += (max_len - min_len);
+
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (auto b : res_raw) hash = (hash ^ b) * 1099511628211ULL;
+    std::ostringstream oss;
+    oss << "{\"match\":" << (diff_bytes == 0 ? "true" : "false")
+        << ",\"diff_bytes\":" << diff_bytes
+        << ",\"total_bytes\":" << res_raw.size()
+        << ",\"hash\":\"" << std::hex << hash << "\"}";
+    return oss.str();
+}
+
 void ServerJobs::job_json(std::ostringstream& json, std::uint32_t id, const Job& job) const {
     json << "{\"id\":" << id << ",\"owner\":\"" << job.owner << "\",\"status\":\"" << job.state
          << "\",\"priority\":\"" << priority_name(job.priority)
-         << "\",\"operation\":\"" << operation_name(job.operation) << "\",\"width\":" << job.width
+         << "\",\"operation\":\"" << operation_to_string(job.operation) << "\",\"width\":" << job.width
          << ",\"height\":" << job.height << ",\"total\":" << job.tiles.size()
-         << ",\"completed\":" << job.done << '}';
+         << ",\"completed\":" << job.done
+         << ",\"paused\":" << (job.paused ? "true" : "false")
+         << ",\"resumed_skipped\":" << job.resumed_skipped << '}';
 }
 
 std::string ServerJobs::list(const std::string& owner, bool admin) const {
@@ -285,11 +403,21 @@ std::string ServerJobs::status(std::uint32_t id) const {
 
 std::string ServerJobs::state() {
     std::ostringstream json;
-    json << "{\"workers\":[";
+    json << "{\"delay_ms\":" << scheduler_.delay().count()
+         << ",\"policy\":\"" << policy_to_string(scheduler_.policy()) << "\""
+         << ",\"worker_count\":" << scheduler_.workers().size()
+         << ",\"workers\":[";
     bool comma = false;
     for (const auto& worker : scheduler_.workers()) {
         if (comma) { json << ','; }
-        json << "{\"pid\":" << worker.pid << ",\"current\":";
+        const auto pstats = read_proc_stats(worker.pid);
+        json << "{\"pid\":" << worker.pid
+             << ",\"rss_kb\":" << pstats.rss_kb
+             << ",\"proc_state\":\"" << pstats.state << "\""
+             << ",\"tiles_done\":" << worker.tiles_completed
+             << ",\"ipc_bytes\":" << worker.ipc_bytes
+             << ",\"hung\":" << (worker.hung ? "true" : "false")
+             << ",\"current\":";
         if (worker.current) {
             json << '{';
             tile_json(json, *worker.current);
@@ -344,4 +472,219 @@ std::string ServerJobs::events(std::optional<std::uint32_t> id, std::size_t afte
 
 bool ServerJobs::terminate(pid_t pid, std::uint32_t id, std::uint32_t tile, std::uint32_t attempt) {
     return scheduler_.terminate(pid, id, tile, attempt);
+}
+
+bool ServerJobs::inject_fault(const std::string& kind, pid_t pid, std::uint32_t id,
+                              std::uint32_t tile, std::uint32_t attempt) {
+    if (kind == "hang") {
+        return scheduler_.hang_worker(pid, id, tile, attempt);
+    }
+    if (kind == "corrupt") {
+        return scheduler_.inject_rejected(pid, id, tile, attempt);
+    }
+    return false;
+}
+
+std::size_t ServerJobs::boost_job(std::uint32_t id) {
+    const auto it = jobs_.find(id);
+    if (it == jobs_.end() || it->second.priority == Priority::high) {
+        return 0;
+    }
+    it->second.priority = Priority::high;
+    return scheduler_.boost_priority(id);
+}
+
+bool ServerJobs::toggle_pause(std::uint32_t id) {
+    const auto it = jobs_.find(id);
+    if (it == jobs_.end() || std::string_view(it->second.state) == "completed") {
+        return false;
+    }
+    it->second.paused = !it->second.paused;
+    scheduler_.set_paused(id, it->second.paused);
+    return true;
+}
+
+bool ServerJobs::remove_job(std::uint32_t id) {
+    const auto it = jobs_.find(id);
+    if (it == jobs_.end()) {
+        return false;
+    }
+    scheduler_.cancel(id);
+    jobs_.erase(it);
+    if (storage().exists(job_path(id))) {
+        storage().remove_tree(job_path(id));
+        storage().sync();
+    }
+    return true;
+}
+
+std::string ServerJobs::update_config(std::optional<int> delay_ms, std::optional<std::string> policy,
+                                      std::optional<int> workers, std::optional<int> cache_cap) {
+    if (delay_ms) {
+        if (*delay_ms < 0 || *delay_ms > 5000) throw std::invalid_argument("delay out of range");
+        scheduler_.set_delay(std::chrono::milliseconds(*delay_ms));
+    }
+    if (policy) {
+        if (*policy == "strict_priority") scheduler_.set_policy(Policy::strict_priority);
+        else if (*policy == "fifo") scheduler_.set_policy(Policy::fifo);
+        else if (*policy == "aging") scheduler_.set_policy(Policy::aging);
+        else if (*policy == "sjf") scheduler_.set_policy(Policy::sjf);
+        else throw std::invalid_argument("unknown policy");
+    }
+    if (workers) {
+        if (*workers < static_cast<int>(min_worker_count) || *workers > static_cast<int>(max_worker_count)) {
+            throw std::invalid_argument("workers out of range");
+        }
+        scheduler_.resize_pool(static_cast<std::size_t>(*workers));
+    }
+    if (cache_cap) {
+        if (*cache_cap < 1 || *cache_cap > 2048) throw std::invalid_argument("cache capacity out of range");
+        storage().set_cache_capacity(static_cast<std::size_t>(*cache_cap));
+    }
+    return state();
+}
+
+std::string ServerJobs::fs_overview() const {
+    const auto s = storage().stats();
+    const auto c = storage().cache_stats();
+    const auto tree = storage().walk_tree("/");
+
+    std::map<std::string, std::uint64_t> user_bytes;
+    for (const auto& [id, job] : jobs_) {
+        (void)id;
+        user_bytes[job.owner] += static_cast<std::uint64_t>(job.width) * job.height * rgb_channels * 3;
+    }
+
+    std::ostringstream json;
+    json << "{\"capacity_bytes\":" << s.capacity_bytes
+         << ",\"block_size\":" << s.block_size
+         << ",\"total_blocks\":" << s.total_blocks
+         << ",\"used_blocks\":" << s.used_blocks
+         << ",\"reserved_blocks\":" << s.reserved_blocks
+         << ",\"total_inodes\":" << s.total_inodes
+         << ",\"used_inodes\":" << s.used_inodes
+         << ",\"generation\":" << s.generation
+         << ",\"bitmap\":[";
+    for (std::size_t i = 0; i < s.block_map.size(); ++i) {
+        if (i) json << ',';
+        json << static_cast<int>(s.block_map[i]);
+    }
+    json << "],\"cache\":{\"capacity\":" << c.capacity
+         << ",\"size\":" << c.size
+         << ",\"hits\":" << c.hits
+         << ",\"misses\":" << c.misses
+         << ",\"evictions\":" << c.evictions
+         << ",\"mru\":[";
+    for (std::size_t i = 0; i < c.mru_blocks.size(); ++i) {
+        if (i) json << ',';
+        json << c.mru_blocks[i];
+    }
+    json << "]},\"quotas\":[";
+    bool qcomma = false;
+    for (const auto& u : {"alice", "bob", "admin"}) {
+        if (qcomma) json << ',';
+        json << "{\"user\":\"" << u << "\",\"used_bytes\":" << user_bytes[u]
+             << ",\"limit_bytes\":" << (s.capacity_bytes / 2) << '}';
+        qcomma = true;
+    }
+    json << "],\"tree\":[";
+    for (std::size_t i = 0; i < tree.size() && i < 120; ++i) {
+        if (i) json << ',';
+        json << "{\"path\":\"" << json_escape(tree[i].path) << "\",\"inode\":" << tree[i].inode
+             << ",\"dir\":" << (tree[i].is_dir ? "true" : "false")
+             << ",\"size\":" << tree[i].size << '}';
+    }
+    json << "]}";
+    return json.str();
+}
+
+std::string ServerJobs::fs_read_text(const std::string& path) const {
+    const auto raw = storage().read_file(path);
+    const auto limit = std::min<std::size_t>(raw.size(), 4096);
+    std::string text(reinterpret_cast<const char*>(raw.data()), limit);
+    return "{\"path\":\"" + json_escape(path) + "\",\"size\":" + std::to_string(raw.size()) +
+           ",\"content\":\"" + json_escape(text) + "\"}";
+}
+
+std::string ServerJobs::run_lru_benchmark() const {
+    const auto pts = storage().benchmark_lru({16, 32, 64, 128, 256});
+    std::ostringstream json;
+    json << "{\"points\":[";
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+        if (i) json << ',';
+        json << "{\"capacity\":" << pts[i].capacity
+             << ",\"accesses\":" << pts[i].accesses
+             << ",\"hits\":" << pts[i].hits
+             << ",\"evictions\":" << pts[i].evictions
+             << ",\"hit_rate\":" << std::fixed << std::setprecision(2) << pts[i].hit_rate << '}';
+    }
+    json << "]}";
+    return json.str();
+}
+
+std::string ServerJobs::run_policy_benchmark() const {
+    const auto rows = Scheduler::benchmark_policies(scheduler_.workers().size());
+    std::ostringstream json;
+    json << "{\"workers\":" << scheduler_.workers().size() << ",\"policies\":[";
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        if (i) json << ',';
+        json << "{\"policy\":\"" << policy_to_string(rows[i].policy)
+             << "\",\"high_wait_ms\":" << std::fixed << std::setprecision(1) << rows[i].high_avg_wait_ms
+             << ",\"normal_turnaround_ms\":" << rows[i].normal_avg_turnaround_ms
+             << ",\"makespan_ms\":" << rows[i].makespan_ms
+             << ",\"promotions\":" << rows[i].aging_promotions << '}';
+    }
+    json << "]}";
+    return json.str();
+}
+
+std::string ServerJobs::list_backups() const {
+    std::ostringstream json;
+    json << '[';
+    for (std::size_t i = 0; i < backups_.size(); ++i) {
+        if (i) json << ',';
+        const auto& b = backups_[i];
+        json << "{\"name\":\"" << json_escape(b.name)
+             << "\",\"created_at\":\"" << b.created_at
+             << "\",\"jobs\":" << b.jobs_count
+             << ",\"checksum\":\"" << b.checksum << "\"}";
+    }
+    json << ']';
+    return json.str();
+}
+
+std::string ServerJobs::create_backup() {
+    const auto idx = backups_.size() + 1;
+    const auto name = "snapshot-" + std::to_string(idx) + ".img.bak";
+    const auto dest = image_path_ + "." + name;
+    const auto sum = storage().backup_to(dest);
+    backups_.push_back({name, dest, now_timestamp(), jobs_.size(), sum});
+    return "{\"name\":\"" + name + "\",\"checksum\":\"" + sum + "\",\"jobs\":" + std::to_string(jobs_.size()) + '}';
+}
+
+std::string ServerJobs::restore_backup(const std::string& name) {
+    const auto it = std::find_if(backups_.begin(), backups_.end(),
+                                 [&](const BackupRecord& b) { return b.name == name; });
+    if (it == backups_.end()) {
+        throw std::invalid_argument("backup snapshot not found");
+    }
+    const auto actual = inode_fs::ImageDisk::file_checksum_hex(it->path);
+    if (actual != it->checksum) {
+        throw std::runtime_error("backup checksum mismatch");
+    }
+    // Close live disk lock, copy snapshot back atomically, reopen and reload jobs
+    disk_.reset();
+    std::filesystem::copy_file(it->path, image_path_, std::filesystem::copy_options::overwrite_existing);
+    reopen();
+    load();
+
+    std::size_t verified_jobs = 0;
+    for (const auto& [id, job] : jobs_) {
+        if (std::string_view(job.state) == "completed") {
+            const auto res = storage().read_file(job_path(id) + "/result.ppm");
+            if (!res.empty()) ++verified_jobs;
+        }
+    }
+    return "{\"restored\":true,\"name\":\"" + json_escape(name) + "\",\"checksum\":\"" + actual +
+           "\",\"verified_jobs\":" + std::to_string(verified_jobs) + '}';
 }

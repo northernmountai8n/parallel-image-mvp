@@ -1,8 +1,13 @@
 #include "worker_pool.hpp"
+#include "image.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cerrno>
+#include <fstream>
 #include <poll.h>
 #include <spawn.h>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -38,9 +43,9 @@ void send_tile(int fd, const Tile& tile) {
     }
 }
 
-std::optional<Tile> receive_tile(int fd) {
+std::optional<Tile> receive_tile(int fd, bool expect_halo) {
     TileHeader header{};
-    std::array<std::uint8_t, max_tile_bytes> pixels{};
+    std::array<std::uint8_t, max_dispatch_tile_bytes> pixels{};
     iovec buffers[] = {{&header, sizeof(header)}, {pixels.data(), pixels.size()}};
     msghdr message{};
     message.msg_iov = buffers;
@@ -58,39 +63,29 @@ std::optional<Tile> receive_tile(int fd) {
     if (length == 0) {
         return std::nullopt;
     }
+    const auto expected_pixels = expect_halo ? dispatch_pixel_bytes(header) : pixel_bytes(header);
     if ((message.msg_flags & MSG_TRUNC) ||
         static_cast<std::size_t>(length) < sizeof(header) ||
         header.width == 0 || header.width > tile_edge ||
         header.height == 0 || header.height > tile_edge ||
-        (header.operation != Operation::invert && header.operation != Operation::grayscale) ||
-        static_cast<std::size_t>(length) != sizeof(header) + pixel_bytes(header)) {
+        header.halo > max_halo_radius ||
+        !valid_operation(header.operation) ||
+        static_cast<std::size_t>(length) != sizeof(header) + expected_pixels) {
         throw std::runtime_error("invalid tile packet");
     }
-    return Tile{header, {pixels.begin(), pixels.begin() + pixel_bytes(header)}};
-}
-
-void apply_operation(Tile& tile) {
-    if (tile.header.operation == Operation::invert) {
-        for (auto& value : tile.pixels) {
-            value = static_cast<std::uint8_t>(255 - value);
-        }
-        return;
-    }
-    auto& pixels = tile.pixels;
-    for (std::size_t i = 0; i < pixels.size(); i += rgb_channels) {
-        const auto gray = static_cast<std::uint8_t>(
-            (299U * pixels[i] + 587U * pixels[i + 1] + 114U * pixels[i + 2] + 500U) / 1000U);
-        pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
-    }
+    return Tile{header, {pixels.begin(), pixels.begin() + expected_pixels}};
 }
 
 int worker_loop(int fd, std::chrono::milliseconds delay) {
     try {
-        while (auto tile = receive_tile(fd)) {
-            if (delay.count() > 0) {
-                std::this_thread::sleep_for(delay);
+        while (auto tile = receive_tile(fd, true)) {
+            const auto effective_delay = tile->header.delay_override_ms == use_default_delay
+                ? delay
+                : std::chrono::milliseconds(std::min<std::uint32_t>(tile->header.delay_override_ms, 5000U));
+            if (effective_delay.count() > 0) {
+                std::this_thread::sleep_for(effective_delay);
             }
-            apply_operation(*tile);
+            apply_tile_operation(*tile);
             send_tile(fd, *tile);
         }
         return 0;
@@ -100,11 +95,41 @@ int worker_loop(int fd, std::chrono::milliseconds delay) {
 }
 }
 
+ProcStats read_proc_stats(pid_t pid) {
+    ProcStats stats{};
+    if (pid <= 0) {
+        return stats;
+    }
+    {
+        std::ifstream status("/proc/" + std::to_string(pid) + "/status");
+        std::string line;
+        while (std::getline(status, line)) {
+            if (line.rfind("VmRSS:", 0) == 0) {
+                std::istringstream iss(line.substr(6));
+                iss >> stats.rss_kb;
+                break;
+            }
+        }
+    }
+    {
+        std::ifstream stat_file("/proc/" + std::to_string(pid) + "/stat");
+        std::string content;
+        if (std::getline(stat_file, content)) {
+            const auto rparen = content.rfind(')');
+            if (rparen != std::string::npos && rparen + 2 < content.size()) {
+                stats.state = content[rparen + 2];
+            }
+        }
+    }
+    return stats;
+}
+
 int worker_process_main(std::chrono::milliseconds delay) {
     return worker_loop(STDIN_FILENO, delay);
 }
 
-WorkerPool::WorkerPool(std::chrono::milliseconds delay) : delay_(delay) {
+WorkerPool::WorkerPool(std::chrono::milliseconds delay, std::size_t count)
+    : delay_(delay), workers_(std::max<std::size_t>(min_worker_count, std::min<std::size_t>(max_worker_count, count))) {
     try {
         for (auto& worker : workers_) {
             start(worker);
@@ -139,13 +164,15 @@ void WorkerPool::start(Worker& worker) {
         close(endpoints[0]);
         throw std::system_error(error, std::generic_category(), "posix_spawn");
     }
-    worker = {pid, endpoints[0], std::nullopt};
+    worker = {pid, endpoints[0], std::nullopt, {}, 0, 0, false};
 }
 
 int WorkerPool::reap(Worker& worker) {
-    close(worker.fd);
-    worker.fd = -1;
-    int status;
+    if (worker.fd >= 0) {
+        close(worker.fd);
+        worker.fd = -1;
+    }
+    int status = 0;
     pid_t waited;
     do {
         waited = waitpid(worker.pid, &status, 0);
@@ -155,6 +182,28 @@ int WorkerPool::reap(Worker& worker) {
     }
     worker = {};
     return status;
+}
+
+std::vector<pid_t> WorkerPool::resize(std::size_t target_count) {
+    target_count = std::max<std::size_t>(min_worker_count, std::min<std::size_t>(max_worker_count, target_count));
+    std::vector<pid_t> spawned;
+    while (workers_.size() < target_count) {
+        Worker w{};
+        start(w);
+        spawned.push_back(w.pid);
+        workers_.push_back(std::move(w));
+    }
+    while (workers_.size() > target_count) {
+        auto it = std::find_if(workers_.rbegin(), workers_.rend(),
+                               [](const Worker& w) { return !w.current; });
+        if (it == workers_.rend()) {
+            break; // Do not forcibly kill busy workers during scale-down
+        }
+        auto base = std::prev(it.base());
+        reap(*base);
+        workers_.erase(base);
+    }
+    return spawned;
 }
 
 WorkerPool::~WorkerPool() {
@@ -189,11 +238,14 @@ bool WorkerPool::dispatch(Worker& worker, const Tile& tile) {
         throw;
     }
     worker.current = tile.header;
+    worker.dispatch_time = std::chrono::steady_clock::now();
+    worker.ipc_bytes += sizeof(TileHeader) + tile.pixels.size();
+    worker.hung = false;
     return true;
 }
 
 Worker* WorkerPool::wait_ready(int timeout_ms) {
-    std::array<pollfd, worker_count> descriptors{};
+    std::vector<pollfd> descriptors(workers_.size());
     for (std::size_t i = 0; i < workers_.size(); ++i) {
         descriptors[i] = {workers_[i].fd, POLLIN, 0};
     }
@@ -205,8 +257,7 @@ Worker* WorkerPool::wait_ready(int timeout_ms) {
         system_failure("poll");
     }
     for (std::size_t i = 0; i < descriptors.size(); ++i) {
-        const auto events = descriptors[i].revents;
-        if (events) {
+        if (descriptors[i].revents) {
             return &workers_[i];
         }
     }
@@ -214,5 +265,5 @@ Worker* WorkerPool::wait_ready(int timeout_ms) {
 }
 
 std::optional<Tile> WorkerPool::collect(const Worker& worker) {
-    return receive_tile(worker.fd);
+    return receive_tile(worker.fd, false);
 }

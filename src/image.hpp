@@ -6,8 +6,8 @@
 #include <string>
 
 struct Image {
-    std::uint32_t width;
-    std::uint32_t height;
+    std::uint32_t width = 0;
+    std::uint32_t height = 0;
     std::vector<std::uint8_t> pixels;
 };
 
@@ -16,6 +16,8 @@ Image decode_ppm(std::istream& input);
 std::vector<std::uint8_t> encode_ppm(const Image& image);
 void write_ppm(const std::string& path, const Image& image);
 std::vector<TileHeader> split_tiles(const Image& image, std::uint32_t job_id,
-                                   Operation operation);
+                                    Operation operation);
 Tile extract_tile(const Image& image, const TileHeader& header);
+void apply_tile_operation(Tile& tile);
+Image process_serial(const Image& image, Operation operation);
 void paste_tile(Image& output, const Tile& tile);

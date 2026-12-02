@@ -32,4 +32,8 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/network.py $<TARGET_FILE:image_mvp>
         ${CMAKE_CURRENT_BINARY_DIR}/network-output)
     set_tests_properties(image_mvp_network PROPERTIES TIMEOUT 40)
+    add_test(NAME image_mvp_extensions COMMAND ${Python3_EXECUTABLE} -B
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/extensions.py $<TARGET_FILE:image_mvp>
+        ${CMAKE_CURRENT_BINARY_DIR}/extensions-output)
+    set_tests_properties(image_mvp_extensions PROPERTIES TIMEOUT 50)
 endif()

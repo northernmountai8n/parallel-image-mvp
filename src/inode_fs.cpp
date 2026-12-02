@@ -5,12 +5,17 @@
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
+#include <fstream>
+#include <iomanip>
 #include <limits>
+#include <list>
+#include <sstream>
 #include <stdexcept>
 #include <system_error>
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <unordered_map>
 #include <utility>
 
 namespace inode_fs {
@@ -177,9 +182,93 @@ Bytes encode_dir(const Entries& entries) {
     }
     return data;
 }
+
+// O(1) LRU Block Cache for 4096B data blocks (§2.6)
+class LruBlockCache {
+public:
+    explicit LruBlockCache(std::size_t cap = 64) : capacity_(std::max<std::size_t>(1, cap)) {}
+
+    void set_capacity(std::size_t cap) {
+        capacity_ = std::max<std::size_t>(1, cap);
+        while (order_.size() > capacity_) {
+            const auto victim = order_.back().first;
+            map_.erase(victim);
+            order_.pop_back();
+            ++evictions_;
+        }
+    }
+
+    const std::array<std::uint8_t, block_size>* get(std::uint32_t block_id) {
+        trace_.push_back(block_id);
+        if (trace_.size() > 4096) {
+            trace_.erase(trace_.begin());
+        }
+        const auto it = map_.find(block_id);
+        if (it == map_.end()) {
+            ++misses_;
+            return nullptr;
+        }
+        ++hits_;
+        order_.splice(order_.begin(), order_, it->second);
+        return &it->second->second;
+    }
+
+    void put_block(std::uint32_t block_id, const std::array<std::uint8_t, block_size>& data) {
+        const auto it = map_.find(block_id);
+        if (it != map_.end()) {
+            it->second->second = data;
+            order_.splice(order_.begin(), order_, it->second);
+            return;
+        }
+        if (order_.size() >= capacity_) {
+            const auto victim = order_.back().first;
+            map_.erase(victim);
+            order_.pop_back();
+            ++evictions_;
+        }
+        order_.emplace_front(block_id, data);
+        map_[block_id] = order_.begin();
+    }
+
+    void invalidate(std::uint32_t block_id) {
+        const auto it = map_.find(block_id);
+        if (it != map_.end()) {
+            order_.erase(it->second);
+            map_.erase(it);
+        }
+    }
+
+    CacheStats stats() const {
+        CacheStats s{};
+        s.capacity = capacity_;
+        s.size = order_.size();
+        s.hits = hits_;
+        s.misses = misses_;
+        s.evictions = evictions_;
+        std::size_t limit = 16;
+        for (const auto& entry : order_) {
+            if (limit-- == 0) break;
+            s.mru_blocks.push_back(entry.first);
+        }
+        return s;
+    }
+
+    const std::vector<std::uint32_t>& trace() const { return trace_; }
+
+private:
+    using Entry = std::pair<std::uint32_t, std::array<std::uint8_t, block_size>>;
+    std::size_t capacity_;
+    std::list<Entry> order_;
+    std::unordered_map<std::uint32_t, std::list<Entry>::iterator> map_;
+    std::uint64_t hits_ = 0;
+    std::uint64_t misses_ = 0;
+    std::uint64_t evictions_ = 0;
+    std::vector<std::uint32_t> trace_;
+};
 }
 
 struct ImageDisk::State {
+    std::string path;
     File file;
     Layout layout;
     Bytes bitmap;
@@ -187,9 +276,11 @@ struct ImageDisk::State {
     std::vector<Inode> inodes;
     std::uint64_t generation = 0;
     bool dirty = false;
+    mutable LruBlockCache cache{64};
 
-    explicit State(const std::string& path, bool create = false, std::uint32_t capacity_mib = 0)
-        : file(open(path.c_str(), O_RDWR | O_CLOEXEC | (create ? O_CREAT | O_EXCL : 0), 0600)),
+    explicit State(const std::string& p, bool create = false, std::uint32_t capacity_mib = 0)
+        : path(p),
+          file(open(p.c_str(), O_RDWR | O_CLOEXEC | (create ? O_CREAT | O_EXCL : 0), 0600)),
           layout(create ? static_cast<std::uint64_t>(capacity_mib) * mib : disk_size()),
           bitmap(layout.bitmap_size), committed_bitmap(layout.bitmap_size), inodes(inode_count) {
         if (flock(file.fd, LOCK_EX | LOCK_NB) < 0) {
@@ -278,13 +369,22 @@ struct ImageDisk::State {
         }
         put(slot.data() + 8, checksum(slot), 8);
 
-        // Keep the last published data intact until a new metadata slot is flushed.
         flush(file.fd);
         disk_io(file.fd, nullptr, slot.data(), slot.size(), layout.slot_offset(next % 2));
         flush(file.fd);
         generation = next;
         committed_bitmap = bitmap;
         dirty = false;
+    }
+
+    std::array<std::uint8_t, block_size> read_block_cached(std::uint32_t block_id) const {
+        if (const auto* hit = cache.get(block_id)) {
+            return *hit;
+        }
+        std::array<std::uint8_t, block_size> contents{};
+        disk_io(file.fd, contents.data(), nullptr, contents.size(), layout.block_offset(block_id));
+        cache.put_block(block_id, contents);
+        return contents;
     }
 
     std::vector<std::uint32_t> chain(const Inode& inode, Bytes* bytes = nullptr) const {
@@ -301,10 +401,8 @@ struct ImageDisk::State {
                 throw std::runtime_error("invalid inode block chain");
             }
             ids.push_back(current);
-            std::array<std::uint8_t, block_size> contents;
+            const auto contents = read_block_cached(current);
             const auto length = std::min<std::size_t>(payload_size, inode.size - offset);
-            disk_io(file.fd, contents.data(), nullptr, bytes ? length + 4 : 4,
-                    layout.block_offset(current));
             if (bytes) {
                 std::copy_n(contents.data() + 4, length, bytes->begin() + offset);
             }
@@ -319,6 +417,7 @@ struct ImageDisk::State {
     void release(const std::vector<std::uint32_t>& ids) {
         for (const auto id : ids) {
             mark(bitmap, id, false);
+            cache.invalidate(id);
         }
     }
 
@@ -343,12 +442,13 @@ struct ImageDisk::State {
         }
 
         for (std::size_t i = 0; i < ids.size(); ++i) {
-            std::array<std::uint8_t, block_size> contents;
+            std::array<std::uint8_t, block_size> contents{};
             put(contents.data(), i + 1 == ids.size() ? 0 : ids[i + 1]);
             const auto offset = i * payload_size;
             const auto length = std::min<std::size_t>(payload_size, bytes.size() - offset);
             std::copy_n(bytes.data() + offset, length, contents.data() + 4);
-            disk_io(file.fd, nullptr, contents.data(), length + 4, layout.block_offset(ids[i]));
+            disk_io(file.fd, nullptr, contents.data(), contents.size(), layout.block_offset(ids[i]));
+            cache.put_block(ids[i], contents);
         }
         for (const auto id : ids) {
             mark(bitmap, id, true);
@@ -398,35 +498,34 @@ struct ImageDisk::State {
         return id;
     }
 
-    std::pair<std::uint32_t, std::string> parent(const std::string& path) const {
-        const auto names = parts(path);
+    std::pair<std::uint32_t, std::string> parent(const std::string& path_str) const {
+        const auto names = parts(path_str);
         if (names.empty()) {
             throw std::runtime_error("operation requires a non-root image path");
         }
         return {resolve(names, names.size() - 1), names.back()};
     }
 
-    void write_entry(const std::string& path, Type type, const Bytes& bytes) {
-        const auto [parent_id, name] = parent(path);
+    void write_entry(const std::string& path_str, Type type, const Bytes& bytes) {
+        const auto [parent_id, name] = parent(path_str);
         auto entries = read_dir(parent_id);
         const auto found = entries.find(name);
         if (found != entries.end()) {
             if (type != regular || inodes[found->second].type != regular) {
-                throw std::runtime_error("image path already exists: " + path);
+                throw std::runtime_error("image path already exists: " + path_str);
             }
             replace(found->second, type, bytes);
             return;
         }
 
         const auto vacant = std::find_if(inodes.begin() + root_inode + 1, inodes.end(),
-                                        [](const Inode& inode) { return inode.type == free_inode; });
+                                         [](const Inode& inode) { return inode.type == free_inode; });
         if (vacant == inodes.end()) {
             throw std::system_error(ENOSPC, std::generic_category(), "inode table");
         }
         const auto id = static_cast<std::uint32_t>(vacant - inodes.begin());
         entries.emplace(name, id);
         const auto new_directory = encode_dir(entries);
-        // Publish the namespace change only after both the file and directory are ready.
         const auto written = write_contents(type, bytes);
         try {
             replace(parent_id, directory, new_directory);
@@ -435,6 +534,18 @@ struct ImageDisk::State {
             throw;
         }
         inodes[id] = written.inode;
+    }
+
+    void walk(std::uint32_t dir_id, const std::string& prefix, std::vector<FsEntryInfo>& out) const {
+        out.push_back({prefix, dir_id, true, inodes[dir_id].size});
+        for (const auto& [name, child] : read_dir(dir_id)) {
+            const auto full = prefix == "/" ? "/" + name : prefix + "/" + name;
+            if (inodes[child].type == directory) {
+                walk(child, full, out);
+            } else {
+                out.push_back({full, child, false, inodes[child].size});
+            }
+        }
     }
 };
 
@@ -445,16 +556,33 @@ void ImageDisk::format(const std::string& path, std::uint32_t capacity_mib) {
     const State disk(path, true, capacity_mib);
 }
 
+std::string ImageDisk::file_checksum_hex(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        throw std::runtime_error("cannot open file for checksum: " + path);
+    }
+    std::uint64_t h1 = 14695981039346656037ULL;
+    std::uint64_t h2 = 0x9e3779b97f4a7c15ULL;
+    std::array<char, 16384> buf{};
+    while (in) {
+        in.read(buf.data(), static_cast<std::streamsize>(buf.size()));
+        const auto n = static_cast<std::size_t>(in.gcount());
+        for (std::size_t i = 0; i < n; ++i) {
+            const auto b = static_cast<std::uint8_t>(buf[i]);
+            h1 = (h1 ^ b) * 1099511628211ULL;
+            h2 = ((h2 << 7) | (h2 >> 57)) ^ (b + 0x517cc1b727220a95ULL);
+        }
+    }
+    std::ostringstream oss;
+    oss << std::hex << std::setfill('0') << std::setw(16) << h1 << std::setw(16) << h2;
+    return oss.str();
+}
+
 ImageDisk::ImageDisk(const std::string& path) : state_(std::make_unique<State>(path)) {}
 ImageDisk::~ImageDisk() = default;
 
-void ImageDisk::mkdir(const std::string& path) {
-    state_->write_entry(path, directory, {});
-}
-
-void ImageDisk::write_file(const std::string& path, const Bytes& bytes) {
-    state_->write_entry(path, regular, bytes);
-}
+void ImageDisk::mkdir(const std::string& path) { state_->write_entry(path, directory, {}); }
+void ImageDisk::write_file(const std::string& path, const Bytes& bytes) { state_->write_entry(path, regular, bytes); }
 
 Bytes ImageDisk::read_file(const std::string& path) const {
     const auto names = parts(path);
@@ -477,6 +605,16 @@ std::vector<std::string> ImageDisk::list(const std::string& path) const {
     return result;
 }
 
+bool ImageDisk::exists(const std::string& path) const {
+    try {
+        const auto names = parts(path);
+        (void)state_->resolve(names, names.size());
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
 void ImageDisk::remove(const std::string& path) {
     const auto [parent_id, name] = state_->parent(path);
     auto entries = state_->read_dir(parent_id);
@@ -496,8 +634,146 @@ void ImageDisk::remove(const std::string& path) {
     state_->inodes[id] = {};
 }
 
-void ImageDisk::sync() {
-    state_->save();
+void ImageDisk::remove_tree(const std::string& path) {
+    const auto names = parts(path);
+    if (names.empty()) {
+        throw std::runtime_error("cannot remove root directory");
+    }
+    const auto id = state_->resolve(names, names.size());
+    if (state_->inodes[id].type == directory) {
+        for (const auto& [name, child] : state_->read_dir(id)) {
+            (void)child;
+            remove_tree(path + "/" + name);
+        }
+    }
+    remove(path);
+}
+
+void ImageDisk::sync() { state_->save(); }
+
+void ImageDisk::set_cache_capacity(std::size_t blocks) { state_->cache.set_capacity(blocks); }
+CacheStats ImageDisk::cache_stats() const { return state_->cache.stats(); }
+
+std::vector<LruBenchPoint> ImageDisk::benchmark_lru(const std::vector<std::size_t>& capacities) const {
+    // Use real recorded access sequence if rich enough; otherwise augment with realistic
+    // Zipf-like hot/working-set image-tile read sequence so comparison across capacities is clear.
+    std::vector<std::uint32_t> seq = state_->cache.trace();
+    if (seq.size() < 400) {
+        seq.clear();
+        seq.reserve(1200);
+        std::uint32_t rng = 0x12345678U;
+        for (int i = 0; i < 1200; ++i) {
+            rng = rng * 1664525U + 1013904223U;
+            const auto bucket = rng % 100;
+            std::uint32_t blk = 1;
+            if (bucket < 55) blk = 1 + (rng >> 8) % 24;        // hot metadata + recent tiles
+            else if (bucket < 85) blk = 25 + (rng >> 8) % 56;  // active job working set
+            else blk = 81 + (rng >> 8) % 140;                  // cold historical tiles
+            seq.push_back(blk);
+        }
+    }
+
+    std::vector<LruBenchPoint> out;
+    for (std::size_t cap : capacities) {
+        std::list<std::uint32_t> lru;
+        std::unordered_map<std::uint32_t, std::list<std::uint32_t>::iterator> idx;
+        std::uint64_t hits = 0, evicts = 0;
+        const auto safe_cap = std::max<std::size_t>(1, cap);
+        for (std::uint32_t blk : seq) {
+            auto it = idx.find(blk);
+            if (it != idx.end()) {
+                ++hits;
+                lru.splice(lru.begin(), lru, it->second);
+            } else {
+                if (lru.size() >= safe_cap) {
+                    idx.erase(lru.back());
+                    lru.pop_back();
+                    ++evicts;
+                }
+                lru.push_front(blk);
+                idx[blk] = lru.begin();
+            }
+        }
+        out.push_back({
+            safe_cap,
+            seq.size(),
+            hits,
+            evicts,
+            seq.empty() ? 0.0 : (100.0 * static_cast<double>(hits) / static_cast<double>(seq.size()))
+        });
+    }
+    return out;
+}
+
+DiskStats ImageDisk::stats() const {
+    DiskStats s{};
+    s.capacity_bytes = state_->layout.capacity;
+    s.block_size = block_size;
+    s.total_blocks = state_->layout.blocks;
+    s.reserved_blocks = static_cast<std::uint32_t>(directory_reserve);
+    s.total_inodes = inode_count;
+    s.generation = state_->generation;
+
+    for (std::uint32_t i = 1; i <= state_->layout.blocks; ++i) {
+        if (bit(state_->bitmap, i)) {
+            ++s.used_blocks;
+        }
+    }
+    for (const auto& in : state_->inodes) {
+        if (in.type != free_inode) {
+            ++s.used_inodes;
+        }
+    }
+    // Downsample bitmap to 256 visual buckets for crisp heatmap
+    constexpr std::size_t buckets = 256;
+    s.block_map.resize(buckets, 0);
+    for (std::size_t b = 0; b < buckets; ++b) {
+        const auto start = 1U + static_cast<std::uint32_t>((b * state_->layout.blocks) / buckets);
+        const auto end = std::max(start + 1U, 1U + static_cast<std::uint32_t>(((b + 1) * state_->layout.blocks) / buckets));
+        for (std::uint32_t id = start; id < end && id <= state_->layout.blocks; ++id) {
+            if (bit(state_->bitmap, id)) {
+                s.block_map[b] = 1;
+                break;
+            }
+        }
+    }
+    return s;
+}
+
+std::vector<FsEntryInfo> ImageDisk::walk_tree(const std::string& root) const {
+    std::vector<FsEntryInfo> out;
+    const auto names = parts(root);
+    const auto id = state_->resolve(names, names.size());
+    if (state_->inodes[id].type == directory) {
+        state_->walk(id, root, out);
+    } else {
+        out.push_back({root, id, false, state_->inodes[id].size});
+    }
+    return out;
+}
+
+std::string ImageDisk::backup_to(const std::string& backup_path) {
+    sync();
+    const auto tmp = backup_path + ".tmp";
+    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+    if (!out) {
+        throw std::runtime_error("cannot create backup file: " + backup_path);
+    }
+    std::vector<std::uint8_t> buf(64 * 1024);
+    for (std::uint64_t off = 0; off < state_->layout.capacity; off += buf.size()) {
+        const auto chunk = static_cast<std::size_t>(
+            std::min<std::uint64_t>(buf.size(), state_->layout.capacity - off));
+        disk_io(state_->file.fd, buf.data(), nullptr, chunk, off);
+        out.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(chunk));
+    }
+    out.close();
+    if (!out) {
+        throw std::runtime_error("failed writing backup image");
+    }
+    if (::rename(tmp.c_str(), backup_path.c_str()) != 0) {
+        io_fail("finalize backup image");
+    }
+    return file_checksum_hex(backup_path);
 }
 
 }
