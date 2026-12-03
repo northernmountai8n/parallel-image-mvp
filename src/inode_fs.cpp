@@ -276,6 +276,7 @@ struct ImageDisk::State {
     std::vector<Inode> inodes;
     std::uint64_t generation = 0;
     bool dirty = false;
+    CrashStage crash_stage = CrashStage::none;
     mutable LruBlockCache cache{64};
 
     explicit State(const std::string& p, bool create = false, std::uint32_t capacity_mib = 0)
@@ -370,6 +371,11 @@ struct ImageDisk::State {
         put(slot.data() + 8, checksum(slot), 8);
 
         flush(file.fd);
+        if (crash_stage == CrashStage::before_meta_publish) {
+            crash_stage = CrashStage::none;
+            throw CrashInjectedError(CrashStage::before_meta_publish,
+                                     "injected crash right before publishing metadata slot");
+        }
         disk_io(file.fd, nullptr, slot.data(), slot.size(), layout.slot_offset(next % 2));
         flush(file.fd);
         generation = next;
@@ -441,6 +447,11 @@ struct ImageDisk::State {
             throw std::system_error(ENOSPC, std::generic_category(), "inode image");
         }
 
+        if (!ids.empty() && crash_stage == CrashStage::before_block_write) {
+            crash_stage = CrashStage::none;
+            throw CrashInjectedError(CrashStage::before_block_write,
+                                     "injected crash before writing data blocks");
+        }
         for (std::size_t i = 0; i < ids.size(); ++i) {
             std::array<std::uint8_t, block_size> contents{};
             put(contents.data(), i + 1 == ids.size() ? 0 : ids[i + 1]);
@@ -449,6 +460,12 @@ struct ImageDisk::State {
             std::copy_n(bytes.data() + offset, length, contents.data() + 4);
             disk_io(file.fd, nullptr, contents.data(), contents.size(), layout.block_offset(ids[i]));
             cache.put_block(ids[i], contents);
+        }
+        if (!ids.empty() && crash_stage == CrashStage::after_block_write) {
+            flush(file.fd);
+            crash_stage = CrashStage::none;
+            throw CrashInjectedError(CrashStage::after_block_write,
+                                     "injected crash after writing data blocks (before metadata publish)");
         }
         for (const auto id : ids) {
             mark(bitmap, id, true);
@@ -774,6 +791,103 @@ std::string ImageDisk::backup_to(const std::string& backup_path) {
         io_fail("finalize backup image");
     }
     return file_checksum_hex(backup_path);
+}
+
+void ImageDisk::set_crash_stage(CrashStage stage) {
+    state_->crash_stage = stage;
+}
+
+FsckReport ImageDisk::fsck() const {
+    FsckReport report{};
+    std::array<std::uint8_t, block_size> header{};
+    disk_io(state_->file.fd, header.data(), nullptr, header.size(), 0);
+    if (std::memcmp(header.data(), magic, sizeof(magic) - 1) != 0 ||
+        get(header.data() + 8) != block_size ||
+        get(header.data() + 12) != inode_count ||
+        get(header.data() + 16, 8) != state_->layout.capacity ||
+        get(header.data() + 24, 8) != state_->layout.data_start) {
+        report.superblock_ok = false;
+        report.ok = false;
+        report.errors.push_back("superblock header mismatch");
+    }
+
+    for (unsigned idx = 0; idx < 2; ++idx) {
+        Bytes slot(state_->layout.slot_size);
+        disk_io(state_->file.fd, slot.data(), nullptr, slot.size(), state_->layout.slot_offset(idx));
+        const auto gen = get(slot.data(), 8);
+        const bool valid = gen > 0 && (gen % 2 == idx) && (get(slot.data() + 8, 8) == checksum(slot));
+        if (idx == 0) { report.slot0_gen = gen; report.slot0_ok = valid; }
+        else { report.slot1_gen = gen; report.slot1_ok = valid; }
+    }
+    report.active_gen = state_->generation;
+    if (!report.slot0_ok && !report.slot1_ok) {
+        report.ok = false;
+        report.errors.push_back("no valid metadata slot checksum");
+    }
+
+    std::vector<bool> seen_inode(inode_count, false);
+    std::vector<bool> seen_block(state_->layout.blocks + 1, false);
+    std::vector<std::uint32_t> stack = {root_inode};
+
+    while (!stack.empty()) {
+        const auto id = stack.back();
+        stack.pop_back();
+        if (id == 0 || id >= inode_count) {
+            report.ok = false;
+            report.errors.push_back("out-of-range inode reference");
+            continue;
+        }
+        if (seen_inode[id]) {
+            report.ok = false;
+            report.errors.push_back("cycle or duplicate reference to inode " + std::to_string(id));
+            continue;
+        }
+        seen_inode[id] = true;
+        ++report.checked_inodes;
+        const auto& inode = state_->inodes[id];
+        if (inode.type != regular && inode.type != directory) {
+            report.ok = false;
+            report.errors.push_back("invalid inode type on inode " + std::to_string(id));
+            continue;
+        }
+        try {
+            const auto ids = state_->chain(inode);
+            for (const auto blk : ids) {
+                ++report.checked_blocks;
+                if (blk == 0 || blk > state_->layout.blocks) {
+                    report.ok = false;
+                    report.errors.push_back("block out of range");
+                    continue;
+                }
+                if (seen_block[blk]) {
+                    ++report.cross_linked_blocks;
+                    report.ok = false;
+                }
+                seen_block[blk] = true;
+                if (!bit(state_->bitmap, blk)) {
+                    ++report.missing_bitmap_bits;
+                    report.ok = false;
+                }
+            }
+            if (inode.type == directory) {
+                for (const auto& [name, child] : state_->read_dir(id)) {
+                    (void)name;
+                    stack.push_back(child);
+                }
+            }
+        } catch (const std::exception& e) {
+            report.ok = false;
+            report.errors.push_back(std::string("inode ") + std::to_string(id) + ": " + e.what());
+        }
+    }
+
+    for (std::uint32_t blk = 1; blk <= state_->layout.blocks; ++blk) {
+        if (bit(state_->bitmap, blk) && !seen_block[blk]) {
+            ++report.orphan_blocks;
+            report.ok = false;
+        }
+    }
+    return report;
 }
 
 }

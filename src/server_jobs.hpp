@@ -6,8 +6,24 @@
 #include <memory>
 #include <mutex>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+class BusyConflictError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+class QuotaExceededError : public std::runtime_error {
+public:
+    std::uint64_t used_bytes;
+    std::uint64_t limit_bytes;
+    std::uint64_t needed_bytes;
+    QuotaExceededError(std::uint64_t used, std::uint64_t limit, std::uint64_t needed)
+        : std::runtime_error("user disk quota exceeded"),
+          used_bytes(used), limit_bytes(limit), needed_bytes(needed) {}
+};
 
 class ServerJobs {
 public:
@@ -38,10 +54,15 @@ public:
 
     std::string update_config(std::optional<int> delay_ms, std::optional<std::string> policy,
                               std::optional<int> workers, std::optional<int> cache_cap);
+    std::string set_user_quota(const std::string& user, std::uint64_t limit_bytes);
     std::string fs_overview() const;
     std::string fs_read_text(const std::string& path) const;
+    std::string fs_fsck() const;
+    std::string run_crash_consistency_lab(const std::string& stage_name);
     std::string run_lru_benchmark() const;
     std::string run_policy_benchmark() const;
+    std::string run_speedup_benchmark(Operation op, std::uint32_t width,
+                                      std::uint32_t height, std::size_t rounds) const;
 
     std::string list_backups() const;
     std::string create_backup();
@@ -81,6 +102,12 @@ private:
     };
 
     void load();
+    void load_backups();
+    void save_backups() const;
+    void load_quotas();
+    void save_quotas() const;
+    std::uint64_t user_used_bytes(const std::string& owner) const;
+    std::uint64_t estimate_job_bytes(std::uint32_t width, std::uint32_t height) const;
     void store(const Tile& tile);
     void record(const JobEvent& event);
     void fail(std::uint32_t id, const std::string& reason);
@@ -94,6 +121,7 @@ private:
     std::map<std::uint32_t, Job> jobs_;
     std::deque<Event> events_;
     std::vector<BackupRecord> backups_;
+    std::map<std::string, std::uint64_t> user_quotas_;
     std::uint32_t newest_ = 0;
     std::size_t sequence_ = 0;
     const std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();

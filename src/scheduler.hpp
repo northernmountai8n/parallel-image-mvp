@@ -28,6 +28,26 @@ struct PolicyBenchmarkRow {
     std::size_t aging_promotions;
 };
 
+struct SpeedupPoint {
+    std::size_t workers = 1;
+    double elapsed_ms = 0.0;
+    double speedup = 1.0;
+    double efficiency = 1.0;
+    std::uint64_t ipc_bytes = 0;
+    std::size_t tiles = 0;
+    bool serial_match = true;
+};
+
+struct SpeedupBenchmarkReport {
+    std::string os_info;
+    unsigned cpu_cores = 1;
+    std::uint32_t width = 0;
+    std::uint32_t height = 0;
+    std::size_t rounds = 1;
+    Operation operation = Operation::sobel;
+    std::vector<SpeedupPoint> points;
+};
+
 class Scheduler {
 public:
     using FailureSink = std::function<void(std::uint32_t, const std::string&)>;
@@ -62,6 +82,8 @@ public:
     bool empty() const { return jobs_.empty(); }
 
     static std::vector<PolicyBenchmarkRow> benchmark_policies(std::size_t workers);
+    static SpeedupBenchmarkReport benchmark_speedup(Operation op, std::uint32_t width = 384,
+                                                    std::uint32_t height = 256, std::size_t rounds = 3);
 
 private:
     struct Job {
@@ -73,7 +95,7 @@ private:
     };
 
     std::deque<TileHeader>& queue(Priority priority);
-    std::optional<TileHeader> pop_next_tile();
+    std::optional<TileHeader> pop_next_tile(std::string& reason);
     void recover(Worker& worker);
     void fail(std::uint32_t id, const std::string& detail);
 

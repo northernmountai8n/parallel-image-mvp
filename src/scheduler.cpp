@@ -4,7 +4,9 @@
 #include <csignal>
 #include <limits>
 #include <stdexcept>
+#include <sys/utsname.h>
 #include <sys/wait.h>
+#include <thread>
 #include <unistd.h>
 
 namespace {
@@ -144,7 +146,7 @@ void Scheduler::recover(Worker& worker) {
     emit_({EventKind::worker_ready, worker.pid, std::nullopt});
 }
 
-std::optional<TileHeader> Scheduler::pop_next_tile() {
+std::optional<TileHeader> Scheduler::pop_next_tile(std::string& reason) {
     auto is_runnable = [&](const TileHeader& t) {
         const auto it = jobs_.find(t.job_id);
         return it != jobs_.end() && !it->second.paused;
@@ -162,29 +164,48 @@ std::optional<TileHeader> Scheduler::pop_next_tile() {
 
     if (policy_ == Policy::strict_priority) {
         if (auto t = pop_first_runnable(high_)) {
+            reason = t->attempt_id > 1
+                ? "高优队列非空，严格优先级优先派发故障重试块 (Attempt #" + std::to_string(t->attempt_id) + ")"
+                : "高优队列非空，严格双优先级优先从高优队头取块";
             return t;
         }
-        return pop_first_runnable(normal_);
+        if (auto t = pop_first_runnable(normal_)) {
+            reason = t->attempt_id > 1
+                ? "高优队列为空，从普通队列派发故障重试块 (Attempt #" + std::to_string(t->attempt_id) + ")"
+                : "高优队列为空，按 FIFO 从普通队头取块";
+            return t;
+        }
+        return std::nullopt;
     }
 
     if (policy_ == Policy::aging) {
         const bool has_normal = std::any_of(normal_.begin(), normal_.end(), is_runnable);
         const bool has_high = std::any_of(high_.begin(), high_.end(), is_runnable);
         if (has_normal && (!has_high || normal_wait_ticks_ >= aging_threshold)) {
+            const bool promoted = has_high && normal_wait_ticks_ >= aging_threshold;
             normal_wait_ticks_ = 0;
-            return pop_first_runnable(normal_);
+            if (auto t = pop_first_runnable(normal_)) {
+                reason = promoted
+                    ? "普通队列等待达到老化阈值(4)，Aging 提权派发普通块防饥饿"
+                    : "高优队列为空，Aging 策略从普通队头派发";
+                return t;
+            }
         }
         if (auto t = pop_first_runnable(high_)) {
             if (has_normal) {
                 ++normal_wait_ticks_;
             }
+            reason = "Aging 策略优先派发高优块（普通队列等待计数=" + std::to_string(normal_wait_ticks_) + "/4）";
             return t;
         }
-        return pop_first_runnable(normal_);
+        if (auto t = pop_first_runnable(normal_)) {
+            reason = "Aging 策略派发普通队头块";
+            return t;
+        }
+        return std::nullopt;
     }
 
     if (policy_ == Policy::fifo) {
-        // Pick lowest job_id (earliest submitted) among runnable tiles
         std::deque<TileHeader>* best_q = nullptr;
         std::size_t best_idx = 0;
         std::uint32_t best_job = std::numeric_limits<std::uint32_t>::max();
@@ -201,6 +222,7 @@ std::optional<TileHeader> Scheduler::pop_next_tile() {
         if (best_q) {
             TileHeader chosen = (*best_q)[best_idx];
             best_q->erase(best_q->begin() + static_cast<std::ptrdiff_t>(best_idx));
+            reason = "纯 FIFO 策略忽略优先级，按最早提交作业 Job #" + std::to_string(chosen.job_id) + " 派发";
             return chosen;
         }
         return std::nullopt;
@@ -224,18 +246,47 @@ std::optional<TileHeader> Scheduler::pop_next_tile() {
     if (best_q) {
         TileHeader chosen = (*best_q)[best_idx];
         best_q->erase(best_q->begin() + static_cast<std::ptrdiff_t>(best_idx));
+        reason = "SJF 策略选取剩余图块最少的 Job #" + std::to_string(chosen.job_id) +
+                 "（剩余 " + std::to_string(best_rem) + " 块）";
         return chosen;
     }
     return std::nullopt;
 }
 
 void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
+    auto is_runnable = [&](const TileHeader& t) {
+        const auto it = jobs_.find(t.job_id);
+        return it != jobs_.end() && !it->second.paused;
+    };
+    auto queue_head = [&](const std::deque<TileHeader>& q) -> std::optional<QueueHeadSnapshot> {
+        for (const auto& t : q) {
+            if (is_runnable(t)) {
+                return QueueHeadSnapshot{t.job_id, t.tile_id, t.attempt_id};
+            }
+        }
+        return std::nullopt;
+    };
+
     for (auto& worker : pool_.workers()) {
         while (!worker.current && (!high_.empty() || !normal_.empty())) {
-            auto next = pop_next_tile();
+            DispatchDecision decision{};
+            decision.policy = policy_to_string(policy_);
+            decision.high_head = queue_head(high_);
+            decision.normal_head = queue_head(normal_);
+            decision.high_len = high_.size();
+            decision.normal_len = normal_.size();
+            for (const auto& w : pool_.workers()) {
+                if (!w.current) {
+                    decision.idle_pids.push_back(w.pid);
+                }
+            }
+
+            std::string reason;
+            auto next = pop_next_tile(reason);
             if (!next) {
                 break;
             }
+            decision.reason = std::move(reason);
             if (delay_overridden_) {
                 next->delay_override_ms = static_cast<std::uint32_t>(delay_.count());
             }
@@ -245,7 +296,7 @@ void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
                 continue;
             }
             ++dispatched_;
-            emit_({EventKind::dispatch, worker.pid, *next});
+            emit_({EventKind::dispatch, worker.pid, *next, 0, 0, -1, std::move(decision)});
             if (after_dispatch) {
                 after_dispatch();
             }
@@ -491,4 +542,90 @@ std::vector<PolicyBenchmarkRow> Scheduler::benchmark_policies(std::size_t worker
         });
     }
     return results;
+}
+
+SpeedupBenchmarkReport Scheduler::benchmark_speedup(Operation op, std::uint32_t width,
+                                                    std::uint32_t height, std::size_t rounds) {
+    width = std::max<std::uint32_t>(64, std::min<std::uint32_t>(1024, width));
+    height = std::max<std::uint32_t>(64, std::min<std::uint32_t>(1024, height));
+    rounds = std::max<std::size_t>(1, std::min<std::size_t>(8, rounds));
+
+    SpeedupBenchmarkReport report{};
+    utsname uts{};
+    if (uname(&uts) == 0) {
+        report.os_info = std::string(uts.sysname) + " " + uts.release + " (" + uts.machine + ")";
+    } else {
+        report.os_info = "Linux";
+    }
+    report.cpu_cores = std::max(1U, std::thread::hardware_concurrency());
+    report.width = width;
+    report.height = height;
+    report.rounds = rounds;
+    report.operation = op;
+
+    // Build deterministic synthetic test image
+    Image input{width, height, std::vector<std::uint8_t>(static_cast<std::size_t>(width) * height * rgb_channels)};
+    for (std::size_t i = 0; i < input.pixels.size(); ++i) {
+        input.pixels[i] = static_cast<std::uint8_t>((i * 37U + (i / 17U) * 13U + 29U) % 256U);
+    }
+    const Image reference = process_serial(input, op);
+    const auto headers = split_tiles(input, 1, op);
+
+    double baseline_ms = 0.0;
+    for (std::size_t wcount : {std::size_t{1}, std::size_t{2}, std::size_t{4}, std::size_t{8}}) {
+        WorkerPool pool(std::chrono::milliseconds{0}, wcount);
+        Image output{width, height, std::vector<std::uint8_t>(input.pixels.size())};
+
+        const auto t0 = std::chrono::steady_clock::now();
+        for (std::size_t r = 0; r < rounds; ++r) {
+            std::deque<TileHeader> pending(headers.begin(), headers.end());
+            std::size_t remaining = pending.size();
+            while (remaining > 0) {
+                for (auto& worker : pool.workers()) {
+                    if (!worker.current && !pending.empty()) {
+                        auto h = pending.front();
+                        h.delay_override_ms = 0;
+                        pending.pop_front();
+                        if (!pool.dispatch(worker, extract_tile(input, h))) {
+                            throw std::runtime_error("benchmark worker dispatch failed");
+                        }
+                    }
+                }
+                auto* ready = pool.wait_ready(5000);
+                if (!ready) {
+                    throw std::runtime_error("benchmark worker timed out");
+                }
+                const auto res = pool.collect(*ready);
+                if (!res) {
+                    throw std::runtime_error("benchmark worker exited unexpectedly");
+                }
+                ready->current.reset();
+                ready->ipc_bytes += sizeof(TileHeader) + res->pixels.size();
+                if (r + 1 == rounds) {
+                    paste_tile(output, *res);
+                }
+                --remaining;
+            }
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        const double elapsed_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+        if (wcount == 1) {
+            baseline_ms = std::max(0.01, elapsed_ms);
+        }
+        std::uint64_t total_ipc = 0;
+        for (const auto& w : pool.workers()) {
+            total_ipc += w.ipc_bytes;
+        }
+        const double speedup = baseline_ms / std::max(0.01, elapsed_ms);
+        report.points.push_back({
+            wcount,
+            elapsed_ms,
+            speedup,
+            speedup / static_cast<double>(wcount),
+            total_ipc,
+            headers.size() * rounds,
+            output.pixels == reference.pixels
+        });
+    }
+    return report;
 }

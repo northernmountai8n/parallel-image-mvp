@@ -161,6 +161,15 @@ auto Routes::guarded(Action action, bool admin) {
         }
         try {
             action(req, res, found->second.account);
+        } catch (const BusyConflictError& error) {
+            message(res, 409, error.what());
+        } catch (const QuotaExceededError& error) {
+            std::ostringstream body;
+            body << "{\"error\":\"user disk quota exceeded\",\"quota_exceeded\":true"
+                 << ",\"used_bytes\":" << error.used_bytes
+                 << ",\"limit_bytes\":" << error.limit_bytes
+                 << ",\"needed_bytes\":" << error.needed_bytes << '}';
+            json(res, body.str(), 507);
         } catch (const std::invalid_argument&) {
             message(res, 400, "invalid request parameter");
         } catch (const std::length_error&) {
@@ -395,11 +404,33 @@ void Routes::mount(httplib::Server& server, int port) {
     server.Get("/api/admin/fs/file", guarded([this](const Request& req, Response& res, const Account&) {
         json(res, jobs_.fs_read_text(req.get_param_value("path")));
     }, true));
+    server.Get("/api/admin/fs/fsck", guarded([this](const Request&, Response& res, const Account&) {
+        json(res, jobs_.fs_fsck());
+    }, true));
+    server.Post("/api/admin/fs/crash-test", guarded([this](const Request& req, Response& res, const Account&) {
+        json(res, jobs_.run_crash_consistency_lab(req.get_param_value("stage")));
+    }, true));
     server.Post("/api/admin/fs/lru-bench", guarded([this](const Request&, Response& res, const Account&) {
         json(res, jobs_.run_lru_benchmark());
     }, true));
+    server.Post("/api/admin/quota", guarded([this](const Request& req, Response& res, const Account&) {
+        const auto user = req.get_param_value("user");
+        const auto limit_kb = number(req.get_param_value("limit_kb"));
+        json(res, jobs_.set_user_quota(user, static_cast<std::uint64_t>(limit_kb) * 1024ULL));
+    }, true));
     server.Get("/api/admin/policy-bench", guarded([this](const Request&, Response& res, const Account&) {
         json(res, jobs_.run_policy_benchmark());
+    }, true));
+    server.Post("/api/admin/speedup-bench", guarded([this](const Request& req, Response& res, const Account&) {
+        Operation op = Operation::sobel;
+        if (req.has_param("operation") && !parse_operation(req.get_param_value("operation"), op)) {
+            message(res, 400, "invalid operation");
+            return;
+        }
+        const auto width = req.has_param("width") ? number(req.get_param_value("width")) : 384U;
+        const auto height = req.has_param("height") ? number(req.get_param_value("height")) : 256U;
+        const auto rounds = req.has_param("rounds") ? number(req.get_param_value("rounds")) : 3U;
+        json(res, jobs_.run_speedup_benchmark(op, width, height, rounds));
     }, true));
     server.Get("/api/admin/backups", guarded([this](const Request&, Response& res, const Account&) {
         json(res, jobs_.list_backups());
@@ -417,8 +448,8 @@ void serve_http(const char* image, int port, std::chrono::milliseconds delay) {
     ServerJobs jobs(image, delay);
     httplib::Server server;
     server.set_payload_max_length(upload_limit);
-    server.set_read_timeout(5);
-    server.set_write_timeout(5);
+    server.set_read_timeout(15);
+    server.set_write_timeout(30);
     server.set_default_headers({{"Cache-Control", "no-store"}, {"X-Content-Type-Options", "nosniff"}});
     if (port == 0) {
         port = server.bind_to_any_port("127.0.0.1");

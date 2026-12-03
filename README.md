@@ -55,11 +55,17 @@
    - 新增 **IPC 异常尝试帧注入**：触发协调器 `rejected` 拒收事件，验证旧尝试或错误报文绝不会污染结果图像。
 6. **Linux `/proc/<pid>` 真实内核进程资源遥测**
    - 服务端直接读取每个真实 Worker 进程的 `/proc/<pid>/status`（`VmRSS` 常驻内存）和 `/proc/<pid>/stat`（内核状态 `R/S/T`），结合累计 Socket IPC 吞吐字节数在前端表格实时呈现。
-7. **自建 Inode 文件系统可视化透视与多用户磁盘配额**
-   - 暴露 `/api/admin/fs` 与 `/api/admin/fs/file`，可视化展示目录树、文件内容（如 `meta.txt`）、4KB 数据块分配位图热力图与各用户磁盘占用配额。
-8. **浏览器端任意格式自动转码 & 批量并发提交**
-   - 前端支持直接上传本地 `PNG / JPG / WebP / P6 PPM`（Canvas 自动编码为二进制 P6 PPM 发送给 C++ 后端），结果同时提供 `.ppm`（供 `cmp` 校验）与 `.png` 下载，并支持一键多图并发压测提交。
-9. **课堂答辩「一键全自动展示 + 分步控制 + 全手动操作 + 快捷键系统」**
+7. **文件系统 `fsck`、写阶段故障注入一致性实验台与强制用户磁盘配额**
+   - 新增 `ImageDisk::fsck()`（命令行 `--fs-fsck` 与 `GET /api/admin/fs/fsck`）：核验超级块、双槽元数据版本号与校验和、目录树与块链可达性、孤立块与交叉引用。
+   - 新增 **写阶段故障注入实验台（`POST /api/admin/fs/crash-test`）**：支持在 `before_block_write`（写块前）、`after_block_write`（写块后）、`before_meta_publish`（元数据发布前）注入真实异常退出，重新挂载后自动执行 `fsck` 并验证零半写入泄露与已有作业逐字节无损。
+   - **真实强制用户磁盘配额（`POST /api/admin/quota`）**：支持为 `alice`/`bob`/`admin` 配置真实磁盘上限（跨重启持久化），超额提交返回 HTTP `507`（`quota_exceeded: true`），删除旧作业回收块后立即恢复可提交。
+   - **整盘快照跨重启持久化与运行中保护**：快照清单持久化保存在 `.backups.tsv` 中（重启不丢失），且当存在活动作业或忙 Worker 时强制返回 HTTP `409` 禁止运行中覆盖磁盘。
+8. **真实多进程性能加速比基准 & 可回放调度决策记录**
+   - **真实加速比基准（`POST /api/admin/speedup-bench`）**：替换静态图表，使用同一测试图、同一算子在 `delay=0ms` 下真实启动 `1 / 2 / 4 / 8` 个 Linux Worker 进程测算耗时、加速比、并行效率、IPC 流量、串行校验及真实宿主机内核/CPU 信息，支持一键导出原始 JSON 供实验报告引用。
+   - **可回放调度决策记录**：每次 `dispatch` 事件附带当时的策略名、高/普通双队队头、空闲 PID 池与中文选择原因，前端支持逐步回放、点击甘特色块定位及一键跳转「高优插队点 / 故障重派点」。
+9. **浏览器端任意格式自动转码 & 批量并发提交**
+   - 前端支持直接上传本地 `PNG / JPG / WebP / P6 PPM`（Canvas 自动编码为二进制 P6 PPM 发送给 C++ 后端），结果同时提供 `.ppm`（供 `cmp` 校验）与基于完整服务端成图编码的 `.png` 下载，并支持一键多图并发压测提交。
+10. **课堂答辩「一键全自动展示 + 分步控制 + 全手动操作 + 快捷键系统」**
    - **一键全自动展示 (`A`)**：带悬浮解说字幕进度条，自动串联「提交普通作业占满进程 → 高优插队 → SIGKILL 故障接力 → 展开单块履历 → 卷帘对比与串行校验」，全程可随时暂停/单步/接管。
    - **分步按钮 + 全手动表单**：画布页与调度页顶部均提供实时进程胶囊条与分步操作按钮，同时保留完整手动登录、上传、选算子、点击单个 Worker 强杀等全部手动入口。
 
@@ -140,9 +146,10 @@ cmake --build build -j
 | `POST /api/jobs/{id}/boost`、`POST /api/jobs/{id}/pause`、`DELETE /api/jobs/{id}` | 动态提权、暂停/恢复派发、取消/删除作业并回收磁盘块 |
 | `POST /api/admin/config` | 运行期动态调节 `delay_ms`、`policy`、`workers` (`2..8`)、`cache_capacity` |
 | `POST /api/admin/fault` | 注入 `hang`（`SIGSTOP` 看门狗超时）或 `corrupt`（`rejected` 坏帧）故障 |
-| `GET /api/admin/fs`、`GET /api/admin/fs/file`、`POST /api/admin/fs/lru-bench` | Inode 目录树、位图、配额、文件读取与 LRU 同序列命中率对比 |
-| `GET/POST /api/admin/backups`、`POST /api/admin/backups/restore` | 整盘一致性快照创建、列表与校验恢复 |
-| `GET /api/admin/policy-bench` | 4 种调度策略同负载对比基准数据 |
+| `GET /api/admin/fs`、`GET /api/admin/fs/file`、`GET /api/admin/fs/fsck` | Inode 目录树、位图、配额、文件读取与在线 `fsck` 校验 |
+| `POST /api/admin/fs/crash-test`、`POST /api/admin/fs/lru-bench`、`POST /api/admin/quota` | 写阶段崩溃注入一致性实验、LRU 同序列对比、强制用户磁盘配额配置 |
+| `GET/POST /api/admin/backups`、`POST /api/admin/backups/restore` | 整盘一致性快照创建（持久化清单）、列表与空闲校验恢复（运行中 409 保护） |
+| `GET /api/admin/policy-bench`、`POST /api/admin/speedup-bench` | 4 种调度策略同负载对比、真实 `1/2/4/8` Linux Worker 加速比基准 |
 
 ---
 

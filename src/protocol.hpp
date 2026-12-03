@@ -6,7 +6,7 @@
 #include <vector>
 
 constexpr std::uint32_t worker_count = 4;
-constexpr std::uint32_t min_worker_count = 2;
+constexpr std::uint32_t min_worker_count = 1;
 constexpr std::uint32_t max_worker_count = 8;
 constexpr std::uint32_t tile_edge = 64;
 constexpr std::uint32_t max_halo_radius = 2;
