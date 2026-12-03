@@ -435,7 +435,7 @@
     }
     .rbac-notice.show { display: flex; }
 
-    .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: 390px; }
+    .toasts { pointer-events: none; position: fixed; right: 20px; bottom: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: 390px; }
     .toast { background: var(--text-primary); color: var(--text-inverse); padding: 11px 15px; border-radius: 10px; font-size: 12.5px; box-shadow: var(--shadow-lg); animation: fadeUp 0.18s ease; }
 
     .seam-canvas { border-radius: 8px; border: 1px solid var(--border-strong); image-rendering: pixelated; width: 100%; height: auto; display: block; }
@@ -1195,7 +1195,7 @@
 
       <div class="field" id="batchOptionBox" style="display:none; padding:10px 12px; border-radius:9px; background:var(--accent-soft); border:1px solid var(--accent-border);">
         <div style="font-weight:600; color:var(--accent); font-size:12px;">批量并发提交模式</div>
-        <div class="muted" style="font-size:11.5px; margin-top:2px;">将一次性并发提交 3 张不同尺寸图像以验证多作业调度。</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px;">选择本地文件后提交所选图片；未选择文件时提交 3 张内置样图。</div>
       </div>
     </div>
     <div class="drawer-footer">
@@ -1334,7 +1334,7 @@
       activeJobId: null,
       selectedTileId: 0,
       sampleKind: 'sunset',
-      uploadedQueue: [],
+      fileSelection: null,
       batchMode: false,
       submitOp: 'invert',
       submitPrio: 'normal',
@@ -1817,17 +1817,18 @@
 
     async function confirmSubmitJob() {
       try {
-        if (state.batchMode) {
+        if (state.fileSelection) {
+          const images = await state.fileSelection;
+          for (const img of images) {
+            await submitJobImage(img, state.submitOp, state.submitPrio);
+          }
+          toast(`已提交 ${images.length} 个本地图像作业`);
+          clearFileSelection();
+        } else if (state.batchMode) {
           for (const [k, pr] of [['sunset','normal'], ['arch','high'], ['circuit','normal']]) {
             await submitJobImage(makeSample(k), state.submitOp, pr);
           }
           toast('已批量提交 3 个并行图像作业');
-        } else if (state.uploadedQueue.length) {
-          for (const img of state.uploadedQueue) {
-            await submitJobImage(img, state.submitOp, state.submitPrio);
-          }
-          toast(`已提交 ${state.uploadedQueue.length} 个本地图像作业`);
-          state.uploadedQueue = [];
         } else {
           const id = await submitJobImage(makeSample(state.sampleKind), state.submitOp, state.submitPrio);
           toast(`已提交 Job #${id} (${OP_NAMES[state.submitOp]} · ${state.submitPrio.toUpperCase()})`);
@@ -2097,13 +2098,15 @@
 
     async function togglePauseJob() {
       const j = getActiveJob(); if (!j || j.status === 'completed') return;
+      let paused;
       if (state.live) {
-        await api(`/api/jobs/${j.id}/pause`, { method: 'POST' });
+        const updated = await api(`/api/jobs/${j.id}/pause`, { method: 'POST' });
+        paused = updated.job.paused;
         await pollLive();
       } else {
-        j.paused = !j.paused; renderAll();
+        j.paused = !j.paused; paused = j.paused; renderAll();
       }
-      toast(j.paused ? `⏸ Job #${j.id} 已暂停派发` : `▶ Job #${j.id} 已恢复派发`);
+      toast(paused ? `⏸ Job #${j.id} 已暂停派发` : `▶ Job #${j.id} 已恢复派发`);
     }
 
     async function deleteActiveJob() {
@@ -2476,7 +2479,7 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
     }
 
     function pickSample(k, el) {
-      state.sampleKind = k; state.uploadedQueue = [];
+      state.sampleKind = k; clearFileSelection();
       document.querySelectorAll('[data-smp]').forEach(b => b.classList.remove('active')); el.classList.add('active');
       const labels = { sunset:'校园日落 257×193 (20 块)', circuit:'晶圆电路 320×256 (20 块)', arch:'几何建筑 193×129 (12 块)' };
       document.getElementById('uploadInfo').textContent = '当前样图：' + labels[k];
@@ -2490,28 +2493,44 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
       document.getElementById('prioNormBtn').className = 'chip-btn' + (p==='normal'?' active':'');
       document.getElementById('prioHighBtn').className = 'chip-btn' + (p==='high'?' active-high':'');
     }
-    function onFilePick(e) {
-      const files = [...e.target.files]; if (!files.length) return;
-      state.uploadedQueue = [];
-      files.forEach(f => {
-        if (f.name.toLowerCase().endsWith('.ppm')) {
-          f.arrayBuffer().then(buf => {
-            state.uploadedQueue.push(decodeP6PPM(buf));
-            document.getElementById('uploadInfo').textContent = `已加载 ${state.uploadedQueue.length} 张 P6 PPM 图像`;
-          }).catch(() => toast('PPM 解析失败'));
-        } else {
-          const img = new Image();
-          img.onload = () => {
-            const sc = Math.min(1, 512 / Math.max(img.width, img.height));
-            const w = Math.max(16, Math.round(img.width*sc)), h = Math.max(16, Math.round(img.height*sc));
-            const c = document.createElement('canvas'); c.width = w; c.height = h;
-            const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
-            state.uploadedQueue.push({ width:w, height:h, data:new Uint8ClampedArray(ctx.getImageData(0,0,w,h).data) });
-            document.getElementById('uploadInfo').textContent = `已加载 ${state.uploadedQueue.length} 张本地图像（提交自动编为 P6 PPM）`;
-          };
-          img.src = URL.createObjectURL(f);
-        }
-      });
+    function clearFileSelection() {
+      state.fileSelection = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadInfo').textContent = '可选择本地文件或测试样图';
+    }
+
+    async function readUpload(file) {
+      if (file.name.toLowerCase().endsWith('.ppm')) return decodeP6PPM(await file.arrayBuffer());
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(16, Math.round(img.width * scale));
+        canvas.height = Math.max(16, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return ctx.getImageData(0, 0, canvas.width, canvas.height);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function onFilePick(e) {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      const selection = Promise.all(files.map(readUpload));
+      state.fileSelection = selection;
+      const info = document.getElementById('uploadInfo');
+      info.textContent = '正在读取所选文件…';
+      try {
+        await selection;
+        if (state.fileSelection === selection) info.textContent = `已加载 ${files.length} 张本地图像`;
+      } catch {
+        if (state.fileSelection === selection) info.textContent = '图片读取失败，请重新选择文件';
+      }
     }
 
     function toggleTheme() {
