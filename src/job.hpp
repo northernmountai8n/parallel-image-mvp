@@ -5,18 +5,37 @@
 #include <chrono>
 #include <functional>
 #include <optional>
+#include <string>
 #include <sys/types.h>
+#include <vector>
 
 enum class Priority { normal, high };
 enum class EventKind { worker_ready, job_queued, dispatch, commit, worker_exit, requeue, rejected };
 
+struct QueueHeadSnapshot {
+    std::uint32_t job_id = 0;
+    std::uint32_t tile_id = 0;
+    std::uint32_t attempt_id = 0;
+};
+
+struct DispatchDecision {
+    std::string policy;
+    std::optional<QueueHeadSnapshot> high_head;
+    std::optional<QueueHeadSnapshot> normal_head;
+    std::size_t high_len = 0;
+    std::size_t normal_len = 0;
+    std::vector<pid_t> idle_pids;
+    std::string reason;
+};
+
 struct JobEvent {
     EventKind kind;
     pid_t pid = 0;
-    std::optional<TileHeader> tile;
+    std::optional<TileHeader> tile = std::nullopt;
     std::uint32_t job_id = 0;
     int signal = 0;
     int exit_code = -1;
+    std::optional<DispatchDecision> decision = std::nullopt;
 };
 
 struct JobRequest {

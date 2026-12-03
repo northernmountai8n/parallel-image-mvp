@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from network import Client, eventually, server, wait_done
@@ -18,23 +19,36 @@ def test_extensions(binary, directory, logs):
     disk = directory / "ext.img"
     subprocess.run([binary, "--fs-init", str(disk), "8"], check=True, timeout=6)
 
-    # 1. Verify Web UI, Halo convolution operators, Serial Verify, Dynamic Pool, LRU, Backups, Policies
     pixels = bytes((i * 29 + 13) % 256 for i in range(130 * 98 * 3))
     img = ppm(130, 98, pixels)
+    snap_name = None
+    first_job_id = None
 
+    # 1. Core extensions + busy backup restore guard + fsck + crash-stage lab + speedup + decision + quota
     with server(binary, disk, logs / "ext-server.log", 120) as port:
         admin = Client(port)
+        alice = Client(port)
         html = admin.request("/")
         require(b"TileOS" in html and b"<canvas" in html, "GET / did not serve web/index.html")
         admin.login("admin")
+        alice.login("alice")
 
         # Halo convolution operators byte-exact verification
         for op in ("blur", "sobel", "sharpen", "emboss"):
             jid = admin.submit(img, "high", op)
+            if first_job_id is None:
+                first_job_id = jid
             wait_done(admin, jid)
             verify = admin.json(f"/api/jobs/{jid}/verify")
             require(verify["match"] is True and verify["diff_bytes"] == 0,
                     f"Halo op {op} mismatch vs serial: {verify}")
+
+        # Verify dispatch decision records exist in admin events
+        ev_snap = admin.json("/api/admin/events")
+        dispatches = [e for e in ev_snap["events"] if e["type"] == "dispatch"]
+        require(dispatches and "decision" in dispatches[0], "dispatch decision snapshot missing")
+        require(dispatches[0]["decision"]["reason"] and dispatches[0]["decision"]["idle_pids"],
+                f"incomplete dispatch decision: {dispatches[0]['decision']}")
 
         # Dynamic worker pool scaling + policy benchmark
         scaled = admin.json("/api/admin/config", data=urllib.parse.urlencode({"workers": 6, "delay_ms": 0}).encode())
@@ -42,33 +56,71 @@ def test_extensions(binary, directory, logs):
         pbench = admin.json("/api/admin/policy-bench")
         require(len(pbench["policies"]) == 4, "policy benchmark did not return 4 policies")
 
-        # FS overview & LRU block cache benchmark (§2.6)
+        # Real 1/2/4/8 multi-worker speedup benchmark
+        sbench = admin.json("/api/admin/speedup-bench",
+                            data=urllib.parse.urlencode({"operation": "sobel", "width": 128, "height": 128, "rounds": 1}).encode())
+        require([p["workers"] for p in sbench["points"]] == [1, 2, 4, 8], f"bad speedup points: {sbench}")
+        require(all(p["elapsed_ms"] > 0 and p["ipc_bytes"] > 0 and p["serial_match"] for p in sbench["points"]),
+                f"invalid speedup benchmark data: {sbench}")
+
+        # FS overview, live fsck, crash-stage consistency lab, & LRU benchmark
         fs = admin.json("/api/admin/fs")
         require(fs["total_blocks"] > 0 and len(fs["bitmap"]) == 256, "bad fs overview")
+        fsck = admin.json("/api/admin/fs/fsck")
+        require(fsck["ok"] is True and fsck["orphan_blocks"] == 0 and fsck["cross_linked_blocks"] == 0,
+                f"live fsck failed: {fsck}")
+        for stage in ("before_block_write", "after_block_write", "before_meta_publish"):
+            cres = admin.json("/api/admin/fs/crash-test", data=urllib.parse.urlencode({"stage": stage}).encode())
+            require(cres["crash_triggered"] is True and cres["half_written_leaked"] is False and
+                    cres["fsck"]["ok"] is True and cres["byte_exact_ok"] is True and cres["verified_jobs"] >= 4,
+                    f"crash consistency lab failed at {stage}: {cres}")
+
         lru = admin.json("/api/admin/fs/lru-bench", data=b"")
-        require(len(lru["points"]) == 5, "LRU benchmark missing points")
-        require(lru["points"][-1]["hit_rate"] >= lru["points"][0]["hit_rate"],
-                "LRU hit rate did not improve with capacity")
+        require(len(lru["points"]) == 5 and lru["points"][-1]["hit_rate"] >= lru["points"][0]["hit_rate"],
+                f"LRU benchmark failed: {lru}")
 
-        # Full-disk consistent snapshot backup & restore (§2.6)
+        # Enforced per-user disk quota & rejection test
+        admin.json("/api/admin/quota", data=urllib.parse.urlencode({"user": "alice", "limit_kb": 16}).encode())
+        q_err = alice.json("/api/jobs?operation=invert&priority=normal", 507, img, "application/octet-stream")
+        require(q_err.get("quota_exceeded") is True, f"expected quota rejection, got {q_err}")
+        admin.json("/api/admin/quota", data=urllib.parse.urlencode({"user": "alice", "limit_kb": 0}).encode())
+
+        # Create snapshot while idle
         snap = admin.json("/api/admin/backups", status=201, data=b"")
-        restored = admin.json("/api/admin/backups/restore",
-                              data=urllib.parse.urlencode({"name": snap["name"]}).encode())
-        require(restored["restored"] is True and restored["verified_jobs"] >= 4,
-                f"backup restore verification failed: {restored}")
+        snap_name = snap["name"]
 
-        # Dynamic boost / pause / delete & inode reclamation
-        admin.json("/api/admin/config", data=urllib.parse.urlencode({"delay_ms": 400, "workers": 4}).encode())
-        j_ctrl = admin.submit(img, "normal", "invert")
-        boost = admin.json(f"/api/jobs/{j_ctrl}/boost", data=b"")
+        # Submit a slow job and verify backup restore is FORBIDDEN (409) while jobs/workers are busy!
+        admin.json("/api/admin/config", data=urllib.parse.urlencode({"delay_ms": 450, "workers": 4}).encode())
+        j_busy = admin.submit(img, "normal", "invert")
+        admin.json("/api/admin/backups/restore", 409, urllib.parse.urlencode({"name": snap_name}).encode())
+        boost = admin.json(f"/api/jobs/{j_busy}/boost", data=b"")
         require(boost["boosted"] is True, "dynamic priority boost failed")
-        wait_done(admin, j_ctrl)
+        wait_done(admin, j_busy)
+
+    # Verify CLI --fs-fsck on disk image
+    subprocess.run([binary, "--fs-fsck", str(disk)], check=True, timeout=6)
+
+    # 2. Cross-restart backup manifest persistence & restore verification
+    with server(binary, disk, logs / "ext-restart-backup.log", 0) as port:
+        admin = Client(port)
+        admin.login("admin")
+        backups = admin.json("/api/admin/backups")
+        require(any(b["name"] == snap_name for b in backups), f"backup manifest lost after restart: {backups}")
+        restored = admin.json("/api/admin/backups/restore",
+                              data=urllib.parse.urlencode({"name": snap_name}).encode())
+        require(restored["restored"] is True and restored["fsck_ok"] is True and restored["verified_jobs"] == 4,
+                f"cross-restart restore failed: {restored}")
+        # Verify post-snapshot job (j_busy) is gone and pre-snapshot job matches serial byte-for-byte
+        jobs_after = admin.json("/api/jobs")
+        require(len(jobs_after) == 4, f"expected 4 jobs after restoring snapshot, got {len(jobs_after)}")
+        verify = admin.json(f"/api/jobs/{first_job_id}/verify")
+        require(verify["match"] is True and verify["diff_bytes"] == 0, "post-restore serial verify failed")
         req_del = admin.opener.open(
-            urllib.request.Request(f"{admin.base}/api/jobs/{j_ctrl}", method="DELETE"), timeout=3
+            urllib.request.Request(f"{admin.base}/api/jobs/{first_job_id}", method="DELETE"), timeout=3
         )
         require(req_del.code == 200, "DELETE job failed")
 
-    # 2. Server Crash Recovery / Resume (§2.6)
+    # 3. Server Crash Recovery / Resume (§2.6)
     crash_disk = directory / "crash.img"
     subprocess.run([binary, "--fs-init", str(crash_disk), "8"], check=True, timeout=6)
     big_pixels = bytes((i * 19 + 5) % 256 for i in range(257 * 193 * 3))
@@ -91,7 +143,6 @@ def test_extensions(binary, directory, logs):
 
         mid = eventually(some_committed)
         require(mid["completed"] >= 2, "expected partial commit before crash")
-        # Simulate sudden server crash with SIGKILL!
         proc.send_signal(signal.SIGKILL)
         proc.wait(timeout=5)
     finally:
@@ -99,7 +150,6 @@ def test_extensions(binary, directory, logs):
             proc.kill()
             proc.wait()
 
-    # Restart server on same disk and confirm it resumes ONLY missing tiles!
     with server(binary, crash_disk, logs / "crash-resume-stderr.log", 20) as port:
         c = Client(port)
         c.login("alice")
@@ -111,10 +161,9 @@ def test_extensions(binary, directory, logs):
 
 
 if __name__ == "__main__":
-    import urllib.request
     binary = str(Path(sys.argv[1]).resolve())
     logs = Path(sys.argv[2])
     logs.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=logs) as tmp:
         test_extensions(binary, Path(tmp), logs)
-    print("PASS: web UI, Halo convolutions, serial verify, dynamic scaling, LRU cache, backup/restore, policy bench, server crash resume")
+    print("PASS: web UI, Halo convolutions, decision replay, real speedup bench, fsck & crash-stage lab, enforced quota, cross-restart backup restore, server crash resume")

@@ -109,6 +109,20 @@ bool run_disk_command(int argc, char** argv, const EventSink& emit) {
         disk.sync();
         return true;
     }
+    if (option == "--fs-fsck" && argc == 3) {
+        ImageDisk disk(argv[2]);
+        const auto r = disk.fsck();
+        std::cout << "fsck ok=" << (r.ok ? "true" : "false")
+                  << " active_gen=" << r.active_gen
+                  << " inodes=" << r.checked_inodes
+                  << " blocks=" << r.checked_blocks
+                  << " orphans=" << r.orphan_blocks
+                  << " cross_linked=" << r.cross_linked_blocks << '\n';
+        if (!r.ok) {
+            throw std::runtime_error("fsck detected disk inconsistency");
+        }
+        return true;
+    }
     if ((option == "--fs-mkdir" || option == "--fs-ls" || option == "--fs-rm") && argc == 4) {
         ImageDisk disk(argv[2]);
         if (option == "--fs-ls") {
