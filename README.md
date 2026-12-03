@@ -1,6 +1,6 @@
 # TileOS — 并行图像处理与故障恢复系统
 
-[查看按组员分工维护的 TODO](TODO.md)
+[新版演示与存储验收记录](evidence/priority-demo/README.md) · [小组工作清单](TODO.md)
 
 本项目面向《操作系统实训》课程设计，基于 **Linux C++17**（`posix_spawn` 真实多进程 + `AF_UNIX SOCK_SEQPACKET` IPC + 自建 Inode 固定容量磁盘镜像 + `cpp-httplib` 服务端）与 **零依赖单文件交互式 HTML 前端**（`web/index.html`）实现。
 
@@ -29,7 +29,7 @@
 | **① 可配置容量 LRU 块缓存** | 在 `inode_fs::ImageDisk` 内实现 O(1) 哈希表 + 双向链表 4KB 块缓存，支持运行时动态修改容量（`16/32/64/128/256` 块），统计命中/未命中/淘汰次数，并提供**同一块访问序列下 5 档容量的命中率曲线对比** | `src/inode_fs.cpp`, `POST /api/admin/fs/lru-bench` |
 | **② 整盘一致性备份与恢复** | 先 `sync()` 刷新数据与双槽元数据，再原子拷贝生成整盘快照并计算校验和；支持一键校验恢复并自动遍历 `/jobs/*` 核验所有已完成作业的 `result.ppm` 完整可读 | `src/inode_fs.cpp`, `src/server_jobs.cpp`, `/api/admin/backups*` |
 | **③ 服务端异常退出后续跑** | 首个图块提交时持久化 `state=running`；调度服务遭 `SIGKILL` 异常退出后重新启动时，`ServerJobs::load()` 自动扫描 `/jobs/<id>/tiles/*.rgb` 识别已有效落盘的图块并跳过，调用 `submit_partial()` **仅重新计算缺失图块**并拼出逐字节一致结果 | `src/server_jobs.cpp`, `src/scheduler.cpp`, `tests/extensions.py` |
-| **④ 多调度策略横向比较** | 在 `Scheduler` 中实现 4 种调度策略：**纯 FIFO**、**严格双优先级 (`strict_priority`)**、**优先级 + Aging 防饥饿老化 (`aging`)**、**剩余图块最少优先 (`sjf`)**；既支持运行期实时切换，也内置同负载基准对比图表量化高优等待时间与普通作业完成时间 | `src/scheduler.cpp`, `GET /api/admin/policy-bench` |
+| **④ 多调度策略横向比较** | 在 `Scheduler` 中实现 4 种调度策略：**纯 FIFO**、**严格双优先级 (`strict_priority`)**、**优先级 + Aging 防饥饿老化 (`aging`)**、**剩余图块最少优先 (`sjf`)**；既支持运行期实时切换，也内置同负载模拟图表，使用固定到达时刻与每块 55 ms 的模型成本估算等待及周转时间 | `src/scheduler.cpp`, `GET /api/admin/policy-bench` |
 
 ---
 

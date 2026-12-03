@@ -1,4 +1,5 @@
 import concurrent.futures
+from hashlib import sha256
 import http.cookiejar
 import json
 import re
@@ -140,7 +141,8 @@ def test_network(binary, disk, logs):
         admin.json("/api/admin/terminate", 202, urllib.parse.urlencode(args).encode())
         view1, view2 = wait_done(alice, job1), wait_done(bob, job2)
         require(view1["completed"] == 15 and view2["completed"] == 6, "bad completion count")
-        require(alice.request(f"/api/jobs/{job1}/result") == normal_result, "normal output wrong")
+        before_restart = alice.request(f"/api/jobs/{job1}/result")
+        require(before_restart == normal_result, "normal output wrong")
         require(bob.request(f"/api/jobs/{job2}/result") == high_result, "high output wrong")
         require(bob.request(f"/api/jobs/{job2}/tiles/5") == bytes(255 - b for b in high_pixels[-3:]),
                 "completed tile pixel endpoint returned incorrect data")
@@ -168,7 +170,10 @@ def test_network(binary, disk, logs):
         alice, bob = Client(port), Client(port)
         alice.login("alice")
         bob.login("bob")
-        require(alice.request(f"/api/jobs/{job1}/result") == normal_result, "restart lost result")
+        after_restart = alice.request(f"/api/jobs/{job1}/result")
+        require(after_restart == before_restart == normal_result, "restart lost result")
+        print(f"RESTART job={job1} image={disk.name} before_sha256={sha256(before_restart).hexdigest()} "
+              f"after_sha256={sha256(after_restart).hexdigest()}")
         require(bob.request(f"/api/jobs/{job2}/result") == high_result, "restart lost high result")
         bob.json(f"/api/jobs/{job1}/result", 404)
         small = ppm(1, 1, bytes([255, 0, 0]))
@@ -194,6 +199,7 @@ def test_failed_job(binary, directory, logs):
         owner.login("alice")
         good = owner.submit(ppm(1, 1, bytes([9, 8, 7])))
         wait_done(owner, good)
+        before_full = owner.request(f"/api/jobs/{good}/result")
         large = owner.submit(ppm(193, 65, bytes([2, 4, 6]) * (193 * 65)))
 
         def failed_state():
@@ -204,8 +210,11 @@ def test_failed_job(binary, directory, logs):
         require(all(t["status"] in {"completed", "failed"} for t in failed["tiles"]),
                 "failed job contains active tiles")
         owner.json(f"/api/jobs/{large}/result", 409)
-        require(owner.request(f"/api/jobs/{good}/result") == ppm(1, 1, bytes([246, 247, 248])),
+        after_full = owner.request(f"/api/jobs/{good}/result")
+        require(before_full == after_full == ppm(1, 1, bytes([246, 247, 248])),
                 "disk exhaustion affected a previously completed job")
+        print(f"ENOSPC image={disk.name} failed_job={large} result_http=409 preserved_job={good} "
+              f"before_sha256={sha256(before_full).hexdigest()} after_sha256={sha256(after_full).hexdigest()}")
 
 
 if __name__ == "__main__":

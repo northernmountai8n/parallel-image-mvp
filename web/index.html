@@ -908,8 +908,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">4 种调度策略同负载对比 (§2.6)</div>
-                  <div class="card-sub">相同输入与进程数下量化比较高优等待时间与普通作业完成时间</div>
+                  <div class="card-title">4 种调度策略模拟对比 (§2.6)</div>
+                  <div class="card-sub">在线模拟使用固定到达时刻和每块 55 ms 的计算成本。图中时间为模型输出；离线预览使用示例数据。</div>
                 </div>
                 <button class="btn btn-sm btn-primary" onclick="runPolicyBench()">▶ 运行基准对比</button>
               </div>
@@ -1051,7 +1051,7 @@
               <div class="card"><div class="card-body">
                 <strong>Step 2 · 非抢占高优插队 + SIGKILL 接力</strong>
                 <p class="muted" style="margin:6px 0 12px;">按 <kbd>P</kbd> 触发普通+高优插队，切到 <kbd>2</kbd> 调度页按 <kbd>K</kbd> 强杀忙进程，或手动点击任意卡片的 SIGKILL。</p>
-                <button class="btn btn-xs btn-high" onclick="switchAccount('admin'); switchView('scheduler'); runPriorityDemo();">⚡ 一键演示 (P)</button>
+                <button class="btn btn-xs btn-high" onclick="switchAccount('admin').then(() => { switchView('scheduler'); runPriorityDemo(); })">⚡ 一键演示 (P)</button>
               </div></div>
               <div class="card"><div class="card-body">
                 <strong>Step 3 · Halo 邻域卷积 + 逐字节校验</strong>
@@ -1734,16 +1734,36 @@
       } catch (e) { toast('提交失败: ' + e.message); return null; }
     }
 
+    async function waitForOrdinaryBacklog(job, active = () => true) {
+      const deadline = performance.now() + 8000;
+      while (active() && performance.now() < deadline) {
+        if (!state.isAdmin) throw new Error('请使用管理员会话查看调度状态');
+        const snapshot = state.live ? await api('/api/admin/state') :
+          {workers:state.workers, normal:state.normQ, high:state.highQ, policy:state.policy};
+        if (!active()) return false;
+        if (snapshot.policy !== 'strict_priority') throw new Error('请切换到严格双优先级后重试');
+        if (snapshot.workers.length >= 4 && snapshot.workers.every(w => w.current?.job === job)
+            && snapshot.normal.some(tile => tile.job === job) && snapshot.high.length === 0) return true;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (!active()) return false;
+      throw new Error('未观察到至少四个进程同时处理本作业且普通队列仍有积压。请清空竞争作业、检查进程数后重试。');
+    }
+    let priorityDemoBusy = false;
     async function runPriorityDemo(viaKey = false) {
-      if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
+      if (priorityDemoBusy || showcase.running) { toast('已有演示进行中'); return false; }
+      if (!state.isAdmin) { toast('请先登录管理员会话'); return false; }
+      priorityDemoBusy = true;
       try {
+        if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
         const j1 = await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
         toast(`${viaKey?'[快捷键 P] ':''}步骤1：提交普通作业 Job #${j1} 占满工作进程`);
-        setTimeout(async () => {
-          const j2 = await submitJobImage(makeSample('arch'), 'sobel', 'high');
-          toast(`步骤2：插入高优作业 Job #${j2} (Sobel+Halo)！观察下一空闲 PID 立即优先领取`);
-        }, 320);
-      } catch (e) { toast('演示失败: ' + e.message); }
+        await waitForOrdinaryBacklog(j1);
+        const j2 = await submitJobImage(makeSample('arch'), 'sobel', 'high');
+        toast(`步骤2：高优作业 Job #${j2} 已入队，请在时间线上核对下一次派发`);
+        return true;
+      } catch (e) { toast('演示失败: ' + e.message); return false; }
+      finally { priorityDemoBusy = false; }
     }
 
     /* -------------------- ONE-CLICK AUTO-SHOWCASE DIRECTOR (HOTKEY A) -------------------- */
@@ -1770,11 +1790,13 @@
     }
 
     async function startAutoShowcase() {
+      if (priorityDemoBusy) { toast('请等待插队演示完成'); return; }
       if (!state.isAdmin) await switchAccount('admin');
       showcase.running = true;
       showcase.paused = false;
       showcase.step = 0;
       showcase.highJobId = null;
+      showcase.normalJobId = null;
       showcase.killedTileId = 0;
       document.getElementById('showcaseHud').classList.add('open');
       const btn = document.getElementById('autoShowcaseBtn');
@@ -1801,7 +1823,7 @@
       if (showcase.paused && showcase.timer) {
         clearTimeout(showcase.timer); showcase.timer = null;
       } else if (!showcase.paused) {
-        scheduleNextShowcase(showcase.step + 1, 900);
+        scheduleNextShowcase(showcase.step === 2 && !showcase.highJobId ? 2 : showcase.step + 1, 900);
       }
     }
 
@@ -1831,9 +1853,18 @@
         onDelayInput(700); await applyDelayToBackend(700);
         updateShowcaseHud(1, 5, '① 提交普通作业，占满 4 个真实 Worker',
           '普通优先级灰度作业入队，4 个 Linux 工作进程并行领取 #0~#3 图块，请观察上方进程卡片与甘特时间线。');
-        await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
-        scheduleNextShowcase(2, 1600);
+        const normalJob = await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
+        if (!showcase.running || showcase.step !== 1) return;
+        showcase.normalJobId = normalJob;
+        scheduleNextShowcase(2, 0);
       } else if (n === 2) {
+        const normalJob = showcase.normalJobId;
+        const active = () => showcase.running && !showcase.paused && showcase.step === 2 &&
+          showcase.normalJobId === normalJob;
+        try {
+          if (!normalJob) throw new Error('普通作业尚未提交，请重新开始演示');
+          if (!await waitForOrdinaryBacklog(normalJob, active)) return;
+        } catch (e) { stopAutoShowcase(); toast(e.message); return; }
         updateShowcaseHud(2, 5, '② 高优先级作业插队（非抢占调度）',
           '高优 Sobel (Halo 边界卷积) 作业到达！已派发的 4 个普通图块不被打断，下一空闲 PID 将立即优先领取高优队头。');
         showcase.highJobId = await submitJobImage(makeSample('arch'), 'sobel', 'high');
@@ -1902,7 +1933,7 @@
       const busy = state.workers.find(w => w.current);
       if (!busy) {
         toast('当前无忙进程，先启动高优插队演示...');
-        await runPriorityDemo();
+        if (!await runPriorityDemo()) return;
         setTimeout(() => injectFault(kind, viaKey), 480);
         return;
       }
