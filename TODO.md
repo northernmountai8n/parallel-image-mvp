@@ -1,5 +1,7 @@
 # 并行图像处理与故障恢复系统 TODO
 
+2026-12-08 更新：已修复首块前续跑并替换伪恢复动画；完成五策略真实基准、PCS 式 ETA/WFQ、T2C 式在线检查和 LATE 式有界竞算。磁盘格式和增量日志未改。六套 Linux 脚本回归通过，新增网页入口已实看；详细结果以 [报告/PPT 交接说明](docs/报告与PPT交接说明.md) 和 [本轮证据](evidence/research-validation/README.md) 为准。
+
 Linux 服务、网页和选做实验已接入。优先级演示、双用户与存储的阶段验收见[验证记录](evidence/priority-demo/README.md)。最终答辩电脑仍需从集成提交重新构建并彩排，英文报告和 PPT 应引用同一版本。
 
 任务来自小组的《并行图像处理系统 小组分工与交接》文档，状态依据当前源码与实测记录更新。
@@ -27,9 +29,11 @@ Linux 服务、网页和选做实验已接入。优先级演示、双用户与�
 
 ## D　双客户端和可视化
 
+2026-12-08 最终用户验收：真实Chrome覆盖107种静态按钮动作，完整连续流程通过，另有六套Linux回归及四项旧浏览器回归。[验收记录](evidence/ui-validation/README.md)。
+
 - [x] **浏览器前端、权限隔离与真实像素画布。** [web/index.html](web/index.html) 已对接全部 HTTP API，修复跨作业单块履历独立游标与基于服务端成图的完整 PNG 导出（见 [evidence/browser-handoff/README.md](evidence/browser-handoff/README.md)）。
 - [x] **PID 甘特时间线、决策回放与演示模式。** 支持一键全自动演示（`A`）、分步控制、全手动表单与快捷键速查（`?`），并内置调度决策回放器、真实加速比图表与一致性实验台。
-- [ ] **待完成 · 全新 Linux 环境完整多会话验收。** 按 [evidence/browser-handoff/README.md](evidence/browser-handoff/README.md) 流程在干净 Linux 环境中复跑 5 套 CTest + `tests/browser_regression.py` + 三独立浏览器会话 + 终端 `kill -9`，归档最终验收证据。
+- [ ] **待完成 · 全新 Linux 环境完整多会话验收。** 按 [evidence/browser-handoff/README.md](evidence/browser-handoff/README.md) 流程在干净 Linux 环境中复跑 6 套 CTest + `tests/browser_regression.py` + 三独立浏览器会话 + 终端 `kill -9`，归档最终验收证据。
 
 ## 联调和交付检查点
 

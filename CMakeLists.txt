@@ -6,7 +6,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 add_executable(image_mvp src/main.cpp src/image.cpp src/job.cpp src/worker_pool.cpp
-    src/inode_fs.cpp src/disk_commands.cpp src/scheduler.cpp src/http_server.cpp src/server_jobs.cpp)
+    src/inode_fs.cpp src/disk_commands.cpp src/research_labs.cpp src/research_scheduler.cpp src/scheduler.cpp src/http_server.cpp src/server_jobs.cpp)
 find_package(Threads REQUIRED)
 target_link_libraries(image_mvp PRIVATE Threads::Threads)
 target_include_directories(image_mvp SYSTEM PRIVATE third_party/cpp-httplib)
@@ -36,4 +36,8 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/extensions.py $<TARGET_FILE:image_mvp>
         ${CMAKE_CURRENT_BINARY_DIR}/extensions-output)
     set_tests_properties(image_mvp_extensions PROPERTIES TIMEOUT 50)
+    add_test(NAME image_mvp_research COMMAND ${Python3_EXECUTABLE} -B
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/research.py $<TARGET_FILE:image_mvp>
+        ${CMAKE_CURRENT_BINARY_DIR}/research-output)
+    set_tests_properties(image_mvp_research PROPERTIES TIMEOUT 90)
 endif()

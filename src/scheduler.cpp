@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <csignal>
 #include <limits>
+#include <cmath>
+#include <sstream>
 #include <stdexcept>
 #include <sys/utsname.h>
 #include <sys/wait.h>
@@ -10,7 +12,6 @@
 #include <unistd.h>
 
 namespace {
-constexpr std::uint32_t max_attempts = 3;
 constexpr int max_restarts = 16;
 constexpr std::size_t aging_threshold = 4;
 }
@@ -46,9 +47,19 @@ void Scheduler::submit_partial(std::uint32_t id, const Image& input, Operation o
     if (remaining == 0) {
         return;
     }
-    if (!jobs_.emplace(id, Job{input, priority, committed, remaining, false}).second) {
+    if (!jobs_.emplace(id, Job{input, priority, committed, remaining, false, operation, {}, {}, {}, std::nullopt}).second) {
         throw std::logic_error("duplicate scheduler job ID");
     }
+    for (auto it = observed_commits_.begin(); it != observed_commits_.end();) {
+        if (it->first == id) it = observed_commits_.erase(it); else ++it;
+    }
+    for (std::size_t i = 0; i < committed.size(); ++i)
+        if (committed[i]) observed_commits_.insert({id, static_cast<std::uint32_t>(i)});
+    auto& tracked = jobs_.at(id);
+    tracked.operation = operation;
+    tracked.attempts.assign(tiles.size(), 1);
+    tracked.failures.assign(tiles.size(), 0);
+    tracked.speculated.assign(tiles.size(), false);
     auto& ready = queue(priority);
     for (std::size_t i = 0; i < tiles.size(); ++i) {
         if (!committed[i]) {
@@ -110,6 +121,7 @@ bool Scheduler::cancel(std::uint32_t id) {
 }
 
 void Scheduler::set_delay(std::chrono::milliseconds delay) {
+    if (delay_ != delay) timings_.clear();
     delay_ = delay;
     delay_overridden_ = true;
 }
@@ -123,22 +135,12 @@ void Scheduler::resize_pool(std::size_t count) {
 
 void Scheduler::recover(Worker& worker) {
     const auto pid = worker.pid;
+    observed_assignments_.erase(pid);
     auto failed = worker.current;
     const int status = pool_.reap(worker);
     emit_({EventKind::worker_exit, pid, failed, 0, WIFSIGNALED(status) ? WTERMSIG(status) : 0,
            WIFEXITED(status) ? WEXITSTATUS(status) : -1});
-    if (failed) {
-        const auto job = jobs_.find(failed->job_id);
-        if (job != jobs_.end() && !job->second.committed[failed->tile_id]) {
-            if (failed->attempt_id >= max_attempts) {
-                fail(failed->job_id, "tile exceeded its retry limit");
-            } else {
-                ++failed->attempt_id;
-                queue(job->second.priority).push_back(*failed);
-                emit_({EventKind::requeue, pid, failed});
-            }
-        }
-    }
+    if (failed) retry(*failed, pid);
     if (++consecutive_restarts_ > max_restarts) {
         throw std::runtime_error("worker restart limit exceeded");
     }
@@ -176,6 +178,25 @@ std::optional<TileHeader> Scheduler::pop_next_tile(std::string& reason) {
             return t;
         }
         return std::nullopt;
+    }
+
+    if (policy_ == Policy::predictable_wfq) {
+        const auto h = std::find_if(high_.begin(), high_.end(), is_runnable);
+        const auto n = std::find_if(normal_.begin(), normal_.end(), is_runnable);
+        if (h == high_.end() && n == normal_.end()) return std::nullopt;
+        const double hf = h == high_.end() ? std::numeric_limits<double>::infinity()
+            : virtual_finish_[0] + estimated_cost(*h) / high_weight_;
+        const double nf = n == normal_.end() ? std::numeric_limits<double>::infinity()
+            : virtual_finish_[1] + estimated_cost(*n);
+        const bool one_queue = h == high_.end() || n == normal_.end();
+        const bool high = hf <= nf;
+        const auto chosen = high ? h : n;
+        TileHeader tile = *chosen;
+        (high ? high_ : normal_).erase(chosen);
+        virtual_finish_[high ? 0 : 1] = high ? hf : nf;
+        if (one_queue) virtual_finish_[0] = virtual_finish_[1] = high ? hf : nf;
+        reason = "PCS-inspired WFQ: minimum virtual finish, class weights " + std::to_string(high_weight_) + ":1; tile non-preemptive";
+        return tile;
     }
 
     if (policy_ == Policy::aging) {
@@ -296,12 +317,15 @@ void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
                 continue;
             }
             ++dispatched_;
+            if (!observed_assignments_.emplace(worker.pid, *next).second)
+                throw std::logic_error("semantic rule worker_single_assignment violated");
             emit_({EventKind::dispatch, worker.pid, *next, 0, 0, -1, std::move(decision)});
             if (after_dispatch) {
                 after_dispatch();
             }
         }
     }
+    dispatch_speculation();
 }
 
 void Scheduler::check_watchdog() {
@@ -323,7 +347,7 @@ void Scheduler::receive(int timeout_ms) {
     if (!worker) {
         return;
     }
-    const auto result = pool_.collect(*worker);
+    auto result = pool_.collect(*worker);
     if (!result) {
         recover(*worker);
         return;
@@ -334,19 +358,49 @@ void Scheduler::receive(int timeout_ms) {
         emit_({EventKind::rejected, worker->pid, tile});
         return;
     }
+    const auto observed = observed_assignments_.find(worker->pid);
+    if (observed == observed_assignments_.end() || !same_task(observed->second, tile))
+        throw std::logic_error("semantic rule result_matches_dispatch violated");
+    observed_assignments_.erase(observed);
     worker->current.reset();
     worker->ipc_bytes += sizeof(TileHeader) + result->pixels.size();
     if (job == jobs_.end() || job->second.committed[tile.tile_id]) {
-        emit_({EventKind::rejected, worker->pid, tile});
+        ++duplicates_;
+        duplicate_work_ms_ += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - worker->dispatch_time).count();
+        emit_({EventKind::duplicate_discarded, worker->pid, tile});
         return;
     }
+    if (semantic_checks_) {
+        const auto check_start = std::chrono::steady_clock::now();
+        ++semantic_checks_count_;
+        if (!job->second.reference) job->second.reference = process_serial(job->second.image, job->second.operation);
+        auto core = tile;
+        core.halo = 0;
+        const auto expected = extract_tile(*job->second.reference, core);
+        semantic_check_ms_ += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - check_start).count();
+        if (expected.pixels != result->pixels) {
+            ++semantic_violations_;
+            emit_({EventKind::semantic_violation, worker->pid, tile, 0, 0, -1, std::nullopt, "pixel_matches_serial"});
+            retry(tile, worker->pid);
+            return;
+        }
+    }
+    auto& timing = timings_[tile.operation];
+    timing.total_ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - worker->dispatch_time).count();
+    timing.pixels += static_cast<double>(tile.width) * tile.height;
+    ++timing.samples;
+    const auto store_start = std::chrono::steady_clock::now();
     try {
         store_(*result);
     } catch (const std::exception& error) {
         fail(tile.job_id, error.what());
         return;
     }
+    store_total_ms_ += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - store_start).count();
+    ++store_count_;
     consecutive_restarts_ = 0;
+    if (!observed_commits_.insert({tile.job_id, tile.tile_id}).second)
+        throw std::logic_error("semantic rule unique_durable_commit violated");
     ++worker->tiles_completed;
     job->second.committed[tile.tile_id] = true;
     emit_({EventKind::commit, worker->pid, tile});
@@ -391,157 +445,10 @@ bool Scheduler::hang_worker(pid_t pid, std::uint32_t job, std::uint32_t tile, st
 bool Scheduler::inject_rejected(pid_t pid, std::uint32_t job, std::uint32_t tile, std::uint32_t attempt) {
     for (const auto& worker : pool_.workers()) {
         if (worker.pid == pid && worker.current && worker.current->job_id == job &&
-            worker.current->tile_id == tile && worker.current->attempt_id == attempt) {
-            auto bogus = *worker.current;
-            bogus.attempt_id = attempt + 99;
-            emit_({EventKind::rejected, worker.pid, bogus});
-            return true;
-        }
+            worker.current->tile_id == tile && worker.current->attempt_id == attempt)
+            return kill(pid, SIGUSR1) == 0;
     }
     return false;
-}
-
-std::vector<PolicyBenchmarkRow> Scheduler::benchmark_policies(std::size_t workers) {
-    workers = std::max<std::size_t>(1, workers);
-    // Representative deterministic workload:
-    // Job 1 (Normal, 20 tiles, arrive t=0)
-    // Job 2 (Normal, 16 tiles, arrive t=40ms)
-    // Job 3 (High, 8 tiles, arrive t=60ms)
-    // Job 4 (High, 6 tiles, arrive t=140ms)
-    struct SimJob {
-        int id;
-        Priority prio;
-        int tiles;
-        double arrive;
-        int remaining;
-        double first_start = -1;
-        double finish = 0;
-    };
-    const std::vector<SimJob> base = {
-        {1, Priority::normal, 20, 0.0, 20},
-        {2, Priority::normal, 16, 40.0, 16},
-        {3, Priority::high, 8, 60.0, 8},
-        {4, Priority::high, 6, 140.0, 6}
-    };
-    constexpr double tile_cost = 55.0;
-
-    std::vector<PolicyBenchmarkRow> results;
-    for (Policy p : {Policy::fifo, Policy::strict_priority, Policy::aging, Policy::sjf}) {
-        auto jobs = base;
-        std::deque<int> high_q, norm_q;
-        std::vector<bool> admitted(jobs.size(), false);
-        std::vector<double> worker_free(workers, 0.0);
-        std::size_t wait_ticks = 0, promotions = 0;
-        double now = 0.0;
-
-        auto admit_up_to = [&](double t) {
-            for (std::size_t i = 0; i < jobs.size(); ++i) {
-                if (!admitted[i] && jobs[i].arrive <= t + 1e-6) {
-                    admitted[i] = true;
-                    auto& q = jobs[i].prio == Priority::high ? high_q : norm_q;
-                    for (int k = 0; k < jobs[i].tiles; ++k) {
-                        q.push_back(static_cast<int>(i));
-                    }
-                }
-            }
-        };
-
-        auto pick = [&]() -> int {
-            if (p == Policy::strict_priority) {
-                if (!high_q.empty()) { int v = high_q.front(); high_q.pop_front(); return v; }
-                if (!norm_q.empty()) { int v = norm_q.front(); norm_q.pop_front(); return v; }
-                return -1;
-            }
-            if (p == Policy::aging) {
-                if (!norm_q.empty() && (high_q.empty() || wait_ticks >= aging_threshold)) {
-                    if (!high_q.empty()) { ++promotions; }
-                    wait_ticks = 0;
-                    int v = norm_q.front(); norm_q.pop_front(); return v;
-                }
-                if (!high_q.empty()) {
-                    if (!norm_q.empty()) { ++wait_ticks; }
-                    int v = high_q.front(); high_q.pop_front(); return v;
-                }
-                return -1;
-            }
-            if (p == Policy::fifo) {
-                if (high_q.empty() && norm_q.empty()) return -1;
-                if (high_q.empty()) { int v = norm_q.front(); norm_q.pop_front(); return v; }
-                if (norm_q.empty()) { int v = high_q.front(); high_q.pop_front(); return v; }
-                if (jobs[high_q.front()].arrive < jobs[norm_q.front()].arrive) {
-                    int v = high_q.front(); high_q.pop_front(); return v;
-                }
-                int v = norm_q.front(); norm_q.pop_front(); return v;
-            }
-            // SJF
-            std::deque<int>* bq = nullptr;
-            std::size_t bi = 0;
-            int best_rem = std::numeric_limits<int>::max();
-            for (auto* q : {&high_q, &norm_q}) {
-                for (std::size_t i = 0; i < q->size(); ++i) {
-                    const int ji = (*q)[i];
-                    if (jobs[ji].remaining < best_rem) {
-                        best_rem = jobs[ji].remaining;
-                        bq = q; bi = i;
-                    }
-                }
-            }
-            if (!bq) return -1;
-            int v = (*bq)[bi];
-            bq->erase(bq->begin() + static_cast<std::ptrdiff_t>(bi));
-            return v;
-        };
-
-        while (true) {
-            admit_up_to(now);
-            bool any_dispatched = false;
-            for (auto& free_at : worker_free) {
-                if (free_at <= now + 1e-6) {
-                    const int ji = pick();
-                    if (ji >= 0) {
-                        if (jobs[ji].first_start < 0) {
-                            jobs[ji].first_start = now;
-                        }
-                        free_at = now + tile_cost;
-                        jobs[ji].finish = std::max(jobs[ji].finish, free_at);
-                        --jobs[ji].remaining;
-                        any_dispatched = true;
-                    }
-                }
-            }
-            if (any_dispatched) continue;
-            double next_t = std::numeric_limits<double>::max();
-            for (const auto& f : worker_free) {
-                if (f > now + 1e-6) next_t = std::min(next_t, f);
-            }
-            for (std::size_t i = 0; i < jobs.size(); ++i) {
-                if (!admitted[i]) next_t = std::min(next_t, jobs[i].arrive);
-            }
-            if (next_t == std::numeric_limits<double>::max()) break;
-            now = next_t;
-        }
-
-        double high_wait_sum = 0, norm_turn_sum = 0, makespan = 0;
-        int hc = 0, nc = 0;
-        for (const auto& j : jobs) {
-            makespan = std::max(makespan, j.finish);
-            if (j.prio == Priority::high) {
-                high_wait_sum += (j.finish - j.arrive) - (j.tiles * tile_cost / static_cast<double>(workers));
-                ++hc;
-            } else {
-                norm_turn_sum += (j.finish - j.arrive);
-                ++nc;
-            }
-        }
-        results.push_back({
-            p,
-            std::max(0.0, high_wait_sum / std::max(1, hc)),
-            norm_turn_sum / std::max(1, nc),
-            makespan,
-            promotions
-        });
-    }
-    return results;
 }
 
 SpeedupBenchmarkReport Scheduler::benchmark_speedup(Operation op, std::uint32_t width,

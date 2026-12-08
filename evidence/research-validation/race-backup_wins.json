@@ -1,0 +1,253 @@
+[
+  {
+    "type": "job_queued",
+    "seq": 77,
+    "time_ms": 6975,
+    "pid": 0,
+    "job": 8,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "dispatch",
+    "seq": 78,
+    "time_ms": 6976,
+    "pid": 2083,
+    "job": 8,
+    "tile": 0,
+    "attempt": 1,
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": "",
+    "decision": {
+      "policy": "strict_priority",
+      "high_head": null,
+      "normal_head": {
+        "job": 8,
+        "tile": 0,
+        "attempt": 1
+      },
+      "high_len": 0,
+      "normal_len": 4,
+      "idle_pids": [
+        2083,
+        2084,
+        2085,
+        2086
+      ],
+      "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+    }
+  },
+  {
+    "type": "dispatch",
+    "seq": 79,
+    "time_ms": 6976,
+    "pid": 2084,
+    "job": 8,
+    "tile": 1,
+    "attempt": 1,
+    "x": 64,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": "",
+    "decision": {
+      "policy": "strict_priority",
+      "high_head": null,
+      "normal_head": {
+        "job": 8,
+        "tile": 1,
+        "attempt": 1
+      },
+      "high_len": 0,
+      "normal_len": 3,
+      "idle_pids": [
+        2084,
+        2085,
+        2086
+      ],
+      "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+    }
+  },
+  {
+    "type": "dispatch",
+    "seq": 80,
+    "time_ms": 6976,
+    "pid": 2085,
+    "job": 8,
+    "tile": 2,
+    "attempt": 1,
+    "x": 0,
+    "y": 64,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": "",
+    "decision": {
+      "policy": "strict_priority",
+      "high_head": null,
+      "normal_head": {
+        "job": 8,
+        "tile": 2,
+        "attempt": 1
+      },
+      "high_len": 0,
+      "normal_len": 2,
+      "idle_pids": [
+        2085,
+        2086
+      ],
+      "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+    }
+  },
+  {
+    "type": "dispatch",
+    "seq": 81,
+    "time_ms": 6976,
+    "pid": 2086,
+    "job": 8,
+    "tile": 3,
+    "attempt": 1,
+    "x": 64,
+    "y": 64,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": "",
+    "decision": {
+      "policy": "strict_priority",
+      "high_head": null,
+      "normal_head": {
+        "job": 8,
+        "tile": 3,
+        "attempt": 1
+      },
+      "high_len": 0,
+      "normal_len": 1,
+      "idle_pids": [
+        2086
+      ],
+      "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+    }
+  },
+  {
+    "type": "commit",
+    "seq": 82,
+    "time_ms": 7123,
+    "pid": 2084,
+    "job": 8,
+    "tile": 1,
+    "attempt": 1,
+    "x": 64,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "commit",
+    "seq": 83,
+    "time_ms": 7130,
+    "pid": 2085,
+    "job": 8,
+    "tile": 2,
+    "attempt": 1,
+    "x": 0,
+    "y": 64,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "commit",
+    "seq": 84,
+    "time_ms": 7137,
+    "pid": 2086,
+    "job": 8,
+    "tile": 3,
+    "attempt": 1,
+    "x": 64,
+    "y": 64,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "speculation_started",
+    "seq": 85,
+    "time_ms": 7464,
+    "pid": 2084,
+    "job": 8,
+    "tile": 0,
+    "attempt": 2,
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "dispatch",
+    "seq": 86,
+    "time_ms": 7464,
+    "pid": 2084,
+    "job": 8,
+    "tile": 0,
+    "attempt": 2,
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": "",
+    "decision": {
+      "policy": "strict_priority",
+      "high_head": null,
+      "normal_head": null,
+      "high_len": 0,
+      "normal_len": 0,
+      "idle_pids": [
+        2084
+      ],
+      "reason": "LATE-inspired backup: queues drained, one race maximum, original keeps running"
+    }
+  },
+  {
+    "type": "commit",
+    "seq": 87,
+    "time_ms": 7612,
+    "pid": 2084,
+    "job": 8,
+    "tile": 0,
+    "attempt": 2,
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  },
+  {
+    "type": "duplicate_discarded",
+    "seq": 88,
+    "time_ms": 8016,
+    "pid": 2083,
+    "job": 8,
+    "tile": 0,
+    "attempt": 1,
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 64,
+    "signal": 0,
+    "rule": ""
+  }
+]

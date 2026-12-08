@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <csignal>
 #include <cerrno>
 #include <fstream>
 #include <poll.h>
@@ -20,6 +21,10 @@
 extern "C" char** environ;
 
 namespace {
+volatile std::sig_atomic_t corrupt_result = 0, slow_result = 0;
+void mark_corrupt(int) { corrupt_result = 1; }
+void mark_slow(int) { slow_result = 1; }
+
 [[noreturn]] void system_failure(const char* operation) {
     throw std::system_error(errno, std::generic_category(), operation);
 }
@@ -77,6 +82,8 @@ std::optional<Tile> receive_tile(int fd, bool expect_halo) {
 }
 
 int worker_loop(int fd, std::chrono::milliseconds delay) {
+    std::signal(SIGUSR1, mark_corrupt);
+    std::signal(SIGUSR2, mark_slow);
     try {
         while (auto tile = receive_tile(fd, true)) {
             const auto effective_delay = tile->header.delay_override_ms == use_default_delay
@@ -86,6 +93,14 @@ int worker_loop(int fd, std::chrono::milliseconds delay) {
                 std::this_thread::sleep_for(effective_delay);
             }
             apply_tile_operation(*tile);
+            if (slow_result) {
+                slow_result = 0;
+                std::this_thread::sleep_for(std::chrono::milliseconds(900));
+            }
+            if (corrupt_result && !tile->pixels.empty()) {
+                corrupt_result = 0;
+                tile->pixels[0] ^= 1;
+            }
             send_tile(fd, *tile);
         }
         return 0;

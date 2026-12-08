@@ -1,4 +1,5 @@
 #include "job.hpp"
+#include "research_labs.hpp"
 #include "disk_commands.hpp"
 #include "http_server.hpp"
 #include "worker_pool.hpp"
@@ -19,6 +20,9 @@ const char* event_name(EventKind kind) {
     case EventKind::worker_exit: return "worker_exit";
     case EventKind::requeue: return "requeue";
     case EventKind::rejected: return "rejected";
+    case EventKind::speculation_started: return "speculation_started";
+    case EventKind::duplicate_discarded: return "duplicate_discarded";
+    case EventKind::semantic_violation: return "semantic_violation";
     }
     return "unknown";
 }
@@ -70,6 +74,7 @@ int main(int argc, char** argv) {
     const bool demo = (argc == 6 || argc == 8) && std::string_view(argv[1]) == "--priority-demo";
     std::cout << std::unitbuf;
     try {
+        if (argc == 4 && std::string_view(argv[1]) == "--research-probe") return research_probe_main(argv[2], argv[3]);
         if (argc == 3 && std::string_view(argv[1]) == "--worker-internal") {
             return worker_process_main(parse_delay(argv[2]));
         }

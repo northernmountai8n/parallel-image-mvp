@@ -357,6 +357,19 @@ void Routes::mount(httplib::Server& server, int port) {
         json(res, "{\"deleted\":true}");
     }));
 
+    server.Post("/api/admin/research", guarded([this](const Request& req, Response& res, const Account&) {
+        const auto checks = req.get_param_value("semantic_checks");
+        const auto spec = req.get_param_value("speculation");
+        if ((checks != "0" && checks != "1") || (spec != "0" && spec != "1"))
+            throw std::invalid_argument("semantic_checks and speculation must be 0 or 1");
+        const int threshold = req.has_param("threshold_ms") ? signed_number(req.get_param_value("threshold_ms")) : 200;
+        const int weight = req.has_param("high_weight") ? signed_number(req.get_param_value("high_weight")) : 3;
+        json(res, jobs_.configure_research(checks == "1", spec == "1", threshold, weight));
+    }, true));
+    server.Post("/api/admin/recovery-demo", guarded([this](const Request& req, Response& res, const Account&) {
+        json(res, jobs_.run_recovery_lab(req.get_param_value("phase")));
+    }, true));
+
     // Admin Endpoints
     server.Get("/api/admin/state", guarded([this](const Request&, Response& res, const Account&) {
         json(res, jobs_.state());

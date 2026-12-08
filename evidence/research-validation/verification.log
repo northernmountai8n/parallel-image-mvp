@@ -1,0 +1,13 @@
+Linux DESKTOP-RR7NA3C 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Python 3.12.3
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+PASS: 4 worker PIDs, 20 tiles, 1x1 corner, exact serial match, tiny and truncated input
+PASS: non-preemptive priority, real SIGKILL recovery, unique commits, serial matches, grayscale
+PASS: inode layout, nested paths, block reuse, exclusive mount, ENOSPC rollback, reopened export
+RESTART job=1 image=server.img before_sha256=9f833d77b94e91ff328ae9ce69fe0f953586e7582555580e7b93f8b7a633c771 after_sha256=9f833d77b94e91ff328ae9ce69fe0f953586e7582555580e7b93f8b7a633c771
+ENOSPC image=constrained.img failed_job=2 result_http=409 preserved_job=1 before_sha256=0df3941099caf6c4f502844916c1fc35f9a3f9d8fe5ee51b0034283941159ca7 after_sha256=0df3941099caf6c4f502844916c1fc35f9a3f9d8fe5ee51b0034283941159ca7
+PASS: independent sessions, concurrent uploads, live priority, admin recovery, permission checks, exact restart downloads, disk exhaustion
+fsck ok=true active_gen=37 inodes=57 blocks=187 orphans=0 cross_linked=0
+PASS: web UI, Halo convolutions, decision replay, real speedup bench, fsck & crash-stage lab, enforced quota, cross-restart backup restore, server crash resume
+PASS: real zero/partial/final recovery, silent corruption, bounded racing, either exit, cancellation, ETA, five real policies
+Verified six suites. Evidence: /mnt/e/操作系统大作业/tmp/audit-release

@@ -1,0 +1,83 @@
+[
+  {
+    "actual_process_crash": true,
+    "power_loss_test": false,
+    "stage": "before_block_write",
+    "crash_triggered": true,
+    "aborted_at": "separate process stopped at before_block_write; supervisor delivered SIGKILL",
+    "prev_generation": 30,
+    "post_generation": 30,
+    "half_written_leaked": false,
+    "verified_jobs": 4,
+    "byte_exact_ok": true,
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 30,
+      "slot1_ok": true,
+      "slot1_gen": 29,
+      "active_gen": 30,
+      "checked_inodes": 46,
+      "checked_blocks": 150,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  },
+  {
+    "actual_process_crash": true,
+    "power_loss_test": false,
+    "stage": "after_block_write",
+    "crash_triggered": true,
+    "aborted_at": "separate process stopped at after_block_write; supervisor delivered SIGKILL",
+    "prev_generation": 30,
+    "post_generation": 30,
+    "half_written_leaked": false,
+    "verified_jobs": 4,
+    "byte_exact_ok": true,
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 30,
+      "slot1_ok": true,
+      "slot1_gen": 29,
+      "active_gen": 30,
+      "checked_inodes": 46,
+      "checked_blocks": 150,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  },
+  {
+    "actual_process_crash": true,
+    "power_loss_test": false,
+    "stage": "before_meta_publish",
+    "crash_triggered": true,
+    "aborted_at": "separate process stopped at before_meta_publish; supervisor delivered SIGKILL",
+    "prev_generation": 30,
+    "post_generation": 30,
+    "half_written_leaked": false,
+    "verified_jobs": 4,
+    "byte_exact_ok": true,
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 30,
+      "slot1_ok": true,
+      "slot1_gen": 29,
+      "active_gen": 30,
+      "checked_inodes": 46,
+      "checked_blocks": 150,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  }
+]

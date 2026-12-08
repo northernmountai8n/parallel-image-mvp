@@ -5,10 +5,11 @@
 
 #include <deque>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
-enum class Policy { strict_priority, fifo, aging, sjf };
+enum class Policy { strict_priority, fifo, aging, sjf, predictable_wfq };
 
 inline const char* policy_to_string(Policy p) {
     switch (p) {
@@ -16,16 +17,33 @@ inline const char* policy_to_string(Policy p) {
     case Policy::fifo: return "fifo";
     case Policy::aging: return "aging";
     case Policy::sjf: return "sjf";
+    case Policy::predictable_wfq: return "predictable_wfq";
     }
     return "strict_priority";
 }
 
+struct BenchmarkEvent {
+    EventKind kind;
+    pid_t pid;
+    TileHeader tile;
+    double time_ms;
+};
+struct BenchmarkJob {
+    std::uint32_t id;
+    double planned_ms, admitted_ms, first_ms, finish_ms, initial_eta_ms;
+};
+struct BenchmarkRun {
+    std::vector<BenchmarkEvent> events;
+    std::vector<BenchmarkJob> jobs;
+    bool serial_match = false;
+};
 struct PolicyBenchmarkRow {
     Policy policy;
     double high_avg_wait_ms;
     double normal_avg_turnaround_ms;
     double makespan_ms;
     std::size_t aging_promotions;
+    std::vector<BenchmarkRun> runs;
 };
 
 struct SpeedupPoint {
@@ -74,6 +92,14 @@ public:
     void set_policy(Policy policy) { policy_ = policy; }
     Policy policy() const { return policy_; }
     void resize_pool(std::size_t count);
+    void configure_research(bool semantic_checks, bool speculation, int threshold_ms, int high_weight);
+    bool inject_slow(pid_t pid, std::uint32_t job, std::uint32_t tile, std::uint32_t attempt);
+    double predicted_remaining_ms(std::uint32_t id) const;
+    std::string research_json() const;
+    std::size_t timing_samples() const;
+    std::size_t prediction_samples(std::uint32_t id) const;
+    std::size_t observed_commit_count(std::uint32_t id) const;
+
 
     const auto& workers() const { return pool_.workers(); }
     const auto& high_queue() const { return high_; }
@@ -92,11 +118,22 @@ private:
         std::vector<bool> committed;
         std::size_t remaining;
         bool paused = false;
+        Operation operation = Operation::invert;
+        std::vector<std::uint32_t> attempts;
+        std::vector<unsigned> failures;
+        std::vector<bool> speculated;
+        std::optional<Image> reference;
+
     };
 
     std::deque<TileHeader>& queue(Priority priority);
     std::optional<TileHeader> pop_next_tile(std::string& reason);
     void recover(Worker& worker);
+    void retry(const TileHeader& tile, pid_t pid);
+    bool active_copy(const TileHeader& tile) const;
+    void dispatch_speculation();
+    double estimated_cost(const TileHeader& tile) const;
+
     void fail(std::uint32_t id, const std::string& detail);
 
     TileSink store_;
@@ -111,4 +148,21 @@ private:
     std::deque<TileHeader> high_, normal_;
     std::size_t dispatched_ = 0;
     int consecutive_restarts_ = 0;
+    bool semantic_checks_ = true;
+    bool speculation_ = false;
+    int speculation_threshold_ms_ = 200;
+    int high_weight_ = 3;
+    double virtual_finish_[2] = {0, 0};
+    struct Timing { double total_ms = 0; double pixels = 0; std::size_t samples = 0; };
+    std::map<Operation, Timing> timings_;
+    std::size_t semantic_checks_count_ = 0, semantic_violations_ = 0;
+    std::size_t speculative_dispatches_ = 0, duplicates_ = 0;
+    double duplicate_work_ms_ = 0;
+    double semantic_check_ms_ = 0;
+    std::map<pid_t, TileHeader> observed_assignments_;
+    std::set<std::pair<std::uint32_t, std::uint32_t>> observed_commits_;
+    double store_total_ms_ = 0;
+    std::size_t store_count_ = 0;
+    std::set<std::pair<std::uint32_t, std::uint32_t>> races_;
+
 };

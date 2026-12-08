@@ -59,6 +59,10 @@ public:
     std::string fs_read_text(const std::string& path) const;
     std::string fs_fsck() const;
     std::string run_crash_consistency_lab(const std::string& stage_name);
+    std::string run_recovery_lab(const std::string& phase);
+    std::size_t completed_count(std::uint32_t id) const { return jobs_.at(id).done; }
+    std::size_t resumed_count(std::uint32_t id) const { return jobs_.at(id).resumed_skipped; }
+    std::string configure_research(bool checks, bool speculation, int threshold, int weight);
     std::string run_lru_benchmark() const;
     std::string run_policy_benchmark() const;
     std::string run_speedup_benchmark(Operation op, std::uint32_t width,
@@ -87,6 +91,10 @@ private:
         std::size_t done = 0;
         bool paused = false;
         std::size_t resumed_skipped = 0;
+        std::chrono::steady_clock::time_point submitted_at = std::chrono::steady_clock::now();
+        double initial_eta_ms = -1;
+        double elapsed_ms = -1;
+        std::size_t initial_samples = 0;
     };
     struct Event {
         std::size_t seq;

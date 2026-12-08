@@ -1,10 +1,12 @@
 # TileOS — 并行图像处理与故障恢复系统
 
-[新版演示与存储验收记录](evidence/priority-demo/README.md) · [小组工作清单](TODO.md)
+[报告与 PPT 完整交接说明](docs/报告与PPT交接说明.md) · [本轮真实验证证据](evidence/research-validation/README.md) · [早期演示与存储记录](evidence/priority-demo/README.md) · [小组工作清单](TODO.md)
+
+最终用户流程与按钮验收见 [网页按钮验收](docs/最终网页按钮验收.md)。真实 Chrome 测试入口为 `tests/full_ui.py`，需要专用空闲 Linux 服务、Playwright、Pillow 和 Chrome；通过 `TILEOS_URL`、`BROWSER_EXE`、`UI_OUTPUT` 指定地址、浏览器与证据目录。
 
 本项目面向《操作系统实训》课程设计，基于 **Linux C++17**（`posix_spawn` 真实多进程 + `AF_UNIX SOCK_SEQPACKET` IPC + 自建 Inode 固定容量磁盘镜像 + `cpp-httplib` 服务端）与 **零依赖单文件交互式 HTML 前端**（`web/index.html`）实现。
 
-除完整覆盖课程指引 **§2.1–§2.5 全部必做要求** 与 **§2.6 全部 4 项官方选做拓展** 外，还在此基础上额外拓展了 **Halo 邻域卷积与拼缝对比实验、多类型故障注入（看门狗/坏帧）、动态进程池扩缩容、作业运行期动态管控、Linux `/proc/<pid>` 遥测、一键答辩自动演示与快捷键系统** 等多项高分工程能力。
+项目实现课程核心功能与 4 项官方选做拓展，并提供 Halo 邻域处理、真实故障实验、动态进程池、运行期作业控制及 Linux `/proc/<pid>` 遥测。本轮补齐续跑边界与真实策略实验，新增 ETA/WFQ、在线语义检查、有界推测执行；核验范围、数据和限制见顶部交接说明。
 
 ---
 
@@ -28,8 +30,8 @@
 |---|---|---|
 | **① 可配置容量 LRU 块缓存** | 在 `inode_fs::ImageDisk` 内实现 O(1) 哈希表 + 双向链表 4KB 块缓存，支持运行时动态修改容量（`16/32/64/128/256` 块），统计命中/未命中/淘汰次数，并提供**同一块访问序列下 5 档容量的命中率曲线对比** | `src/inode_fs.cpp`, `POST /api/admin/fs/lru-bench` |
 | **② 整盘一致性备份与恢复** | 先 `sync()` 刷新数据与双槽元数据，再原子拷贝生成整盘快照并计算校验和；支持一键校验恢复并自动遍历 `/jobs/*` 核验所有已完成作业的 `result.ppm` 完整可读 | `src/inode_fs.cpp`, `src/server_jobs.cpp`, `/api/admin/backups*` |
-| **③ 服务端异常退出后续跑** | 首个图块提交时持久化 `state=running`；调度服务遭 `SIGKILL` 异常退出后重新启动时，`ServerJobs::load()` 自动扫描 `/jobs/<id>/tiles/*.rgb` 识别已有效落盘的图块并跳过，调用 `submit_partial()` **仅重新计算缺失图块**并拼出逐字节一致结果 | `src/server_jobs.cpp`, `src/scheduler.cpp`, `tests/extensions.py` |
-| **④ 多调度策略横向比较** | 在 `Scheduler` 中实现 4 种调度策略：**纯 FIFO**、**严格双优先级 (`strict_priority`)**、**优先级 + Aging 防饥饿老化 (`aging`)**、**剩余图块最少优先 (`sjf`)**；既支持运行期实时切换，也内置同负载模拟图表，使用固定到达时刻与每块 55 ms 的模型成本估算等待及周转时间 | `src/scheduler.cpp`, `GET /api/admin/policy-bench` |
+| **③ 服务端异常退出后续跑** | 接受完整保存的 `queued/running` 作业；调度服务遭 `SIGKILL` 异常退出后重新启动时，`ServerJobs::load()` 自动扫描 `/jobs/<id>/tiles/*.rgb` 识别已有效落盘的图块并跳过，调用 `submit_partial()` **仅重新计算缺失图块**并拼出逐字节一致结果 | `src/server_jobs.cpp`, `src/scheduler.cpp`, `tests/extensions.py` |
+| **④ 多调度策略横向比较** | 在 `Scheduler` 中实现 5 种调度策略：**纯 FIFO**、**严格双优先级 (`strict_priority`)**、**优先级 + Aging 防饥饿老化 (`aging`)**、**剩余图块最少优先 (`sjf`)**；新增 PCS 启发的 `predictable_wfq`；对同一组真实图像、到达计划和进程数执行两轮 Linux Worker 实测，保留原始事件及独立串行校验。基准范围为计算/IPC，不含镜像保存，不使用固定 55ms 模型 | `src/scheduler.cpp`, `GET /api/admin/policy-bench` |
 
 ---
 
@@ -50,9 +52,9 @@
    - **取消/删除与 Inode 递归回收 (`DELETE /api/jobs/{id}`)**：支持终止未完成作业或清理历史作业，调用 `ImageDisk::remove_tree()` 自动释放目录、图块文件与数据块位图。
 4. **动态 Worker 进程池扩缩容（2 / 4 / 6 / 8 进程）+ 演示延时热调节（`0–5000ms`）**
    - 管理员可在网页端无需重启服务，动态增删真实 Linux Worker 子进程数量，并实时拖动调节演示延时（答辩演示 `500–700ms`，性能测试一键归零 `0ms`，对应 §7）。
-5. **多类型故障注入实验室（Watchdog 看门狗超时 + IPC 坏帧校验拒收）**
-   - 除 `SIGKILL(9)` 强杀外，新增 **`SIGSTOP` 假死超时看门狗**：向忙进程发送 `SIGSTOP` 模拟死锁挂起，主循环 Watchdog 在 1.5s 心跳超时后自动 `SIGKILL` 回收并重派；
-   - 新增 **IPC 异常尝试帧注入**：触发协调器 `rejected` 拒收事件，验证旧尝试或错误报文绝不会污染结果图像。
+5. **多类型故障注入实验室（Watchdog 看门狗超时 + 真实错误像素语义拒收）**
+   - 除 `SIGKILL(9)` 强杀外，新增 **`SIGSTOP` 假死超时看门狗**：向忙进程发送 `SIGSTOP` 模拟死锁挂起，主循环 Watchdog 在 1.5s 受控冻结超时后自动 `SIGKILL` 回收并重派；
+   - 新增 **合法报文内错误像素注入**：真实 Worker 在 SIGUSR1 后翻转一个结果字节，独立整图参考触发 `semantic_violation`，拒收后重新派发；不再只生成一条模拟拒收事件。
 6. **Linux `/proc/<pid>` 真实内核进程资源遥测**
    - 服务端直接读取每个真实 Worker 进程的 `/proc/<pid>/status`（`VmRSS` 常驻内存）和 `/proc/<pid>/stat`（内核状态 `R/S/T`），结合累计 Socket IPC 吞吐字节数在前端表格实时呈现。
 7. **文件系统 `fsck`、写阶段故障注入一致性实验台与强制用户磁盘配额**
@@ -76,7 +78,7 @@
 ### 1. 环境依赖
 - **Linux**（支持 WSL2 / Ubuntu / Alpine 等），支持 C++17 的编译器（`g++` / `clang++`），`CMake 3.16+`，`Python 3`。
 
-### 2. 编译并运行全部 5 套自动化验收测试（CTest）
+### 2. 编译并运行全部 6 套自动化验收测试（CTest）
 
 ```bash
 cmake -S . -B build
@@ -84,12 +86,13 @@ cmake --build build -j
 (cd build && ctest --output-on-failure -V)
 ```
 
-测试套件覆盖：
+测试套件覆盖（新增 `image_mvp_research` 验证三阶段真实恢复、错误像素、推测双赢序/任一退出/取消、ETA 和实测指标复算）：
 - `image_mvp_smoke`：4 个真实 PID、20 块（含 `1×1` 边角块）、串行逐字节相等与边界输入；
 - `image_mvp_scheduling`：双优先级非抢占插队、外部 `SIGKILL` 故障恢复、灰度化校验；
 - `image_mvp_storage`：自建 Inode 多级目录、跨块读写、删除复用、重启挂载与 `ENOSPC` 回滚；
 - `image_mvp_network`：多用户独立会话、越权拦截、并发提交、实时优先级、管理员终止与重启下载；
-- `image_mvp_extensions`（新增）：`GET /` 托管网页、4 种 Halo 卷积算子逐字节串行校验、动态扩缩容、LRU 命中率对比、整盘备份校验恢复、4 策略对比、动态提权/删除回收、以及服务端 `SIGKILL` 崩溃后跳过已提交块增量续跑。
+- `image_mvp_extensions`（新增）：`GET /` 托管网页、4 种 Halo 卷积算子逐字节串行校验、动态扩缩容、LRU 命中率对比、整盘备份校验恢复、5 策略真实对比、动态提权/删除回收、以及服务端 `SIGKILL` 崩溃后跳过已提交块增量续跑。
+- `image_mvp_research`：零块/部分/全块恢复、真实错误像素检测、推测竞算两种胜序及任一进程退出/取消、ETA 和五策略原始指标复算。
 
 ### 3. 启动完整 Web 交互系统（C++ 服务端 + HTML 前端）
 
@@ -103,9 +106,20 @@ cmake --build build -j
 
 在浏览器访问：**`http://127.0.0.1:8080/`**
 - 预置演示账号：`alice / alice-demo`、`bob / bob-demo`、`admin / admin-demo`（左下角可手动登录或一键切换）。
-- *离线预览*：在无 Linux 环境的电脑（如 macOS）上直接用浏览器打开 `web/index.html`，页面会自动降级为内置模拟器的「本地交互模式」，可直接预览与排练全部界面与答辩流程。
+- *离线预览*：在无 Linux 环境的电脑（如 macOS）上直接用浏览器打开 `web/index.html`，页面会自动降级为内置模拟器的「本地交互模式」，可预览部分界面；研究功能与故障验收必须连接 Linux 后端，离线页面不能作为证据。
 
 ---
+
+### 4. 本轮研究增强与真实缺口修复
+
+- **PCS-inspired ETA/WFQ（OSDI 2024）**：首次 ETA 与实际误差可见；WFQ 只作为实验策略，默认严格优先级不变。
+- **T2C-inspired 在线检查（OSDI 2025）**：真实结果像素与独立串行参考比较，另有派发/唯一提交/持久化计数账本；可关闭昂贵像素参考比较以测量代价。
+- **LATE-inspired 有界推测（OSDI 2008）**：默认关闭；无原始就绪任务且进程空闲时至多一组竞算；首个成功保存结果唯一提交，落败尝试自然结束后丢弃，不抢占。
+- **真实进程恢复实验**：网页「容错注入与续跑」中可运行零块/部分/全块但未标完成三种实验，专用镜像和独立进程 SIGKILL 后恢复；不终止当前服务。
+- **真实存储写阶段退出**：三个阶段均在专用副本进程中停到精确故障点，由监督进程 SIGKILL，再挂载、fsck 和图像验证。它验证进程崩溃，未验证设备掉电/写重排。
+- **推荐验证入口**：`bash scripts/verify_linux.sh /absolute/path/to/build`。自动选择 CMake/CTest 或 g++ + 同六套 Python 入口，保留日志和源码摘要。
+
+新增接口：`POST /api/admin/research`（`semantic_checks=0|1`、`speculation=0|1`、`threshold_ms=20..5000`、`high_weight=1..16`）；`POST /api/admin/recovery-demo`（`phase=zero|partial|final`）。状态返回研究计数，作业返回首次 ETA、预测样本数、实际耗时与误差。配置为本次运行期实验配置，重启恢复安全默认值。
 
 ## 三、课堂答辩快捷键速查表（网页中按 `?` 随时查看）
 
@@ -145,11 +159,11 @@ cmake --build build -j
 | `GET /api/jobs/{id}/input`、`GET /api/jobs/{id}/verify` | 获取原始输入图像、执行独立串行逐字节校验 |
 | `POST /api/jobs/{id}/boost`、`POST /api/jobs/{id}/pause`、`DELETE /api/jobs/{id}` | 动态提权、暂停/恢复派发、取消/删除作业并回收磁盘块 |
 | `POST /api/admin/config` | 运行期动态调节 `delay_ms`、`policy`、`workers` (`2..8`)、`cache_capacity` |
-| `POST /api/admin/fault` | 注入 `hang`（`SIGSTOP` 看门狗超时）或 `corrupt`（`rejected` 坏帧）故障 |
+| `POST /api/admin/fault` | 注入 `hang`（`SIGSTOP` 看门狗超时）或 `corrupt`（真实错误像素）或 `slow`（真实 Worker 额外等待 900ms）故障 |
 | `GET /api/admin/fs`、`GET /api/admin/fs/file`、`GET /api/admin/fs/fsck` | Inode 目录树、位图、配额、文件读取与在线 `fsck` 校验 |
 | `POST /api/admin/fs/crash-test`、`POST /api/admin/fs/lru-bench`、`POST /api/admin/quota` | 写阶段崩溃注入一致性实验、LRU 同序列对比、强制用户磁盘配额配置 |
 | `GET/POST /api/admin/backups`、`POST /api/admin/backups/restore` | 整盘一致性快照创建（持久化清单）、列表与空闲校验恢复（运行中 409 保护） |
-| `GET /api/admin/policy-bench`、`POST /api/admin/speedup-bench` | 4 种调度策略同负载对比、真实 `1/2/4/8` Linux Worker 加速比基准 |
+| `GET /api/admin/policy-bench`、`POST /api/admin/speedup-bench` | 5 种调度策略同负载真实实测、真实 `1/2/4/8` Linux Worker 加速比基准 |
 
 ---
 

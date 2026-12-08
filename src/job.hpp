@@ -10,7 +10,7 @@
 #include <vector>
 
 enum class Priority { normal, high };
-enum class EventKind { worker_ready, job_queued, dispatch, commit, worker_exit, requeue, rejected };
+enum class EventKind { worker_ready, job_queued, dispatch, commit, worker_exit, requeue, rejected, speculation_started, duplicate_discarded, semantic_violation };
 
 struct QueueHeadSnapshot {
     std::uint32_t job_id = 0;
@@ -36,6 +36,7 @@ struct JobEvent {
     int signal = 0;
     int exit_code = -1;
     std::optional<DispatchDecision> decision = std::nullopt;
+    const char* rule = "";
 };
 
 struct JobRequest {

@@ -1,0 +1,14 @@
+{
+  "unprotected": {
+    "match": false,
+    "diff_bytes": 1,
+    "total_bytes": 49167,
+    "hash": "a0fd44602947da8e"
+  },
+  "protected": {
+    "match": true,
+    "diff_bytes": 0,
+    "total_bytes": 49167,
+    "hash": "4329705f7bb25a8f"
+  }
+}

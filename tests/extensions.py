@@ -54,7 +54,8 @@ def test_extensions(binary, directory, logs):
         scaled = admin.json("/api/admin/config", data=urllib.parse.urlencode({"workers": 6, "delay_ms": 0}).encode())
         require(scaled["worker_count"] == 6, f"expected 6 workers, got {scaled['worker_count']}")
         pbench = admin.json("/api/admin/policy-bench")
-        require(len(pbench["policies"]) == 4, "policy benchmark did not return 4 policies")
+        require(len(pbench["policies"]) == 5 and pbench["source"] == "real_linux_workers",
+                "policy benchmark did not run five real policies")
 
         # Real 1/2/4/8 multi-worker speedup benchmark
         sbench = admin.json("/api/admin/speedup-bench",
@@ -69,11 +70,15 @@ def test_extensions(binary, directory, logs):
         fsck = admin.json("/api/admin/fs/fsck")
         require(fsck["ok"] is True and fsck["orphan_blocks"] == 0 and fsck["cross_linked_blocks"] == 0,
                 f"live fsck failed: {fsck}")
+        crash_results = []
         for stage in ("before_block_write", "after_block_write", "before_meta_publish"):
             cres = admin.json("/api/admin/fs/crash-test", data=urllib.parse.urlencode({"stage": stage}).encode())
-            require(cres["crash_triggered"] is True and cres["half_written_leaked"] is False and
+            require(cres["actual_process_crash"] is True and cres["power_loss_test"] is False and
+                    cres["crash_triggered"] is True and cres["half_written_leaked"] is False and
                     cres["fsck"]["ok"] is True and cres["byte_exact_ok"] is True and cres["verified_jobs"] >= 4,
                     f"crash consistency lab failed at {stage}: {cres}")
+            crash_results.append(cres)
+        (logs / "storage-crash.json").write_text(json.dumps(crash_results, indent=2))
 
         lru = admin.json("/api/admin/fs/lru-bench", data=b"")
         require(len(lru["points"]) == 5 and lru["points"][-1]["hit_rate"] >= lru["points"][0]["hit_rate"],
@@ -115,6 +120,10 @@ def test_extensions(binary, directory, logs):
         require(len(jobs_after) == 4, f"expected 4 jobs after restoring snapshot, got {len(jobs_after)}")
         verify = admin.json(f"/api/jobs/{first_job_id}/verify")
         require(verify["match"] is True and verify["diff_bytes"] == 0, "post-restore serial verify failed")
+        reused_id = admin.submit(img, "normal", "invert")
+        require(reused_id == j_busy, "restored image should safely reuse post-snapshot job ID")
+        wait_done(admin, reused_id)
+        require(admin.json(f"/api/jobs/{reused_id}/verify")["match"], "observer ledger rejected restored job namespace")
         req_del = admin.opener.open(
             urllib.request.Request(f"{admin.base}/api/jobs/{first_job_id}", method="DELETE"), timeout=3
         )

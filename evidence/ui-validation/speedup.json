@@ -1,0 +1,46 @@
+{
+  "os": "Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)",
+  "cpu_cores": 20,
+  "width": 384,
+  "height": 256,
+  "rounds": 3,
+  "operation": "invert",
+  "points": [
+    {
+      "workers": 1,
+      "elapsed_ms": 8.7,
+      "speedup": 1,
+      "efficiency": 1,
+      "ipc_bytes": 1775232,
+      "tiles": 72,
+      "serial_match": true
+    },
+    {
+      "workers": 2,
+      "elapsed_ms": 4.13,
+      "speedup": 2.11,
+      "efficiency": 1.054,
+      "ipc_bytes": 1775232,
+      "tiles": 72,
+      "serial_match": true
+    },
+    {
+      "workers": 4,
+      "elapsed_ms": 2.49,
+      "speedup": 3.49,
+      "efficiency": 0.873,
+      "ipc_bytes": 1775232,
+      "tiles": 72,
+      "serial_match": true
+    },
+    {
+      "workers": 8,
+      "elapsed_ms": 1.61,
+      "speedup": 5.39,
+      "efficiency": 0.674,
+      "ipc_bytes": 1775232,
+      "tiles": 72,
+      "serial_match": true
+    }
+  ]
+}

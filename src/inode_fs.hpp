@@ -97,7 +97,7 @@ public:
     DiskStats stats() const;
     std::vector<FsEntryInfo> walk_tree(const std::string& root = "/") const;
     std::string backup_to(const std::string& backup_path);
-    void set_crash_stage(CrashStage stage);
+    void set_crash_stage(CrashStage stage, bool stop_process = false);
     FsckReport fsck() const;
 
 private:

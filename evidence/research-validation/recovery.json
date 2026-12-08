@@ -1,0 +1,2675 @@
+[
+  {
+    "actual_process_crash": true,
+    "signal": 9,
+    "power_loss_test": false,
+    "phase": "zero",
+    "before_committed": 0,
+    "total": 20,
+    "resumed_skipped": 0,
+    "recomputed": 20,
+    "serial_match": true,
+    "recovery_ms": 81.1244,
+    "status": {
+      "job": {
+        "id": 1,
+        "owner": "alice",
+        "status": "completed",
+        "priority": "normal",
+        "operation": "invert",
+        "width": 257,
+        "height": 193,
+        "total": 20,
+        "completed": 20,
+        "paused": false,
+        "resumed_skipped": 0,
+        "eta_remaining_ms": 0,
+        "eta_initial_ms": -1,
+        "eta_initial_samples": 0,
+        "elapsed_ms": 71.2403,
+        "eta_error_ms": -1,
+        "prediction_scope": "current_queue_no_future_arrivals"
+      },
+      "tiles": [
+        {
+          "job": 1,
+          "tile": 0,
+          "attempt": 1,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 1,
+          "attempt": 1,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2114,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2115,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2113,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2112,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "pid": 2113,
+          "status": "completed"
+        }
+      ]
+    },
+    "events": {
+      "cursor": 45,
+      "events": [
+        {
+          "type": "worker_ready",
+          "seq": 1,
+          "time_ms": 2,
+          "pid": 2112,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 2,
+          "time_ms": 2,
+          "pid": 2113,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 3,
+          "time_ms": 2,
+          "pid": 2114,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 4,
+          "time_ms": 2,
+          "pid": 2115,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "job_queued",
+          "seq": 5,
+          "time_ms": 7,
+          "pid": 0,
+          "job": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 6,
+          "time_ms": 9,
+          "pid": 2112,
+          "job": 1,
+          "tile": 0,
+          "attempt": 1,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 0,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 20,
+            "idle_pids": [
+              2112,
+              2113,
+              2114,
+              2115
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 7,
+          "time_ms": 9,
+          "pid": 2113,
+          "job": 1,
+          "tile": 1,
+          "attempt": 1,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 1,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 19,
+            "idle_pids": [
+              2113,
+              2114,
+              2115
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 8,
+          "time_ms": 9,
+          "pid": 2114,
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 2,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 18,
+            "idle_pids": [
+              2114,
+              2115
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 9,
+          "time_ms": 9,
+          "pid": 2115,
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 3,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 17,
+            "idle_pids": [
+              2115
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 10,
+          "time_ms": 13,
+          "pid": 2112,
+          "job": 1,
+          "tile": 0,
+          "attempt": 1,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 11,
+          "time_ms": 13,
+          "pid": 2112,
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 4,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 16,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 12,
+          "time_ms": 16,
+          "pid": 2113,
+          "job": 1,
+          "tile": 1,
+          "attempt": 1,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 13,
+          "time_ms": 16,
+          "pid": 2113,
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 5,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 15,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 14,
+          "time_ms": 19,
+          "pid": 2112,
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 15,
+          "time_ms": 19,
+          "pid": 2112,
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 6,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 14,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 16,
+          "time_ms": 22,
+          "pid": 2113,
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 17,
+          "time_ms": 22,
+          "pid": 2113,
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 7,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 13,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 18,
+          "time_ms": 26,
+          "pid": 2112,
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 19,
+          "time_ms": 26,
+          "pid": 2112,
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 8,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 12,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 20,
+          "time_ms": 29,
+          "pid": 2113,
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 21,
+          "time_ms": 29,
+          "pid": 2113,
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 9,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 11,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 22,
+          "time_ms": 32,
+          "pid": 2112,
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 23,
+          "time_ms": 32,
+          "pid": 2112,
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 10,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 10,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 24,
+          "time_ms": 35,
+          "pid": 2113,
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 25,
+          "time_ms": 35,
+          "pid": 2113,
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 11,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 9,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 26,
+          "time_ms": 38,
+          "pid": 2112,
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 27,
+          "time_ms": 38,
+          "pid": 2112,
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 12,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 8,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 28,
+          "time_ms": 42,
+          "pid": 2113,
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 29,
+          "time_ms": 42,
+          "pid": 2113,
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 13,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 7,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 30,
+          "time_ms": 45,
+          "pid": 2112,
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 31,
+          "time_ms": 45,
+          "pid": 2112,
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 14,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 6,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 32,
+          "time_ms": 48,
+          "pid": 2113,
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 33,
+          "time_ms": 48,
+          "pid": 2113,
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 15,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 5,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 34,
+          "time_ms": 52,
+          "pid": 2112,
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 35,
+          "time_ms": 52,
+          "pid": 2112,
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 16,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 4,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 36,
+          "time_ms": 55,
+          "pid": 2113,
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 37,
+          "time_ms": 55,
+          "pid": 2113,
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 17,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 3,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 38,
+          "time_ms": 58,
+          "pid": 2112,
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 39,
+          "time_ms": 58,
+          "pid": 2112,
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 18,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 2,
+            "idle_pids": [
+              2112
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 40,
+          "time_ms": 61,
+          "pid": 2113,
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 41,
+          "time_ms": 61,
+          "pid": 2113,
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 19,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 1,
+            "idle_pids": [
+              2113
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 42,
+          "time_ms": 64,
+          "pid": 2112,
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 43,
+          "time_ms": 66,
+          "pid": 2113,
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 44,
+          "time_ms": 70,
+          "pid": 2114,
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 45,
+          "time_ms": 78,
+          "pid": 2115,
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        }
+      ]
+    },
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 22,
+      "slot1_ok": true,
+      "slot1_gen": 23,
+      "active_gen": 23,
+      "checked_inodes": 27,
+      "checked_blocks": 135,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  },
+  {
+    "actual_process_crash": true,
+    "signal": 9,
+    "power_loss_test": false,
+    "phase": "partial",
+    "before_committed": 2,
+    "total": 20,
+    "resumed_skipped": 2,
+    "recomputed": 18,
+    "serial_match": true,
+    "recovery_ms": 66.6825,
+    "status": {
+      "job": {
+        "id": 1,
+        "owner": "alice",
+        "status": "completed",
+        "priority": "normal",
+        "operation": "invert",
+        "width": 257,
+        "height": 193,
+        "total": 20,
+        "completed": 20,
+        "paused": false,
+        "resumed_skipped": 2,
+        "eta_remaining_ms": 0,
+        "eta_initial_ms": -1,
+        "eta_initial_samples": 0,
+        "elapsed_ms": 55.7029,
+        "eta_error_ms": -1,
+        "prediction_scope": "current_queue_no_future_arrivals"
+      },
+      "tiles": [
+        {
+          "job": 1,
+          "tile": 0,
+          "attempt": 1,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 1,
+          "attempt": 1,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "pid": 2123,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2124,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2123,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2121,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 2122,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "pid": 2121,
+          "status": "completed"
+        }
+      ]
+    },
+    "events": {
+      "cursor": 41,
+      "events": [
+        {
+          "type": "worker_ready",
+          "seq": 1,
+          "time_ms": 3,
+          "pid": 2121,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 2,
+          "time_ms": 3,
+          "pid": 2122,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 3,
+          "time_ms": 3,
+          "pid": 2123,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 4,
+          "time_ms": 3,
+          "pid": 2124,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "job_queued",
+          "seq": 5,
+          "time_ms": 9,
+          "pid": 0,
+          "job": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 6,
+          "time_ms": 11,
+          "pid": 2121,
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 2,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 18,
+            "idle_pids": [
+              2121,
+              2122,
+              2123,
+              2124
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 7,
+          "time_ms": 11,
+          "pid": 2122,
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 3,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 17,
+            "idle_pids": [
+              2122,
+              2123,
+              2124
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 8,
+          "time_ms": 11,
+          "pid": 2123,
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 4,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 16,
+            "idle_pids": [
+              2123,
+              2124
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "dispatch",
+          "seq": 9,
+          "time_ms": 11,
+          "pid": 2124,
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 5,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 15,
+            "idle_pids": [
+              2124
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 10,
+          "time_ms": 13,
+          "pid": 2123,
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 11,
+          "time_ms": 13,
+          "pid": 2123,
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 6,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 14,
+            "idle_pids": [
+              2123
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 12,
+          "time_ms": 16,
+          "pid": 2121,
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 13,
+          "time_ms": 16,
+          "pid": 2121,
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 7,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 13,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 14,
+          "time_ms": 19,
+          "pid": 2122,
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 15,
+          "time_ms": 19,
+          "pid": 2122,
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 8,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 12,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 16,
+          "time_ms": 22,
+          "pid": 2121,
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 17,
+          "time_ms": 22,
+          "pid": 2121,
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 9,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 11,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 18,
+          "time_ms": 26,
+          "pid": 2122,
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 19,
+          "time_ms": 26,
+          "pid": 2122,
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 10,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 10,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 20,
+          "time_ms": 28,
+          "pid": 2121,
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 21,
+          "time_ms": 28,
+          "pid": 2121,
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 11,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 9,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 22,
+          "time_ms": 31,
+          "pid": 2122,
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 23,
+          "time_ms": 31,
+          "pid": 2122,
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 12,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 8,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 24,
+          "time_ms": 34,
+          "pid": 2121,
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 25,
+          "time_ms": 34,
+          "pid": 2121,
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 13,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 7,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 26,
+          "time_ms": 37,
+          "pid": 2122,
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 27,
+          "time_ms": 37,
+          "pid": 2122,
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 14,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 6,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 28,
+          "time_ms": 40,
+          "pid": 2121,
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 29,
+          "time_ms": 40,
+          "pid": 2121,
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 15,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 5,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 30,
+          "time_ms": 43,
+          "pid": 2122,
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 31,
+          "time_ms": 43,
+          "pid": 2122,
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 16,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 4,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 32,
+          "time_ms": 45,
+          "pid": 2121,
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 33,
+          "time_ms": 45,
+          "pid": 2121,
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 17,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 3,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 34,
+          "time_ms": 48,
+          "pid": 2122,
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 35,
+          "time_ms": 48,
+          "pid": 2122,
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 18,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 2,
+            "idle_pids": [
+              2122
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 36,
+          "time_ms": 50,
+          "pid": 2121,
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "dispatch",
+          "seq": 37,
+          "time_ms": 50,
+          "pid": 2121,
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "signal": 0,
+          "rule": "",
+          "decision": {
+            "policy": "strict_priority",
+            "high_head": null,
+            "normal_head": {
+              "job": 1,
+              "tile": 19,
+              "attempt": 1
+            },
+            "high_len": 0,
+            "normal_len": 1,
+            "idle_pids": [
+              2121
+            ],
+            "reason": "\u9ad8\u4f18\u961f\u5217\u4e3a\u7a7a\uff0c\u6309 FIFO \u4ece\u666e\u901a\u961f\u5934\u53d6\u5757"
+          }
+        },
+        {
+          "type": "commit",
+          "seq": 38,
+          "time_ms": 53,
+          "pid": 2122,
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 39,
+          "time_ms": 55,
+          "pid": 2121,
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 40,
+          "time_ms": 58,
+          "pid": 2123,
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "commit",
+          "seq": 41,
+          "time_ms": 63,
+          "pid": 2124,
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "signal": 0,
+          "rule": ""
+        }
+      ]
+    },
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 22,
+      "slot1_ok": true,
+      "slot1_gen": 23,
+      "active_gen": 23,
+      "checked_inodes": 27,
+      "checked_blocks": 135,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  },
+  {
+    "actual_process_crash": true,
+    "signal": 9,
+    "power_loss_test": false,
+    "phase": "final",
+    "before_committed": 20,
+    "total": 20,
+    "resumed_skipped": 20,
+    "recomputed": 0,
+    "serial_match": true,
+    "recovery_ms": 37.7568,
+    "status": {
+      "job": {
+        "id": 1,
+        "owner": "alice",
+        "status": "completed",
+        "priority": "normal",
+        "operation": "invert",
+        "width": 257,
+        "height": 193,
+        "total": 20,
+        "completed": 20,
+        "paused": false,
+        "resumed_skipped": 20,
+        "eta_remaining_ms": 0,
+        "eta_initial_ms": -1,
+        "eta_initial_samples": 0,
+        "elapsed_ms": -1,
+        "eta_error_ms": -1,
+        "prediction_scope": "current_queue_no_future_arrivals"
+      },
+      "tiles": [
+        {
+          "job": 1,
+          "tile": 0,
+          "attempt": 1,
+          "x": 0,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 1,
+          "attempt": 1,
+          "x": 64,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 2,
+          "attempt": 1,
+          "x": 128,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 3,
+          "attempt": 1,
+          "x": 192,
+          "y": 0,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 4,
+          "attempt": 1,
+          "x": 256,
+          "y": 0,
+          "width": 1,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 5,
+          "attempt": 1,
+          "x": 0,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 6,
+          "attempt": 1,
+          "x": 64,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 7,
+          "attempt": 1,
+          "x": 128,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 8,
+          "attempt": 1,
+          "x": 192,
+          "y": 64,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 9,
+          "attempt": 1,
+          "x": 256,
+          "y": 64,
+          "width": 1,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 10,
+          "attempt": 1,
+          "x": 0,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 11,
+          "attempt": 1,
+          "x": 64,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 12,
+          "attempt": 1,
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 13,
+          "attempt": 1,
+          "x": 192,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 14,
+          "attempt": 1,
+          "x": 256,
+          "y": 128,
+          "width": 1,
+          "height": 64,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 15,
+          "attempt": 1,
+          "x": 0,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 16,
+          "attempt": 1,
+          "x": 64,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 17,
+          "attempt": 1,
+          "x": 128,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 18,
+          "attempt": 1,
+          "x": 192,
+          "y": 192,
+          "width": 64,
+          "height": 1,
+          "pid": 0,
+          "status": "completed"
+        },
+        {
+          "job": 1,
+          "tile": 19,
+          "attempt": 1,
+          "x": 256,
+          "y": 192,
+          "width": 1,
+          "height": 1,
+          "pid": 0,
+          "status": "completed"
+        }
+      ]
+    },
+    "events": {
+      "cursor": 4,
+      "events": [
+        {
+          "type": "worker_ready",
+          "seq": 1,
+          "time_ms": 4,
+          "pid": 2130,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 2,
+          "time_ms": 4,
+          "pid": 2131,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 3,
+          "time_ms": 4,
+          "pid": 2132,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        },
+        {
+          "type": "worker_ready",
+          "seq": 4,
+          "time_ms": 4,
+          "pid": 2133,
+          "job": 0,
+          "signal": 0,
+          "rule": ""
+        }
+      ]
+    },
+    "fsck": {
+      "ok": true,
+      "superblock_ok": true,
+      "slot0_ok": true,
+      "slot0_gen": 24,
+      "slot1_ok": true,
+      "slot1_gen": 25,
+      "active_gen": 25,
+      "checked_inodes": 27,
+      "checked_blocks": 135,
+      "orphan_blocks": 0,
+      "cross_linked_blocks": 0,
+      "missing_bitmap_bits": 0,
+      "errors": []
+    }
+  }
+]

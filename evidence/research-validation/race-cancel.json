@@ -1,0 +1,41 @@
+{
+  "deleted_job": 12,
+  "workers": [
+    {
+      "pid": 2138,
+      "rss_kb": 4160,
+      "proc_state": "S",
+      "tiles_done": 1,
+      "ipc_bytes": 49312,
+      "hung": false,
+      "current": null
+    },
+    {
+      "pid": 2139,
+      "rss_kb": 4160,
+      "proc_state": "S",
+      "tiles_done": 1,
+      "ipc_bytes": 49312,
+      "hung": false,
+      "current": null
+    },
+    {
+      "pid": 2085,
+      "rss_kb": 4160,
+      "proc_state": "S",
+      "tiles_done": 12,
+      "ipc_bytes": 295872,
+      "hung": false,
+      "current": null
+    },
+    {
+      "pid": 2086,
+      "rss_kb": 4160,
+      "proc_state": "S",
+      "tiles_done": 12,
+      "ipc_bytes": 295872,
+      "hung": false,
+      "current": null
+    }
+  ]
+}

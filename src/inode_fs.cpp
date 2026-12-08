@@ -4,6 +4,7 @@
 #include <array>
 #include <cerrno>
 #include <cstring>
+#include <csignal>
 #include <fcntl.h>
 #include <fstream>
 #include <iomanip>
@@ -277,6 +278,7 @@ struct ImageDisk::State {
     std::uint64_t generation = 0;
     bool dirty = false;
     CrashStage crash_stage = CrashStage::none;
+    bool stop_on_crash = false;
     mutable LruBlockCache cache{64};
 
     explicit State(const std::string& p, bool create = false, std::uint32_t capacity_mib = 0)
@@ -373,6 +375,7 @@ struct ImageDisk::State {
         flush(file.fd);
         if (crash_stage == CrashStage::before_meta_publish) {
             crash_stage = CrashStage::none;
+            if (stop_on_crash) { std::raise(SIGSTOP); _exit(86); }
             throw CrashInjectedError(CrashStage::before_meta_publish,
                                      "injected crash right before publishing metadata slot");
         }
@@ -449,6 +452,7 @@ struct ImageDisk::State {
 
         if (!ids.empty() && crash_stage == CrashStage::before_block_write) {
             crash_stage = CrashStage::none;
+            if (stop_on_crash) { std::raise(SIGSTOP); _exit(86); }
             throw CrashInjectedError(CrashStage::before_block_write,
                                      "injected crash before writing data blocks");
         }
@@ -464,6 +468,7 @@ struct ImageDisk::State {
         if (!ids.empty() && crash_stage == CrashStage::after_block_write) {
             flush(file.fd);
             crash_stage = CrashStage::none;
+            if (stop_on_crash) { std::raise(SIGSTOP); _exit(86); }
             throw CrashInjectedError(CrashStage::after_block_write,
                                      "injected crash after writing data blocks (before metadata publish)");
         }
@@ -793,8 +798,9 @@ std::string ImageDisk::backup_to(const std::string& backup_path) {
     return file_checksum_hex(backup_path);
 }
 
-void ImageDisk::set_crash_stage(CrashStage stage) {
+void ImageDisk::set_crash_stage(CrashStage stage, bool stop_process) {
     state_->crash_stage = stage;
+    state_->stop_on_crash = stop_process;
 }
 
 FsckReport ImageDisk::fsck() const {

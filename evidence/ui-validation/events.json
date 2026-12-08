@@ -1,0 +1,8815 @@
+{
+  "events": [
+    {
+      "type": "commit",
+      "seq": 908,
+      "time_ms": 374034,
+      "pid": 2208,
+      "job": 33,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 909,
+      "time_ms": 374037,
+      "pid": 2208,
+      "job": 33,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 33,
+          "tile": 15,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 910,
+      "time_ms": 374625,
+      "pid": 2382,
+      "job": 33,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 911,
+      "time_ms": 374628,
+      "pid": 2382,
+      "job": 33,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 33,
+          "tile": 16,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2382
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 912,
+      "time_ms": 374632,
+      "pid": 1849,
+      "job": 33,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 913,
+      "time_ms": 374635,
+      "pid": 1849,
+      "job": 33,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 33,
+          "tile": 17,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 914,
+      "time_ms": 374638,
+      "pid": 2207,
+      "job": 33,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 915,
+      "time_ms": 374641,
+      "pid": 2207,
+      "job": 33,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 33,
+          "tile": 18,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 916,
+      "time_ms": 374646,
+      "pid": 2208,
+      "job": 33,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 917,
+      "time_ms": 374649,
+      "pid": 2208,
+      "job": 33,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 33,
+          "tile": 19,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 918,
+      "time_ms": 375234,
+      "pid": 2382,
+      "job": 33,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 919,
+      "time_ms": 375241,
+      "pid": 1849,
+      "job": 33,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 920,
+      "time_ms": 375247,
+      "pid": 2207,
+      "job": 33,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 921,
+      "time_ms": 375258,
+      "pid": 2208,
+      "job": 33,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 922,
+      "time_ms": 375546,
+      "pid": 0,
+      "job": 35,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 923,
+      "time_ms": 375546,
+      "pid": 2382,
+      "job": 35,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 20,
+        "idle_pids": [
+          2382,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 924,
+      "time_ms": 375546,
+      "pid": 1849,
+      "job": 35,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 19,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 925,
+      "time_ms": 375546,
+      "pid": 2207,
+      "job": 35,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 18,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 926,
+      "time_ms": 375546,
+      "pid": 2208,
+      "job": 35,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 17,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "job_queued",
+      "seq": 927,
+      "time_ms": 375626,
+      "pid": 0,
+      "job": 36,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_exit",
+      "seq": 928,
+      "time_ms": 376139,
+      "pid": 2382,
+      "job": 35,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 9,
+      "rule": ""
+    },
+    {
+      "type": "requeue",
+      "seq": 929,
+      "time_ms": 376139,
+      "pid": 2382,
+      "job": 35,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 930,
+      "time_ms": 376140,
+      "pid": 2514,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 931,
+      "time_ms": 376144,
+      "pid": 2514,
+      "job": 36,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 0,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 12,
+        "normal_len": 17,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 932,
+      "time_ms": 376254,
+      "pid": 1849,
+      "job": 35,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 933,
+      "time_ms": 376257,
+      "pid": 1849,
+      "job": 36,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 1,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 11,
+        "normal_len": 17,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 934,
+      "time_ms": 376261,
+      "pid": 2207,
+      "job": 35,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 935,
+      "time_ms": 376264,
+      "pid": 2207,
+      "job": 36,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 2,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 10,
+        "normal_len": 17,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 936,
+      "time_ms": 376268,
+      "pid": 2208,
+      "job": 35,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 937,
+      "time_ms": 376271,
+      "pid": 2208,
+      "job": 36,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 3,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 9,
+        "normal_len": 17,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 938,
+      "time_ms": 376855,
+      "pid": 2514,
+      "job": 36,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 939,
+      "time_ms": 376858,
+      "pid": 2514,
+      "job": 36,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 4,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 8,
+        "normal_len": 17,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 940,
+      "time_ms": 376964,
+      "pid": 1849,
+      "job": 36,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 941,
+      "time_ms": 376968,
+      "pid": 1849,
+      "job": 36,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 5,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 7,
+        "normal_len": 17,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 942,
+      "time_ms": 376971,
+      "pid": 2207,
+      "job": 36,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 943,
+      "time_ms": 376974,
+      "pid": 2207,
+      "job": 36,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 6,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 6,
+        "normal_len": 17,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 944,
+      "time_ms": 376978,
+      "pid": 2208,
+      "job": 36,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 945,
+      "time_ms": 376981,
+      "pid": 2208,
+      "job": 36,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 7,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 5,
+        "normal_len": 17,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 946,
+      "time_ms": 377566,
+      "pid": 2514,
+      "job": 36,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 947,
+      "time_ms": 377569,
+      "pid": 2514,
+      "job": 36,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 8,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 4,
+        "normal_len": 17,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 948,
+      "time_ms": 377673,
+      "pid": 1849,
+      "job": 36,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 949,
+      "time_ms": 377676,
+      "pid": 1849,
+      "job": 36,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 9,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 3,
+        "normal_len": 17,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 950,
+      "time_ms": 377680,
+      "pid": 2207,
+      "job": 36,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 951,
+      "time_ms": 377683,
+      "pid": 2207,
+      "job": 36,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 10,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 2,
+        "normal_len": 17,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 952,
+      "time_ms": 377686,
+      "pid": 2208,
+      "job": 36,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 953,
+      "time_ms": 377689,
+      "pid": 2208,
+      "job": 36,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 36,
+          "tile": 11,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 1,
+        "normal_len": 17,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 954,
+      "time_ms": 378279,
+      "pid": 2514,
+      "job": 36,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 955,
+      "time_ms": 378282,
+      "pid": 2514,
+      "job": 35,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 17,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 956,
+      "time_ms": 378382,
+      "pid": 1849,
+      "job": 36,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 957,
+      "time_ms": 378385,
+      "pid": 1849,
+      "job": 35,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 16,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 958,
+      "time_ms": 378388,
+      "pid": 2207,
+      "job": 36,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 959,
+      "time_ms": 378391,
+      "pid": 2207,
+      "job": 35,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 15,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 960,
+      "time_ms": 378396,
+      "pid": 2208,
+      "job": 36,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 961,
+      "time_ms": 378399,
+      "pid": 2208,
+      "job": 35,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 14,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 962,
+      "time_ms": 378988,
+      "pid": 2514,
+      "job": 35,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 963,
+      "time_ms": 378991,
+      "pid": 2514,
+      "job": 35,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 13,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 964,
+      "time_ms": 379094,
+      "pid": 1849,
+      "job": 35,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 965,
+      "time_ms": 379098,
+      "pid": 1849,
+      "job": 35,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 966,
+      "time_ms": 379103,
+      "pid": 2207,
+      "job": 35,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 967,
+      "time_ms": 379106,
+      "pid": 2207,
+      "job": 35,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 968,
+      "time_ms": 379113,
+      "pid": 2208,
+      "job": 35,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 969,
+      "time_ms": 379116,
+      "pid": 2208,
+      "job": 35,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 970,
+      "time_ms": 379697,
+      "pid": 2514,
+      "job": 35,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 971,
+      "time_ms": 379701,
+      "pid": 2514,
+      "job": 35,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 12,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 972,
+      "time_ms": 379804,
+      "pid": 1849,
+      "job": 35,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 973,
+      "time_ms": 379808,
+      "pid": 1849,
+      "job": 35,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 13,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 974,
+      "time_ms": 379812,
+      "pid": 2207,
+      "job": 35,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 975,
+      "time_ms": 379815,
+      "pid": 2207,
+      "job": 35,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 14,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 976,
+      "time_ms": 379824,
+      "pid": 2208,
+      "job": 35,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 977,
+      "time_ms": 379828,
+      "pid": 2208,
+      "job": 35,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 15,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 978,
+      "time_ms": 380408,
+      "pid": 2514,
+      "job": 35,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 979,
+      "time_ms": 380411,
+      "pid": 2514,
+      "job": 35,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 16,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 980,
+      "time_ms": 380512,
+      "pid": 1849,
+      "job": 35,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 981,
+      "time_ms": 380515,
+      "pid": 1849,
+      "job": 35,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 17,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 982,
+      "time_ms": 380518,
+      "pid": 2207,
+      "job": 35,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 983,
+      "time_ms": 380522,
+      "pid": 2207,
+      "job": 35,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 18,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 984,
+      "time_ms": 380535,
+      "pid": 2208,
+      "job": 35,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 985,
+      "time_ms": 380538,
+      "pid": 2208,
+      "job": 35,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 19,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 986,
+      "time_ms": 381116,
+      "pid": 2514,
+      "job": 35,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 987,
+      "time_ms": 381119,
+      "pid": 2514,
+      "job": 35,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 35,
+          "tile": 0,
+          "attempt": 2
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列为空，从普通队列派发故障重试块 (Attempt #2)"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 988,
+      "time_ms": 381219,
+      "pid": 1849,
+      "job": 35,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 989,
+      "time_ms": 381225,
+      "pid": 2207,
+      "job": 35,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 990,
+      "time_ms": 381244,
+      "pid": 2208,
+      "job": 35,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 991,
+      "time_ms": 381829,
+      "pid": 2514,
+      "job": 35,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 992,
+      "time_ms": 382044,
+      "pid": 0,
+      "job": 37,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 993,
+      "time_ms": 382044,
+      "pid": 2514,
+      "job": 37,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 20,
+        "idle_pids": [
+          2514,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 994,
+      "time_ms": 382044,
+      "pid": 1849,
+      "job": 37,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 19,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 995,
+      "time_ms": 382044,
+      "pid": 2207,
+      "job": 37,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 18,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 996,
+      "time_ms": 382044,
+      "pid": 2208,
+      "job": 37,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 17,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "job_queued",
+      "seq": 997,
+      "time_ms": 382124,
+      "pid": 0,
+      "job": 38,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 998,
+      "time_ms": 382751,
+      "pid": 2514,
+      "job": 37,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 999,
+      "time_ms": 382754,
+      "pid": 2514,
+      "job": 38,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 0,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 12,
+        "normal_len": 16,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1000,
+      "time_ms": 382758,
+      "pid": 1849,
+      "job": 37,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1001,
+      "time_ms": 382762,
+      "pid": 1849,
+      "job": 38,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 1,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 11,
+        "normal_len": 16,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1002,
+      "time_ms": 382765,
+      "pid": 2207,
+      "job": 37,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1003,
+      "time_ms": 382769,
+      "pid": 2207,
+      "job": 38,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 2,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 10,
+        "normal_len": 16,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1004,
+      "time_ms": 382773,
+      "pid": 2208,
+      "job": 37,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1005,
+      "time_ms": 382776,
+      "pid": 2208,
+      "job": 38,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 3,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 9,
+        "normal_len": 16,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1006,
+      "time_ms": 383463,
+      "pid": 2514,
+      "job": 38,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1007,
+      "time_ms": 383467,
+      "pid": 2514,
+      "job": 38,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 4,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 8,
+        "normal_len": 16,
+        "idle_pids": [
+          2514
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1008,
+      "time_ms": 383472,
+      "pid": 1849,
+      "job": 38,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1009,
+      "time_ms": 383475,
+      "pid": 1849,
+      "job": 38,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 5,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 7,
+        "normal_len": 16,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1010,
+      "time_ms": 383479,
+      "pid": 2207,
+      "job": 38,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1011,
+      "time_ms": 383482,
+      "pid": 2207,
+      "job": 38,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 6,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 6,
+        "normal_len": 16,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1012,
+      "time_ms": 383486,
+      "pid": 2208,
+      "job": 38,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1013,
+      "time_ms": 383489,
+      "pid": 2208,
+      "job": 38,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 7,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 5,
+        "normal_len": 16,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "worker_exit",
+      "seq": 1014,
+      "time_ms": 383950,
+      "pid": 2514,
+      "job": 38,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 9,
+      "rule": ""
+    },
+    {
+      "type": "requeue",
+      "seq": 1015,
+      "time_ms": 383950,
+      "pid": 2514,
+      "job": 38,
+      "tile": 4,
+      "attempt": 2,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1016,
+      "time_ms": 383951,
+      "pid": 2517,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1017,
+      "time_ms": 383954,
+      "pid": 2517,
+      "job": 38,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 8,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 5,
+        "normal_len": 16,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1018,
+      "time_ms": 384185,
+      "pid": 1849,
+      "job": 38,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1019,
+      "time_ms": 384188,
+      "pid": 1849,
+      "job": 38,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 9,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 4,
+        "normal_len": 16,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1020,
+      "time_ms": 384191,
+      "pid": 2207,
+      "job": 38,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1021,
+      "time_ms": 384194,
+      "pid": 2207,
+      "job": 38,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 10,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 3,
+        "normal_len": 16,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1022,
+      "time_ms": 384198,
+      "pid": 2208,
+      "job": 38,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1023,
+      "time_ms": 384201,
+      "pid": 2208,
+      "job": 38,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 11,
+          "attempt": 1
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 2,
+        "normal_len": 16,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1024,
+      "time_ms": 384659,
+      "pid": 2517,
+      "job": 38,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1025,
+      "time_ms": 384662,
+      "pid": 2517,
+      "job": 38,
+      "tile": 4,
+      "attempt": 2,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 38,
+          "tile": 4,
+          "attempt": 2
+        },
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 1,
+        "normal_len": 16,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列非空，严格优先级优先派发故障重试块 (Attempt #2)"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1026,
+      "time_ms": 384894,
+      "pid": 1849,
+      "job": 38,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1027,
+      "time_ms": 384897,
+      "pid": 1849,
+      "job": 37,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 16,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1028,
+      "time_ms": 384900,
+      "pid": 2207,
+      "job": 38,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1029,
+      "time_ms": 384903,
+      "pid": 2207,
+      "job": 37,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 15,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1030,
+      "time_ms": 384907,
+      "pid": 2208,
+      "job": 38,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1031,
+      "time_ms": 384910,
+      "pid": 2208,
+      "job": 37,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 14,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1032,
+      "time_ms": 385371,
+      "pid": 2517,
+      "job": 38,
+      "tile": 4,
+      "attempt": 2,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1033,
+      "time_ms": 385374,
+      "pid": 2517,
+      "job": 37,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 13,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1034,
+      "time_ms": 385603,
+      "pid": 1849,
+      "job": 37,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1035,
+      "time_ms": 385606,
+      "pid": 1849,
+      "job": 37,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1036,
+      "time_ms": 385610,
+      "pid": 2207,
+      "job": 37,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1037,
+      "time_ms": 385613,
+      "pid": 2207,
+      "job": 37,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1038,
+      "time_ms": 385616,
+      "pid": 2208,
+      "job": 37,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1039,
+      "time_ms": 385620,
+      "pid": 2208,
+      "job": 37,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1040,
+      "time_ms": 386078,
+      "pid": 2517,
+      "job": 37,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1041,
+      "time_ms": 386081,
+      "pid": 2517,
+      "job": 37,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1042,
+      "time_ms": 386312,
+      "pid": 1849,
+      "job": 37,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1043,
+      "time_ms": 386315,
+      "pid": 1849,
+      "job": 37,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 12,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1044,
+      "time_ms": 386319,
+      "pid": 2207,
+      "job": 37,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1045,
+      "time_ms": 386322,
+      "pid": 2207,
+      "job": 37,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 13,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1046,
+      "time_ms": 386326,
+      "pid": 2208,
+      "job": 37,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1047,
+      "time_ms": 386329,
+      "pid": 2208,
+      "job": 37,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 14,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1048,
+      "time_ms": 386786,
+      "pid": 2517,
+      "job": 37,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1049,
+      "time_ms": 386789,
+      "pid": 2517,
+      "job": 37,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 15,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1050,
+      "time_ms": 387021,
+      "pid": 1849,
+      "job": 37,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1051,
+      "time_ms": 387024,
+      "pid": 1849,
+      "job": 37,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 16,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1052,
+      "time_ms": 387028,
+      "pid": 2207,
+      "job": 37,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1053,
+      "time_ms": 387032,
+      "pid": 2207,
+      "job": 37,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 17,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1054,
+      "time_ms": 387036,
+      "pid": 2208,
+      "job": 37,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1055,
+      "time_ms": 387040,
+      "pid": 2208,
+      "job": 37,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 18,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1056,
+      "time_ms": 387493,
+      "pid": 2517,
+      "job": 37,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1057,
+      "time_ms": 387496,
+      "pid": 2517,
+      "job": 37,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 37,
+          "tile": 19,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1058,
+      "time_ms": 387730,
+      "pid": 1849,
+      "job": 37,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1059,
+      "time_ms": 387737,
+      "pid": 2207,
+      "job": 37,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1060,
+      "time_ms": 387745,
+      "pid": 2208,
+      "job": 37,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1061,
+      "time_ms": 388206,
+      "pid": 2517,
+      "job": 37,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1062,
+      "time_ms": 437513,
+      "pid": 0,
+      "job": 39,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1063,
+      "time_ms": 437513,
+      "pid": 2517,
+      "job": 39,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 39,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1064,
+      "time_ms": 437513,
+      "pid": 1849,
+      "job": 39,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 39,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1065,
+      "time_ms": 437513,
+      "pid": 2207,
+      "job": 39,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 39,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1066,
+      "time_ms": 437513,
+      "pid": 2208,
+      "job": 39,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 39,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1067,
+      "time_ms": 438223,
+      "pid": 2517,
+      "job": 39,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1068,
+      "time_ms": 438226,
+      "pid": 2517,
+      "job": 39,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 4,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 8,
+        "normal_len": 0,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1069,
+      "time_ms": 438229,
+      "pid": 1849,
+      "job": 39,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1070,
+      "time_ms": 438233,
+      "pid": 1849,
+      "job": 39,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 5,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 7,
+        "normal_len": 0,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1071,
+      "time_ms": 438237,
+      "pid": 2207,
+      "job": 39,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1072,
+      "time_ms": 438240,
+      "pid": 2207,
+      "job": 39,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 6,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 6,
+        "normal_len": 0,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1073,
+      "time_ms": 438243,
+      "pid": 2208,
+      "job": 39,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1074,
+      "time_ms": 438246,
+      "pid": 2208,
+      "job": 39,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 7,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 5,
+        "normal_len": 0,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1075,
+      "time_ms": 438932,
+      "pid": 2517,
+      "job": 39,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1076,
+      "time_ms": 438935,
+      "pid": 2517,
+      "job": 39,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 8,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 4,
+        "normal_len": 0,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1077,
+      "time_ms": 438939,
+      "pid": 1849,
+      "job": 39,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1078,
+      "time_ms": 438942,
+      "pid": 1849,
+      "job": 39,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 9,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 3,
+        "normal_len": 0,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1079,
+      "time_ms": 438945,
+      "pid": 2207,
+      "job": 39,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1080,
+      "time_ms": 438949,
+      "pid": 2207,
+      "job": 39,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 10,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 2,
+        "normal_len": 0,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1081,
+      "time_ms": 438952,
+      "pid": 2208,
+      "job": 39,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1082,
+      "time_ms": 438955,
+      "pid": 2208,
+      "job": 39,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": {
+          "job": 39,
+          "tile": 11,
+          "attempt": 1
+        },
+        "normal_head": null,
+        "high_len": 1,
+        "normal_len": 0,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列非空，严格双优先级优先从高优队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1083,
+      "time_ms": 439643,
+      "pid": 2517,
+      "job": 39,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1084,
+      "time_ms": 439649,
+      "pid": 1849,
+      "job": 39,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1085,
+      "time_ms": 439656,
+      "pid": 2207,
+      "job": 39,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1086,
+      "time_ms": 439664,
+      "pid": 2208,
+      "job": 39,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1087,
+      "time_ms": 440318,
+      "pid": 0,
+      "job": 40,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1088,
+      "time_ms": 440318,
+      "pid": 2517,
+      "job": 40,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1089,
+      "time_ms": 440318,
+      "pid": 1849,
+      "job": 40,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1090,
+      "time_ms": 440318,
+      "pid": 2207,
+      "job": 40,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1091,
+      "time_ms": 440318,
+      "pid": 2208,
+      "job": 40,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1092,
+      "time_ms": 441026,
+      "pid": 2517,
+      "job": 40,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1093,
+      "time_ms": 441030,
+      "pid": 2517,
+      "job": 40,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1094,
+      "time_ms": 441033,
+      "pid": 1849,
+      "job": 40,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1095,
+      "time_ms": 441036,
+      "pid": 1849,
+      "job": 40,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1096,
+      "time_ms": 441040,
+      "pid": 2207,
+      "job": 40,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1097,
+      "time_ms": 441043,
+      "pid": 2207,
+      "job": 40,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1098,
+      "time_ms": 441046,
+      "pid": 2208,
+      "job": 40,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1099,
+      "time_ms": 441049,
+      "pid": 2208,
+      "job": 40,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1100,
+      "time_ms": 441738,
+      "pid": 2517,
+      "job": 40,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1101,
+      "time_ms": 441741,
+      "pid": 2517,
+      "job": 40,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1102,
+      "time_ms": 441745,
+      "pid": 1849,
+      "job": 40,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1103,
+      "time_ms": 441749,
+      "pid": 1849,
+      "job": 40,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1104,
+      "time_ms": 441752,
+      "pid": 2207,
+      "job": 40,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1105,
+      "time_ms": 441755,
+      "pid": 2207,
+      "job": 40,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1106,
+      "time_ms": 441758,
+      "pid": 2208,
+      "job": 40,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1107,
+      "time_ms": 441761,
+      "pid": 2208,
+      "job": 40,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 40,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1108,
+      "time_ms": 442449,
+      "pid": 2517,
+      "job": 40,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1109,
+      "time_ms": 442455,
+      "pid": 1849,
+      "job": 40,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1110,
+      "time_ms": 442462,
+      "pid": 2207,
+      "job": 40,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1111,
+      "time_ms": 442471,
+      "pid": 2208,
+      "job": 40,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1112,
+      "time_ms": 443288,
+      "pid": 0,
+      "job": 41,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1113,
+      "time_ms": 443288,
+      "pid": 2517,
+      "job": 41,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1114,
+      "time_ms": 443288,
+      "pid": 1849,
+      "job": 41,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1115,
+      "time_ms": 443288,
+      "pid": 2207,
+      "job": 41,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1116,
+      "time_ms": 443288,
+      "pid": 2208,
+      "job": 41,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1117,
+      "time_ms": 443996,
+      "pid": 2517,
+      "job": 41,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1118,
+      "time_ms": 443999,
+      "pid": 2517,
+      "job": 41,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1119,
+      "time_ms": 444002,
+      "pid": 1849,
+      "job": 41,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1120,
+      "time_ms": 444005,
+      "pid": 1849,
+      "job": 41,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1121,
+      "time_ms": 444008,
+      "pid": 2207,
+      "job": 41,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1122,
+      "time_ms": 444011,
+      "pid": 2207,
+      "job": 41,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1123,
+      "time_ms": 444014,
+      "pid": 2208,
+      "job": 41,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1124,
+      "time_ms": 444017,
+      "pid": 2208,
+      "job": 41,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1125,
+      "time_ms": 444704,
+      "pid": 2517,
+      "job": 41,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1126,
+      "time_ms": 444707,
+      "pid": 2517,
+      "job": 41,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1127,
+      "time_ms": 444710,
+      "pid": 1849,
+      "job": 41,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1128,
+      "time_ms": 444713,
+      "pid": 1849,
+      "job": 41,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1129,
+      "time_ms": 444717,
+      "pid": 2207,
+      "job": 41,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1130,
+      "time_ms": 444720,
+      "pid": 2207,
+      "job": 41,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1131,
+      "time_ms": 444723,
+      "pid": 2208,
+      "job": 41,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1132,
+      "time_ms": 444726,
+      "pid": 2208,
+      "job": 41,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 41,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1133,
+      "time_ms": 445414,
+      "pid": 2517,
+      "job": 41,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1134,
+      "time_ms": 445422,
+      "pid": 1849,
+      "job": 41,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1135,
+      "time_ms": 445429,
+      "pid": 2207,
+      "job": 41,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1136,
+      "time_ms": 445437,
+      "pid": 2208,
+      "job": 41,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1137,
+      "time_ms": 446323,
+      "pid": 0,
+      "job": 42,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1138,
+      "time_ms": 446323,
+      "pid": 2517,
+      "job": 42,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1139,
+      "time_ms": 446323,
+      "pid": 1849,
+      "job": 42,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1140,
+      "time_ms": 446323,
+      "pid": 2207,
+      "job": 42,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1141,
+      "time_ms": 446323,
+      "pid": 2208,
+      "job": 42,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1142,
+      "time_ms": 447045,
+      "pid": 2517,
+      "job": 42,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1143,
+      "time_ms": 447048,
+      "pid": 2517,
+      "job": 42,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1144,
+      "time_ms": 447051,
+      "pid": 1849,
+      "job": 42,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1145,
+      "time_ms": 447054,
+      "pid": 1849,
+      "job": 42,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1146,
+      "time_ms": 447057,
+      "pid": 2207,
+      "job": 42,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1147,
+      "time_ms": 447061,
+      "pid": 2207,
+      "job": 42,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1148,
+      "time_ms": 447063,
+      "pid": 2208,
+      "job": 42,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1149,
+      "time_ms": 447066,
+      "pid": 2208,
+      "job": 42,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1150,
+      "time_ms": 447757,
+      "pid": 2517,
+      "job": 42,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1151,
+      "time_ms": 447761,
+      "pid": 2517,
+      "job": 42,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1152,
+      "time_ms": 447764,
+      "pid": 1849,
+      "job": 42,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1153,
+      "time_ms": 447768,
+      "pid": 1849,
+      "job": 42,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1154,
+      "time_ms": 447772,
+      "pid": 2207,
+      "job": 42,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1155,
+      "time_ms": 447775,
+      "pid": 2207,
+      "job": 42,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1156,
+      "time_ms": 447779,
+      "pid": 2208,
+      "job": 42,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1157,
+      "time_ms": 447782,
+      "pid": 2208,
+      "job": 42,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 42,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1158,
+      "time_ms": 448468,
+      "pid": 2517,
+      "job": 42,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1159,
+      "time_ms": 448474,
+      "pid": 1849,
+      "job": 42,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1160,
+      "time_ms": 448480,
+      "pid": 2207,
+      "job": 42,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1161,
+      "time_ms": 448489,
+      "pid": 2208,
+      "job": 42,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1162,
+      "time_ms": 449275,
+      "pid": 0,
+      "job": 43,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1163,
+      "time_ms": 449275,
+      "pid": 2517,
+      "job": 43,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1164,
+      "time_ms": 449275,
+      "pid": 1849,
+      "job": 43,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1165,
+      "time_ms": 449275,
+      "pid": 2207,
+      "job": 43,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1166,
+      "time_ms": 449275,
+      "pid": 2208,
+      "job": 43,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1167,
+      "time_ms": 449985,
+      "pid": 2517,
+      "job": 43,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1168,
+      "time_ms": 449988,
+      "pid": 2517,
+      "job": 43,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1169,
+      "time_ms": 449991,
+      "pid": 1849,
+      "job": 43,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1170,
+      "time_ms": 449994,
+      "pid": 1849,
+      "job": 43,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1171,
+      "time_ms": 449997,
+      "pid": 2207,
+      "job": 43,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1172,
+      "time_ms": 450001,
+      "pid": 2207,
+      "job": 43,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1173,
+      "time_ms": 450004,
+      "pid": 2208,
+      "job": 43,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1174,
+      "time_ms": 450007,
+      "pid": 2208,
+      "job": 43,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1175,
+      "time_ms": 450695,
+      "pid": 2517,
+      "job": 43,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1176,
+      "time_ms": 450699,
+      "pid": 2517,
+      "job": 43,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1177,
+      "time_ms": 450703,
+      "pid": 1849,
+      "job": 43,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1178,
+      "time_ms": 450707,
+      "pid": 1849,
+      "job": 43,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1179,
+      "time_ms": 450712,
+      "pid": 2207,
+      "job": 43,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1180,
+      "time_ms": 450715,
+      "pid": 2207,
+      "job": 43,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1181,
+      "time_ms": 450720,
+      "pid": 2208,
+      "job": 43,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1182,
+      "time_ms": 450723,
+      "pid": 2208,
+      "job": 43,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 43,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1183,
+      "time_ms": 451406,
+      "pid": 2517,
+      "job": 43,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1184,
+      "time_ms": 451413,
+      "pid": 1849,
+      "job": 43,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1185,
+      "time_ms": 451420,
+      "pid": 2207,
+      "job": 43,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1186,
+      "time_ms": 451434,
+      "pid": 2208,
+      "job": 43,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1187,
+      "time_ms": 452347,
+      "pid": 0,
+      "job": 44,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1188,
+      "time_ms": 452347,
+      "pid": 2517,
+      "job": 44,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1189,
+      "time_ms": 452347,
+      "pid": 1849,
+      "job": 44,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1190,
+      "time_ms": 452347,
+      "pid": 2207,
+      "job": 44,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1191,
+      "time_ms": 452347,
+      "pid": 2208,
+      "job": 44,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1192,
+      "time_ms": 453057,
+      "pid": 2517,
+      "job": 44,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1193,
+      "time_ms": 453060,
+      "pid": 2517,
+      "job": 44,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1194,
+      "time_ms": 453063,
+      "pid": 1849,
+      "job": 44,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1195,
+      "time_ms": 453067,
+      "pid": 1849,
+      "job": 44,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1196,
+      "time_ms": 453069,
+      "pid": 2207,
+      "job": 44,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1197,
+      "time_ms": 453072,
+      "pid": 2207,
+      "job": 44,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1198,
+      "time_ms": 453075,
+      "pid": 2208,
+      "job": 44,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1199,
+      "time_ms": 453079,
+      "pid": 2208,
+      "job": 44,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1200,
+      "time_ms": 453768,
+      "pid": 2517,
+      "job": 44,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1201,
+      "time_ms": 453771,
+      "pid": 2517,
+      "job": 44,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1202,
+      "time_ms": 453776,
+      "pid": 1849,
+      "job": 44,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1203,
+      "time_ms": 453779,
+      "pid": 1849,
+      "job": 44,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1204,
+      "time_ms": 453784,
+      "pid": 2207,
+      "job": 44,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1205,
+      "time_ms": 453787,
+      "pid": 2207,
+      "job": 44,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1206,
+      "time_ms": 453790,
+      "pid": 2208,
+      "job": 44,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1207,
+      "time_ms": 453793,
+      "pid": 2208,
+      "job": 44,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 44,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1208,
+      "time_ms": 454476,
+      "pid": 2517,
+      "job": 44,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1209,
+      "time_ms": 454483,
+      "pid": 1849,
+      "job": 44,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1210,
+      "time_ms": 454492,
+      "pid": 2207,
+      "job": 44,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1211,
+      "time_ms": 454499,
+      "pid": 2208,
+      "job": 44,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1212,
+      "time_ms": 455193,
+      "pid": 0,
+      "job": 45,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1213,
+      "time_ms": 455193,
+      "pid": 2517,
+      "job": 45,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517,
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1214,
+      "time_ms": 455193,
+      "pid": 1849,
+      "job": 45,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849,
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1215,
+      "time_ms": 455193,
+      "pid": 2207,
+      "job": 45,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2207,
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1216,
+      "time_ms": 455193,
+      "pid": 2208,
+      "job": 45,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1217,
+      "time_ms": 455900,
+      "pid": 2517,
+      "job": 45,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1218,
+      "time_ms": 455903,
+      "pid": 2517,
+      "job": 45,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1219,
+      "time_ms": 455906,
+      "pid": 1849,
+      "job": 45,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1220,
+      "time_ms": 455909,
+      "pid": 1849,
+      "job": 45,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1221,
+      "time_ms": 455912,
+      "pid": 2207,
+      "job": 45,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1222,
+      "time_ms": 455915,
+      "pid": 2207,
+      "job": 45,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1223,
+      "time_ms": 455918,
+      "pid": 2208,
+      "job": 45,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1224,
+      "time_ms": 455921,
+      "pid": 2208,
+      "job": 45,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1225,
+      "time_ms": 456608,
+      "pid": 2517,
+      "job": 45,
+      "tile": 4,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1226,
+      "time_ms": 456611,
+      "pid": 2517,
+      "job": 45,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1227,
+      "time_ms": 456615,
+      "pid": 1849,
+      "job": 45,
+      "tile": 5,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1228,
+      "time_ms": 456618,
+      "pid": 1849,
+      "job": 45,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1229,
+      "time_ms": 456622,
+      "pid": 2207,
+      "job": 45,
+      "tile": 6,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1230,
+      "time_ms": 456625,
+      "pid": 2207,
+      "job": 45,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2207
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1231,
+      "time_ms": 456629,
+      "pid": 2208,
+      "job": 45,
+      "tile": 7,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1232,
+      "time_ms": 456632,
+      "pid": 2208,
+      "job": 45,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 45,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2208
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1233,
+      "time_ms": 457317,
+      "pid": 2517,
+      "job": 45,
+      "tile": 8,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1234,
+      "time_ms": 457322,
+      "pid": 1849,
+      "job": 45,
+      "tile": 9,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1235,
+      "time_ms": 457329,
+      "pid": 2207,
+      "job": 45,
+      "tile": 10,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1236,
+      "time_ms": 457339,
+      "pid": 2208,
+      "job": 45,
+      "tile": 11,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1237,
+      "time_ms": 459237,
+      "pid": 2528,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1238,
+      "time_ms": 459237,
+      "pid": 2529,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1239,
+      "time_ms": 459379,
+      "pid": 2530,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1240,
+      "time_ms": 459379,
+      "pid": 2531,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1241,
+      "time_ms": 459541,
+      "pid": 2532,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "worker_ready",
+      "seq": 1242,
+      "time_ms": 459541,
+      "pid": 2533,
+      "job": 0,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1243,
+      "time_ms": 461054,
+      "pid": 0,
+      "job": 46,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1244,
+      "time_ms": 461054,
+      "pid": 2517,
+      "job": 46,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 20,
+        "idle_pids": [
+          2517,
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1245,
+      "time_ms": 461054,
+      "pid": 1849,
+      "job": 46,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 19,
+        "idle_pids": [
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1246,
+      "time_ms": 461054,
+      "pid": 2528,
+      "job": 46,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 18,
+        "idle_pids": [
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1247,
+      "time_ms": 461054,
+      "pid": 2529,
+      "job": 46,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 17,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1248,
+      "time_ms": 461763,
+      "pid": 2517,
+      "job": 46,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1249,
+      "time_ms": 461766,
+      "pid": 2517,
+      "job": 46,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 4,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 16,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1250,
+      "time_ms": 461770,
+      "pid": 1849,
+      "job": 46,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1251,
+      "time_ms": 461773,
+      "pid": 1849,
+      "job": 46,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 5,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 15,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1252,
+      "time_ms": 461776,
+      "pid": 2528,
+      "job": 46,
+      "tile": 2,
+      "attempt": 1,
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1253,
+      "time_ms": 461779,
+      "pid": 2528,
+      "job": 46,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 6,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 14,
+        "idle_pids": [
+          2528
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1254,
+      "time_ms": 461783,
+      "pid": 2529,
+      "job": 46,
+      "tile": 3,
+      "attempt": 1,
+      "x": 192,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1255,
+      "time_ms": 461786,
+      "pid": 2529,
+      "job": 46,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 7,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 13,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1256,
+      "time_ms": 462474,
+      "pid": 2517,
+      "job": 46,
+      "tile": 4,
+      "attempt": 1,
+      "x": 256,
+      "y": 0,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1257,
+      "time_ms": 462477,
+      "pid": 2517,
+      "job": 46,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 8,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 12,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1258,
+      "time_ms": 462483,
+      "pid": 1849,
+      "job": 46,
+      "tile": 5,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1259,
+      "time_ms": 462487,
+      "pid": 1849,
+      "job": 46,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 9,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 11,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1260,
+      "time_ms": 462491,
+      "pid": 2528,
+      "job": 46,
+      "tile": 6,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1261,
+      "time_ms": 462494,
+      "pid": 2528,
+      "job": 46,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 10,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 10,
+        "idle_pids": [
+          2528
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1262,
+      "time_ms": 462498,
+      "pid": 2529,
+      "job": 46,
+      "tile": 7,
+      "attempt": 1,
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1263,
+      "time_ms": 462502,
+      "pid": 2529,
+      "job": 46,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 11,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 9,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1264,
+      "time_ms": 463184,
+      "pid": 2517,
+      "job": 46,
+      "tile": 8,
+      "attempt": 1,
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1265,
+      "time_ms": 463188,
+      "pid": 2517,
+      "job": 46,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 12,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 8,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1266,
+      "time_ms": 463191,
+      "pid": 1849,
+      "job": 46,
+      "tile": 9,
+      "attempt": 1,
+      "x": 256,
+      "y": 64,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1267,
+      "time_ms": 463194,
+      "pid": 1849,
+      "job": 46,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 13,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 7,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1268,
+      "time_ms": 463201,
+      "pid": 2528,
+      "job": 46,
+      "tile": 10,
+      "attempt": 1,
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1269,
+      "time_ms": 463204,
+      "pid": 2528,
+      "job": 46,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 14,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 6,
+        "idle_pids": [
+          2528
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1270,
+      "time_ms": 463207,
+      "pid": 2529,
+      "job": 46,
+      "tile": 11,
+      "attempt": 1,
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1271,
+      "time_ms": 463210,
+      "pid": 2529,
+      "job": 46,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 15,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 5,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1272,
+      "time_ms": 463894,
+      "pid": 2517,
+      "job": 46,
+      "tile": 12,
+      "attempt": 1,
+      "x": 128,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1273,
+      "time_ms": 463897,
+      "pid": 2517,
+      "job": 46,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 16,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1274,
+      "time_ms": 463900,
+      "pid": 1849,
+      "job": 46,
+      "tile": 13,
+      "attempt": 1,
+      "x": 192,
+      "y": 128,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1275,
+      "time_ms": 463903,
+      "pid": 1849,
+      "job": 46,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 17,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1276,
+      "time_ms": 463909,
+      "pid": 2528,
+      "job": 46,
+      "tile": 14,
+      "attempt": 1,
+      "x": 256,
+      "y": 128,
+      "width": 1,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1277,
+      "time_ms": 463913,
+      "pid": 2528,
+      "job": 46,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 18,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2528
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1278,
+      "time_ms": 463916,
+      "pid": 2529,
+      "job": 46,
+      "tile": 15,
+      "attempt": 1,
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1279,
+      "time_ms": 463919,
+      "pid": 2529,
+      "job": 46,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 46,
+          "tile": 19,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1280,
+      "time_ms": 464605,
+      "pid": 2517,
+      "job": 46,
+      "tile": 16,
+      "attempt": 1,
+      "x": 64,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1281,
+      "time_ms": 464611,
+      "pid": 1849,
+      "job": 46,
+      "tile": 17,
+      "attempt": 1,
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1282,
+      "time_ms": 464617,
+      "pid": 2528,
+      "job": 46,
+      "tile": 18,
+      "attempt": 1,
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1283,
+      "time_ms": 464627,
+      "pid": 2529,
+      "job": 46,
+      "tile": 19,
+      "attempt": 1,
+      "x": 256,
+      "y": 192,
+      "width": 1,
+      "height": 1,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1284,
+      "time_ms": 464911,
+      "pid": 0,
+      "job": 47,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1285,
+      "time_ms": 464911,
+      "pid": 2517,
+      "job": 47,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 47,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517,
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1286,
+      "time_ms": 464911,
+      "pid": 1849,
+      "job": 47,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 47,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1287,
+      "time_ms": 464911,
+      "pid": 2528,
+      "job": 47,
+      "tile": 2,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 47,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1288,
+      "time_ms": 464911,
+      "pid": 2529,
+      "job": 47,
+      "tile": 3,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 47,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1289,
+      "time_ms": 465165,
+      "pid": 1849,
+      "job": 47,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1290,
+      "time_ms": 465172,
+      "pid": 2528,
+      "job": 47,
+      "tile": 2,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1291,
+      "time_ms": 465178,
+      "pid": 2529,
+      "job": 47,
+      "tile": 3,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "speculation_started",
+      "seq": 1292,
+      "time_ms": 465430,
+      "pid": 1849,
+      "job": 47,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1293,
+      "time_ms": 465430,
+      "pid": 1849,
+      "job": 47,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": null,
+        "high_len": 0,
+        "normal_len": 0,
+        "idle_pids": [
+          1849
+        ],
+        "reason": "LATE-inspired backup: queues drained, one race maximum, original keeps running"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1294,
+      "time_ms": 465685,
+      "pid": 1849,
+      "job": 47,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "duplicate_discarded",
+      "seq": 1295,
+      "time_ms": 466064,
+      "pid": 2517,
+      "job": 47,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "job_queued",
+      "seq": 1296,
+      "time_ms": 466286,
+      "pid": 0,
+      "job": 48,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1297,
+      "time_ms": 466286,
+      "pid": 2517,
+      "job": 48,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 48,
+          "tile": 0,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 4,
+        "idle_pids": [
+          2517,
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1298,
+      "time_ms": 466286,
+      "pid": 1849,
+      "job": 48,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 48,
+          "tile": 1,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 3,
+        "idle_pids": [
+          1849,
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1299,
+      "time_ms": 466286,
+      "pid": 2528,
+      "job": 48,
+      "tile": 2,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 48,
+          "tile": 2,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 2,
+        "idle_pids": [
+          2528,
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "dispatch",
+      "seq": 1300,
+      "time_ms": 466286,
+      "pid": 2529,
+      "job": 48,
+      "tile": 3,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 48,
+          "tile": 3,
+          "attempt": 1
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2529
+        ],
+        "reason": "高优队列为空，按 FIFO 从普通队头取块"
+      }
+    },
+    {
+      "type": "semantic_violation",
+      "seq": 1301,
+      "time_ms": 466537,
+      "pid": 2517,
+      "job": 48,
+      "tile": 0,
+      "attempt": 1,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "pixel_matches_serial"
+    },
+    {
+      "type": "requeue",
+      "seq": 1302,
+      "time_ms": 466537,
+      "pid": 2517,
+      "job": 48,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "dispatch",
+      "seq": 1303,
+      "time_ms": 466541,
+      "pid": 2517,
+      "job": 48,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": "",
+      "decision": {
+        "policy": "strict_priority",
+        "high_head": null,
+        "normal_head": {
+          "job": 48,
+          "tile": 0,
+          "attempt": 2
+        },
+        "high_len": 0,
+        "normal_len": 1,
+        "idle_pids": [
+          2517
+        ],
+        "reason": "高优队列为空，从普通队列派发故障重试块 (Attempt #2)"
+      }
+    },
+    {
+      "type": "commit",
+      "seq": 1304,
+      "time_ms": 466544,
+      "pid": 1849,
+      "job": 48,
+      "tile": 1,
+      "attempt": 1,
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1305,
+      "time_ms": 466550,
+      "pid": 2528,
+      "job": 48,
+      "tile": 2,
+      "attempt": 1,
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1306,
+      "time_ms": 466556,
+      "pid": 2529,
+      "job": 48,
+      "tile": 3,
+      "attempt": 1,
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    },
+    {
+      "type": "commit",
+      "seq": 1307,
+      "time_ms": 466797,
+      "pid": 2517,
+      "job": 48,
+      "tile": 0,
+      "attempt": 2,
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64,
+      "signal": 0,
+      "rule": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+PASS invalid login rejected
+PASS manual admin login
+PASS submitted from drawer
+PASS pause
+PASS boost
+PASS operator invert
+PASS operator grayscale
+PASS operator blur
+PASS operator sobel
+PASS operator sharpen
+PASS operator emboss
+PASS canvas tiles
+PASS canvas original
+PASS canvas compare
+PASS serial verification
+PASS tile history
+PASS workers 2
+PASS workers 4
+PASS workers 6
+PASS workers 8
+PASS workers 4
+PASS policy fifo
+PASS policy aging
+PASS policy sjf
+PASS policy predictable_wfq
+PASS policy strict_priority
+PASS research parameters
+PASS invalid threshold rejected
+PASS delay slider
+PASS speculation real
+PASS semantic rejection real
+PASS no fake ENOSPC success
+PASS LRU real results
+PASS snapshot created
+PASS snapshot restored
+PASS real policies
+PASS speedup measured
+PASS storage before_block_write
+PASS storage after_block_write
+PASS storage before_meta_publish
+PASS recovery zero
+PASS recovery partial
+PASS recovery final
+PASS script switches role
+PASS upload PNG
+PASS upload JPEG
+PASS upload WEBP
+PASS ordinary role
+PASS admin state cleared
+PASS admin page blocked
+PASS isolation
+PASS automatic starts
+PASS automatic pauses
+PASS logout

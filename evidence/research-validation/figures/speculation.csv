@@ -1,0 +1,5 @@
+speculation,repeat,elapsed_ms,total,dispatches
+False,0,1052.58,4,4
+False,1,1054.63,4,4
+True,0,778.64,4,5
+True,1,693.227,4,5

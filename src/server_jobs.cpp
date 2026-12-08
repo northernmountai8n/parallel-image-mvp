@@ -1,4 +1,5 @@
 #include "server_jobs.hpp"
+#include "research_labs.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -44,6 +45,9 @@ const char* name(EventKind kind) {
     case EventKind::worker_exit: return "worker_exit";
     case EventKind::requeue: return "requeue";
     case EventKind::rejected: return "rejected";
+    case EventKind::speculation_started: return "speculation_started";
+    case EventKind::duplicate_discarded: return "duplicate_discarded";
+    case EventKind::semantic_violation: return "semantic_violation";
     }
     return "unknown";
 }
@@ -139,7 +143,7 @@ void ServerJobs::load() {
         const auto priority = meta["priority"] == "high" ? Priority::high : Priority::normal;
         const auto& saved_state = meta["state"];
         const bool done = saved_state == "completed";
-        const bool resumable = saved_state == "running";
+        const bool resumable = saved_state == "running" || saved_state == "queued";
         const auto& saved_owner = meta["owner"];
         const auto owner = saved_owner == "alice" || saved_owner == "bob" || saved_owner == "admin"
             ? saved_owner : "local";
@@ -368,6 +372,8 @@ std::uint32_t ServerJobs::submit(const std::string& owner, const std::string& da
     auto& stored = jobs_.emplace(id, std::move(job)).first->second;
     newest_ = id;
     scheduler_.submit(id, *stored.input, operation, priority);
+    stored.initial_eta_ms = scheduler_.predicted_remaining_ms(id);
+    stored.initial_samples = scheduler_.prediction_samples(id);
     return id;
 }
 
@@ -401,7 +407,8 @@ void ServerJobs::record(const JobEvent& event) {
     if (events_.size() > max_events) {
         events_.pop_front();
     }
-    if (!event.tile || event.kind == EventKind::rejected) {
+    if (!event.tile || event.kind == EventKind::rejected || event.kind == EventKind::semantic_violation ||
+        event.kind == EventKind::speculation_started || event.kind == EventKind::duplicate_discarded) {
         return;
     }
     const auto it = jobs_.find(event.tile->job_id);
@@ -419,8 +426,13 @@ void ServerJobs::record(const JobEvent& event) {
         tile.state = "retry";
         tile.pid = 0;
     } else if (event.kind == EventKind::commit) {
+        const auto persisted = storage().read_file(tile_path(event.tile->job_id,event.tile->tile_id));
+        if (persisted.size() != pixel_bytes(*event.tile) ||
+            job.done + 1 != scheduler_.observed_commit_count(event.tile->job_id))
+            throw std::logic_error("semantic rule count_matches_durable_ledger violated");
         tile.state = "completed";
         if (++job.done == job.tiles.size()) {
+            job.elapsed_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - job.submitted_at).count();
             job.input.reset();
             job.output = {};
         }
@@ -501,7 +513,13 @@ void ServerJobs::job_json(std::ostringstream& json, std::uint32_t id, const Job&
          << ",\"height\":" << job.height << ",\"total\":" << job.tiles.size()
          << ",\"completed\":" << job.done
          << ",\"paused\":" << (job.paused ? "true" : "false")
-         << ",\"resumed_skipped\":" << job.resumed_skipped << '}';
+         << ",\"resumed_skipped\":" << job.resumed_skipped
+         << ",\"eta_remaining_ms\":" << scheduler_.predicted_remaining_ms(id)
+         << ",\"eta_initial_ms\":" << job.initial_eta_ms
+         << ",\"eta_initial_samples\":" << job.initial_samples
+         << ",\"elapsed_ms\":" << job.elapsed_ms
+         << ",\"eta_error_ms\":" << (job.elapsed_ms < 0 || job.initial_eta_ms < 0 ? -1 : job.elapsed_ms-job.initial_eta_ms)
+         << ",\"prediction_scope\":\"current_queue_no_future_arrivals\"}";
 }
 
 std::string ServerJobs::list(const std::string& owner, bool admin) const {
@@ -539,8 +557,10 @@ std::string ServerJobs::status(std::uint32_t id) const {
 std::string ServerJobs::state() {
     std::ostringstream json;
     json << "{\"delay_ms\":" << scheduler_.delay().count()
+         << ",\"time_ms\":" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started_).count()
          << ",\"policy\":\"" << policy_to_string(scheduler_.policy()) << "\""
          << ",\"worker_count\":" << scheduler_.workers().size()
+         << ",\"research\":" << scheduler_.research_json()
          << ",\"workers\":[";
     bool comma = false;
     for (const auto& worker : scheduler_.workers()) {
@@ -606,7 +626,7 @@ std::string ServerJobs::events(std::optional<std::uint32_t> id, std::size_t afte
         } else {
             json << "\"job\":" << event_job;
         }
-        json << ",\"signal\":" << value.signal;
+        json << ",\"signal\":" << value.signal << ",\"rule\":\"" << value.rule << "\"";
         if (value.decision) {
             const auto& d = *value.decision;
             json << ",\"decision\":{\"policy\":\"" << json_escape(d.policy)
@@ -636,6 +656,7 @@ bool ServerJobs::terminate(pid_t pid, std::uint32_t id, std::uint32_t tile, std:
 
 bool ServerJobs::inject_fault(const std::string& kind, pid_t pid, std::uint32_t id,
                               std::uint32_t tile, std::uint32_t attempt) {
+    if (kind == "slow") return scheduler_.inject_slow(pid, id, tile, attempt);
     if (kind == "hang") {
         return scheduler_.hang_worker(pid, id, tile, attempt);
     }
@@ -689,6 +710,7 @@ std::string ServerJobs::update_config(std::optional<int> delay_ms, std::optional
         else if (*policy == "fifo") scheduler_.set_policy(Policy::fifo);
         else if (*policy == "aging") scheduler_.set_policy(Policy::aging);
         else if (*policy == "sjf") scheduler_.set_policy(Policy::sjf);
+        else if (*policy == "predictable_wfq") scheduler_.set_policy(Policy::predictable_wfq);
         else throw std::invalid_argument("unknown policy");
     }
     if (workers) {
@@ -800,23 +822,11 @@ std::string ServerJobs::run_crash_consistency_lab(const std::string& stage_name)
     {
         inode_fs::ImageDisk probe(lab_img);
         prev_gen = probe.stats().generation;
-        if (!probe.exists("/jobs")) {
-            probe.mkdir("/jobs");
-            probe.sync();
-            prev_gen = probe.stats().generation;
-        }
-        probe.set_crash_stage(stage);
-        try {
-            probe.mkdir("/jobs/99999");
-            Bytes payload(12288, 0xCD);
-            probe.write_file("/jobs/99999/partial.rgb", payload);
-            probe.sync();
-        } catch (const inode_fs::CrashInjectedError& err) {
-            crash_triggered = true;
-            aborted_msg = err.what();
-        }
-        // Close probe WITHOUT sync -> simulates sudden process exit / power loss!
     }
+    (void)stage;
+    run_stopped_probe(lab_img, "fs_" + stage_name);
+    crash_triggered = true;
+    aborted_msg = "separate process stopped at " + stage_name + "; supervisor delivered SIGKILL";
 
     // Re-mount crashed image from scratch, run fsck, verify zero leaked half-written files & byte-exact existing jobs
     inode_fs::FsckReport report{};
@@ -849,7 +859,7 @@ std::string ServerJobs::run_crash_consistency_lab(const std::string& stage_name)
     std::remove(lab_img.c_str());
 
     std::ostringstream json;
-    json << "{\"stage\":\"" << json_escape(stage_name)
+    json << "{\"actual_process_crash\":true,\"power_loss_test\":false,\"stage\":\"" << json_escape(stage_name)
          << "\",\"crash_triggered\":" << (crash_triggered ? "true" : "false")
          << ",\"aborted_at\":\"" << json_escape(aborted_msg)
          << "\",\"prev_generation\":" << prev_gen
@@ -882,17 +892,50 @@ std::string ServerJobs::run_lru_benchmark() const {
 std::string ServerJobs::run_policy_benchmark() const {
     const auto rows = Scheduler::benchmark_policies(scheduler_.workers().size());
     std::ostringstream json;
-    json << "{\"workers\":" << scheduler_.workers().size() << ",\"policies\":[";
+    json << "{\"source\":\"real_linux_workers\",\"delay_ms\":0,\"rounds\":2,\"operation\":\"blur\","
+         << "\"scope\":\"compute_ipc_no_filesystem_no_semantic_oracle\",\"high_wait_definition\":\"first_dispatch_minus_actual_admission\","
+         << "\"compiler\":\"" << __VERSION__ << "\",\"workers\":" << scheduler_.workers().size() << ",\"policies\":[";
     for (std::size_t i = 0; i < rows.size(); ++i) {
         if (i) json << ',';
         json << "{\"policy\":\"" << policy_to_string(rows[i].policy)
              << "\",\"high_wait_ms\":" << std::fixed << std::setprecision(1) << rows[i].high_avg_wait_ms
              << ",\"normal_turnaround_ms\":" << rows[i].normal_avg_turnaround_ms
              << ",\"makespan_ms\":" << rows[i].makespan_ms
-             << ",\"promotions\":" << rows[i].aging_promotions << '}';
+             << ",\"runs\":[";
+        const auto& row = rows[i];
+        for (std::size_t n = 0; n < row.runs.size(); ++n) {
+            if (n) json << ',';
+            const auto& run = row.runs[n];
+            json << "{\"serial_match\":" << (run.serial_match ? "true" : "false") << ",\"jobs\":[";
+            for (std::size_t j = 0; j < run.jobs.size(); ++j) {
+                if (j) json << ',';
+                const auto& v = run.jobs[j];
+                json << "{\"job\":" << v.id << ",\"planned_arrival_ms\":" << v.planned_ms
+                     << ",\"admitted_ms\":" << v.admitted_ms << ",\"first_dispatch_ms\":" << v.first_ms
+                     << ",\"finish_ms\":" << v.finish_ms << ",\"initial_eta_ms\":" << v.initial_eta_ms << '}';
+            }
+            json << "],\"events\":[";
+            for (std::size_t e = 0; e < run.events.size(); ++e) {
+                if (e) json << ',';
+                const auto& v = run.events[e];
+                json << "{\"type\":\"" << name(v.kind) << "\",\"pid\":" << v.pid << ",\"time_ms\":" << v.time_ms << ',';
+                tile_json(json, v.tile); json << '}';
+            }
+            json << "]}";
+        }
+        json << "]}";
     }
     json << "]}";
     return json.str();
+}
+
+std::string ServerJobs::configure_research(bool checks, bool speculation, int threshold, int weight) {
+    scheduler_.configure_research(checks, speculation, threshold, weight);
+    return state();
+}
+
+std::string ServerJobs::run_recovery_lab(const std::string& phase) {
+    return run_recovery_experiment(image_path_, phase);
 }
 
 std::string ServerJobs::run_speedup_benchmark(Operation op, std::uint32_t width,
