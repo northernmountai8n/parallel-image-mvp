@@ -714,7 +714,7 @@
                 <option value="strict_priority">严格双优先级</option>
                 <option value="fifo">纯 FIFO</option>
                 <option value="aging">优先级+Aging老化</option>
-                <option value="sjf">短作业优先 SJF</option>
+                <option value="sjf">短作业优先 SJF</option><option value="predictable_wfq">PCS 公平调度实验</option>
               </select>
               <span class="muted" style="font-size:12px;">进程数:</span>
               <button class="btn btn-xs" data-wcnt="2" onclick="scaleWorkers(2)">2</button>
@@ -724,7 +724,24 @@
             </div>
           </div>
 
-          <div class="grid-4" id="workerGrid" style="margin-bottom:18px;"></div>
+          <div class="card" id="researchCard" style="margin-bottom:18px;">
+  <div class="card-header"><div><div class="card-title">研究增强 · PCS 2024 / T2C 2025 / LATE 2008</div><div class="card-sub">真实耗时 ETA · 独立像素语义检查 · 最多一组双 PID 备份计算</div></div></div>
+  <div class="card-body">
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn btn-xs" id="researchChecks" onclick="toggleResearch('checks')">语义检查</button>
+      <button class="btn btn-xs" id="researchSpec" onclick="toggleResearch('spec')">推测执行</button>
+      <label>慢任务下限 ms <input id="researchThreshold" type="number" min="20" max="5000" value="200" style="width:75px;"></label>
+      <label>高/普通权重 <input id="researchWeight" type="number" min="1" max="16" value="3" style="width:55px;"> : 1</label>
+      <button class="btn btn-xs" onclick="applyResearch()">应用参数</button>
+      <button class="btn btn-xs btn-high" id="raceDemoBtn" onclick="runResearchDemo('slow')">双 PID 慢块竞算</button>
+      <button class="btn btn-xs btn-danger" id="semanticDemoBtn" onclick="runResearchDemo('corrupt')">真实错误像素检测</button>
+      <button class="btn btn-xs" onclick="exportResearchEvidence()">导出研究证据 JSON</button>
+    </div>
+    <div class="muted" style="margin-bottom:8px;">默认严格优先级保持不变；WFQ 是单独的公平调度实验模式。预测假定当前队列，不包含未来到达作业。</div>
+    <pre id="researchStats" class="mono" style="font-size:12px;white-space:pre-wrap;"></pre>
+  </div>
+</div>
+<div class="grid-4" id="workerGrid" style="margin-bottom:18px;"></div>
 
           <div class="card" style="margin-bottom:18px;">
             <div class="card-header">
@@ -931,13 +948,13 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">4 种调度策略模拟对比 (§2.6)</div>
-                  <div class="card-sub">在线模拟使用固定到达时刻和每块 55 ms 的计算成本。图中时间为模型输出；离线预览使用示例数据。</div>
+                  <div class="card-title">5 种策略真实 Linux 实测 (§2.6)</div>
+                  <div class="card-sub">同一组图像/到达计划/进程数，真实执行 blur；关闭演示延时，每策略两轮，逐轮校验并保留事件。此基准不含文件系统保存。</div>
                 </div>
                 <button class="btn btn-sm btn-primary" onclick="runPolicyBench()">▶ 运行基准对比</button>
               </div>
               <div class="card-body">
-                <div class="grid-4" id="policyCards" style="margin-bottom:18px;"></div>
+                <div id="benchmarkSource" class="muted" style="margin-bottom:12px;"></div><button class="btn btn-xs" onclick="exportResearchEvidence()">导出原始基准与事件</button><div class="grid-4" id="policyCards" style="margin-bottom:18px;"></div>
                 <svg id="policySvg" viewBox="0 0 780 210" style="width:100%; height:210px; display:block;"></svg>
               </div>
             </div>
@@ -1042,15 +1059,15 @@
               <div class="card"><div class="card-body">
                 <span class="badge badge-retry" style="margin-bottom:8px;">拓展 · 快捷键 W</span>
                 <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">Worker 假死超时 (Watchdog)</div>
-                <p class="muted" style="margin-bottom:14px;">发送 <code>SIGSTOP</code> 冻结忙进程，等待 1.5s 看门狗心跳超时后自动强杀并接力重派。</p>
+                <p class="muted" style="margin-bottom:14px;">发送 <code>SIGSTOP</code> 冻结忙进程，等待 1.5s 受控冻结超时后自动强杀并接力重派。</p>
                 <button class="btn btn-high" style="width:100%;" onclick="injectFault('hang')">⏱ 模拟假死超时 (W)</button>
               </div></div>
 
               <div class="card"><div class="card-body">
                 <span class="badge badge-running" style="margin-bottom:8px;">拓展</span>
-                <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">IPC 坏帧校验拒收 (Rejected)</div>
-                <p class="muted" style="margin-bottom:14px;">向协调器注入尝试号不匹配的异常帧，验证 <code>rejected</code> 拒收且绝不污染成图。</p>
-                <button class="btn" style="width:100%;" onclick="injectFault('corrupt')">🛡 注入坏帧拒收</button>
+                <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">合法报文内的错误像素 (Semantic Check)</div>
+                <p class="muted" style="margin-bottom:14px;">向忙进程发送故障信号，使其真实返回一处错误像素；独立串行参考发现语义错误，拒收后重新派发。</p>
+                <button class="btn" style="width:100%;" onclick="injectFault('corrupt')">🛡 注入真实错误像素</button>
               </div></div>
             </div>
           </div>
@@ -1061,7 +1078,7 @@
               <div class="card-header">
                 <div>
                   <div class="card-title">文件系统写阶段故障注入与 fsck 一致性实验台</div>
-                  <div class="card-sub">在写块前、写块后、元数据发布前注入真实异常退出，重新挂载后自动运行 fsck 与已有作业逐字节校验</div>
+                  <div class="card-sub">在写块前、写块后、元数据发布前终止专用副本进程（真实 SIGKILL），重新挂载并校验；这是进程崩溃测试，不模拟设备断电/写入重排</div>
                 </div>
                 <button class="btn btn-sm btn-success" onclick="runLiveFsck()">🔍 在线 fsck 校验</button>
               </div>
@@ -1098,18 +1115,18 @@
                   <div class="card-sub">真实 C++ 服务端重启 <code>ServerJobs::load()</code> 时自动扫描 <code>/jobs/*/tiles/*.rgb</code> 跳过已落盘图块，仅补算缺失部分</div>
                 </div>
                 <div class="row" style="gap:6px;">
-                  <button class="btn btn-sm btn-danger" id="crashBtn" onclick="doServerCrash()">💥 模拟服务崩溃</button>
-                  <button class="btn btn-sm btn-success" id="resumeBtn" onclick="doServerResume()" disabled>↻ 重启并续跑</button>
+                  <button class="btn btn-sm btn-danger" id="crashBtn" onclick="doServerCrash('zero')">首块前 SIGKILL / 重启</button>
+                  <button class="btn btn-sm btn-success" id="resumeBtn" onclick="doServerCrash('partial')">部分完成后 SIGKILL / 重启</button><button class="btn btn-sm" onclick="doServerCrash('final')">完成标记前恢复</button>
                   <button class="btn btn-sm" onclick="resetCrash()">重置</button>
                 </div>
               </div>
               <div class="card-body grid-2" style="align-items:start;">
                 <div>
-                  <div style="font-weight:600; margin-bottom:10px;">磁盘持久化图块矩阵 (20 Tiles)</div>
+                  <div style="font-weight:600; margin-bottom:10px;">专用镜像真实恢复结果（不终止当前服务）</div>
                   <div class="mini-grid" id="crashGrid"></div>
                 </div>
                 <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:14px;">
-                  <div style="font-weight:650; margin-bottom:8px;">服务端恢复日志 (Inode Scan)</div>
+                  <div style="font-weight:650; margin-bottom:8px;">真实实验 JSON 与恢复证据</div>
                   <pre class="mono" id="crashLog" style="font-size:12px; white-space:pre-wrap; color:var(--text-secondary); line-height:1.65;"></pre>
                 </div>
               </div>
@@ -1317,8 +1334,8 @@
       workspace: ['画布工作台', '手动提交或按 N 新建 · 点击图块查看单块执行履历 · 按 ? 查看快捷键'],
       scheduler: ['调度与进程', '真实工作进程池、双优先级就绪队列与多 PID 甘特时间线'],
       storage:   ['存储与文件系统', '自建 Inode 文件系统位图、用户配额、LRU 块缓存与整盘快照'],
-      labs:      ['策略与性能基准', '4 调度策略对比、多进程加速比、/proc 遥测与 Halo 拼缝证明'],
-      faults:    ['容错注入与续跑', 'SIGKILL / 看门狗超时 / IPC 坏帧拒收、服务端崩溃续跑与答辩剧本']
+      labs:      ['策略与性能基准', '5 调度策略实测、多进程加速比、/proc 遥测与 Halo 拼缝证明'],
+      faults:    ['容错注入与续跑', 'SIGKILL / 看门狗超时 / 错误像素语义检查、服务端崩溃续跑与答辩剧本']
     };
 
     const state = {
@@ -1519,6 +1536,10 @@
       state.highQ = []; state.normQ = [];
       state.inputImages = new Map();
       state.tilePixels = new Map();
+      state.fsData = null; state.backups = []; state.lruBench = null;
+      state.policyBench = null; state.speedupBench = null; state.research = null;
+      state.crashEvidence = null; state.storageCrashEvidence = null; state.enospcSim = false;
+      state.verifiedJobId = null;
     }
     async function liveLogin(user, pass) {
       const body = new URLSearchParams({ user, password: pass });
@@ -1527,6 +1548,7 @@
       state.isAdmin = !!me.admin;
       resetLiveData();
       updateAuthUI();
+      if (!state.isAdmin) switchView('workspace');
       await pollLive();
       if (state.isAdmin) await refreshStorageData();
     }
@@ -1577,6 +1599,8 @@
           const st = await api('/api/admin/state');
           if (version !== pollVersion) return;
           state.workers = st.workers;
+          state.research = st.research;
+          state.backendTime = st.time_ms;
           state.highQ = st.high;
           state.normQ = st.normal;
           state.delayMs = st.delay_ms;
@@ -2130,10 +2154,13 @@
       const b = document.getElementById('verifyBadge');
       if (state.live) {
         const res = await api(`/api/jobs/${j.id}/verify`);
+        if (state.activeJobId !== j.id) return;
+        state.verifiedJobId = j.id;
         b.style.display = 'inline-flex';
         b.textContent = res.match ? `MATCH · 0 byte diff (${res.total_bytes}B)` : `MISMATCH (${res.diff_bytes}B)`;
         toast(res.match ? `✓ C++ 独立串行逐字节校验通过！差异 = 0 / ${res.total_bytes} Bytes` : `✕ 发现 ${res.diff_bytes} 字节差异`);
       } else {
+        state.verifiedJobId = j.id;
         b.style.display = 'inline-flex';
         b.textContent = `MATCH · 0 byte diff (${j.width*j.height*3}B)`;
         toast(`✓ Job #${j.id} 串行逐字节比对通过（0 byte diff）`);
@@ -2144,7 +2171,14 @@
       const j = getActiveJob();
       if (!j || j.status !== 'completed') { toast('作业完成后可下载'); return; }
       if (fmt === 'ppm' && state.live) {
-        location.href = `/api/jobs/${j.id}/result`;
+        try {
+          const bytes = await api(`/api/jobs/${j.id}/result`);
+          const url = URL.createObjectURL(new Blob([bytes], {type:'application/octet-stream'}));
+          const link = document.createElement('a');
+          link.href = url; link.download = `job-${j.id}.ppm`; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          toast(`↓ 已导出 job-${j.id}.ppm`);
+        } catch (err) { toast('PPM 下载失败：' + err.message); }
         return;
       }
       const c = document.createElement('canvas'); c.width = j.width; c.height = j.height;
@@ -2353,36 +2387,22 @@
       } catch (e) { toast('fsck 失败: ' + e.message); }
     }
     async function runCrashConsistency(stage) {
+      if (!state.live || !state.isAdmin) return toast('请连接 Linux 服务并以管理员登录；离线不生成验收结果');
       const box = document.getElementById('fsckResultBox');
+      box.textContent = '正在专用镜像副本中执行真实进程崩溃实验…';
       try {
-        const res = (state.live && state.isAdmin)
-          ? await api('/api/admin/fs/crash-test', { method:'POST', body: new URLSearchParams({ stage }) })
-          : {
-              stage, crash_triggered:true, aborted_at:`injected exit at ${stage}`,
-              prev_generation:42, post_generation:42, half_written_leaked:false,
-              verified_jobs:state.jobs.filter(j=>j.status==='completed').length, byte_exact_ok:true,
-              fsck:{ ok:true, active_gen:42, checked_inodes:18, checked_blocks:614, orphan_blocks:0, cross_linked_blocks:0 }
-            };
-        const pass = res.crash_triggered && !res.half_written_leaked && res.byte_exact_ok && res.fsck.ok;
-        box.innerHTML = `
-          <div class="between" style="margin-bottom:10px;">
-            <strong style="color:${pass?'var(--success)':'var(--danger)'};">${pass?'✓ 崩溃注入后重新挂载 + fsck + 逐字节校验全部通过':'✕ 一致性校验未通过'}</strong>
-            <span class="badge badge-high mono">${res.stage}</span>
-          </div>
-          <pre class="mono" style="font-size:11.5px; line-height:1.65; white-space:pre-wrap; color:var(--text-secondary);">注入故障点: ${res.aborted_at}
-崩溃前元数据版本: v${res.prev_generation}  →  重挂后有效版本: v${res.post_generation} (未发布的半写入自动回滚)
-半写入临时作业泄露: ${res.half_written_leaked ? '是 (异常!)' : '否 (已隔离回滚)'}
-fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blocks=${res.fsck.checked_blocks} · orphans=${res.fsck.orphan_blocks} · cross_linked=${res.fsck.cross_linked_blocks}
-已有已完成作业串行逐字节校验: ${res.verified_jobs} 项全部 ${res.byte_exact_ok ? '0 byte diff ✓' : 'MISMATCH ✕'}</pre>`;
-        toast(`✓ 阶段 [${stage}] 崩溃注入 + 重挂 fsck + 逐字节校验通过！`);
-      } catch (e) { toast('一致性实验失败: ' + e.message); }
+        const res = await api('/api/admin/fs/crash-test', {method:'POST', body:new URLSearchParams({stage})});
+        state.storageCrashEvidence = res;
+        box.textContent = '真实子进程 SIGKILL（非设备断电）\n' + JSON.stringify(res,null,2);
+        toast(res.crash_triggered && res.fsck.ok && res.byte_exact_ok && !res.half_written_leaked ? '✓ 真实进程崩溃后重挂与校验通过' : '一致性验证失败，请检查原始结果');
+      } catch(e) { box.textContent = e.message; toast('实验失败：'+e.message); }
     }
     async function runPolicyBench() {
       if (state.live && state.isAdmin) {
         state.policyBench = await api('/api/admin/policy-bench');
       }
       renderLabs();
-      toast('✓ 已完成 4 种调度策略同负载横向对比');
+      toast(state.live ? '✓ 五策略真实进程实测与逐轮校验完成' : '离线示例，不能作为实测证据');
     }
 
     /* -------------------- AUTH & NAVIGATION -------------------- */
@@ -2418,6 +2438,7 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
       if (state.live) { try { await api('/api/logout', { method:'POST' }); } catch (_) {} }
       if (state.live) resetLiveData();
       state.user = null; state.isAdmin = false; updateAuthUI(); closeOverlays();
+      switchView('workspace');
       toast('已注销会话，请重新登录');
     }
 
@@ -2429,6 +2450,9 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
     }
 
     function switchView(v) {
+      if (state.live && !state.isAdmin && ['storage','labs','faults'].includes(v)) {
+        toast('🔒 此页面需要管理员权限，请先登录 admin'); return;
+      }
       state.view = v;
       document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === v));
       document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
@@ -2601,7 +2625,7 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
       document.getElementById('navJobCount').textContent = getVisibleJobs().length;
       document.getElementById('navWorkerCount').textContent = state.workers.length;
       document.getElementById('policyBadge').textContent = state.policy;
-      renderJobList(); renderCanvas(); renderWorkers(); renderQueues(); renderGantt(); renderDecisionReplay(); renderEvents();
+      renderResearch(); renderJobList(); renderCanvas(); renderWorkers(); renderQueues(); renderGantt(); renderDecisionReplay(); renderEvents();
       if (state.view === 'storage') renderStorage();
       if (state.view === 'labs') renderLabs();
       if (state.view === 'faults') renderCrash();
@@ -2652,7 +2676,14 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
 
     function renderCanvas() {
       const job = getActiveJob(), canvas = document.getElementById('tileCanvas'), ctx = canvas.getContext('2d');
-      if (!job) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      if (!job || state.verifiedJobId !== job.id) document.getElementById('verifyBadge').style.display = 'none';
+      if (!job) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('canvasTitle').textContent = '请提交或选择作业';
+        document.getElementById('canvasMeta').textContent = '';
+        ['canvasPrio','canvasStatus','boostJobBtn','pauseJobBtn','deleteJobBtn'].forEach(id => document.getElementById(id).style.display='none');
+        return;
+      }
       const tiles = state.live ? state.activeTiles : (job._tiles || []);
 
       document.getElementById('canvasTitle').textContent = `Job #${job.id} · ${OP_NAMES[job.operation] || job.operation}`;
@@ -2664,6 +2695,10 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
       sEl.className = 'badge ' + (job.status === 'completed' ? 'badge-completed' : 'badge-running');
       document.getElementById('canvasMeta').textContent = `owner=${job.owner} · ${job.width}×${job.height} · ${job.total} tiles · /jobs/${job.id}${job.resumed_skipped?` · 续跑跳过 ${job.resumed_skipped} 块`:''}`;
 
+      if(state.live && job.eta_initial_ms>=0) {
+        const current=job.eta_remaining_ms<0?'暂停，无法估计':`${job.eta_remaining_ms.toFixed(0)}ms`;
+        document.getElementById('canvasMeta').textContent += ` · 当前 ETA ${current} · 首次估计 ${job.eta_initial_ms.toFixed(0)}ms (${job.eta_initial_samples===0?'冷启动先验':job.eta_initial_samples<8?'低样本 '+job.eta_initial_samples:'已有样本 '+job.eta_initial_samples})${job.elapsed_ms>=0?` · 实际 ${job.elapsed_ms.toFixed(0)}ms / 误差 ${job.eta_error_ms.toFixed(0)}ms`:''}`;
+      }
       const live = job.status !== 'completed' && job.status !== 'failed';
       document.getElementById('boostJobBtn').style.display = (live && job.priority === 'normal') ? 'inline-flex' : 'none';
       document.getElementById('pauseJobBtn').style.display = live ? 'inline-flex' : 'none';
@@ -2757,7 +2792,7 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
         const cls = h.type==='worker_exit'?'killed':h.type==='requeue'?'requeue':h.type==='commit'?'commit':'';
         return `<div class="chain-node ${cls}">
           <div class="between" style="margin-bottom:3px;"><strong class="mono" style="font-size:12px;">${h.type}</strong><span class="mono muted" style="font-size:11px;">${h.time_ms}ms</span></div>
-          <div class="mono" style="font-size:11.5px;">PID ${h.pid} · Attempt #${h.attempt}${h.signal ? ' · SIGKILL(' + h.signal + ')' : ''}</div>
+          <div class="mono" style="font-size:11.5px;">PID ${h.pid} · Attempt #${h.attempt}${h.signal ? ' · signal(' + h.signal + ')' : ''}${h.rule ? ' · '+h.rule : ''}</div>
         </div>`;
       }).join('') : '<div class="muted">暂无本次运行期的该图块事件记录（已完成的历史重启作业保留最终像素）。</div>';
     }
@@ -2815,26 +2850,27 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
 
     function renderGantt() {
       const pids = [...new Set([...state.retiredPids, ...state.workers.map(w => w.pid)])];
-      const lastT = state.events.length ? state.events[state.events.length - 1].time_ms : 2000;
+      const lastT = state.backendTime ?? (state.events.length ? state.events[state.events.length - 1].time_ms : 2000);
       const maxT = Math.max(2400, lastT + 200), minT = Math.max(0, maxT - 3800), span = Math.max(1000, maxT - minT);
       const segs = {}, open = {}; pids.forEach(p => segs[p] = []);
       for (const e of state.events) {
         if (e.type === 'dispatch' && e.tile !== undefined) open[`${e.pid}-${e.job}-${e.tile}-${e.attempt}`] = e;
-        else if ((e.type === 'commit' || e.type === 'worker_exit') && e.tile !== undefined) {
+        else if ((['commit','worker_exit','duplicate_discarded','semantic_violation'].includes(e.type)) && e.tile !== undefined) {
           const k = `${e.pid}-${e.job}-${e.tile}-${e.attempt}`, st = open[k];
           if (st) {
             delete open[k];
             const j = state.jobs.find(x => x.id === e.job);
-            (segs[e.pid] ||= []).push({ seq:st.seq, s:st.time_ms, e:Math.max(st.time_ms+60,e.time_ms), j:e.job, t:e.tile, a:e.attempt, p:j?.priority||'normal', dead:e.type==='worker_exit' });
+            (segs[e.pid] ||= []).push({ seq:st.seq, s:st.time_ms, e:Math.max(st.time_ms+1,e.time_ms), j:e.job, t:e.tile, a:e.attempt, p:j?.priority||'normal', dead:e.type==='worker_exit', discarded:e.type==='duplicate_discarded', invalid:e.type==='semantic_violation' });
           }
         }
       }
+      for(const st of Object.values(open)) (segs[st.pid] ||= []).push({seq:st.seq,s:st.time_ms,e:Math.max(st.time_ms+1,lastT),j:st.job,t:st.tile,a:st.attempt,p:state.jobs.find(j=>j.id===st.job)?.priority||'normal',active:true});
       const highLines = state.events.filter(e => e.type === 'job_queued' && state.jobs.find(x => x.id === e.job)?.priority === 'high');
       document.getElementById('ganttArea').innerHTML = pids.map(pid => {
         const retired = state.retiredPids.includes(pid) && !state.workers.some(w => w.pid === pid);
         const bars = (segs[pid] || []).filter(b => b.e >= minT).map(b => {
           const l = Math.max(0, ((b.s - minT)/span)*100), w = Math.max(2.4, ((Math.min(maxT,b.e)-Math.max(minT,b.s))/span)*100);
-          return `<div class="gantt-bar ${b.dead?'killed':b.p==='high'?'high':'norm'} ${b.a>1?'retry':''}" style="left:${l}%;width:${w}%;" onclick="selectDecisionBySeq(${b.seq})">${b.dead?'✕':''}J${b.j}#${b.t}${b.a>1?'↻':''}</div>`;
+          return `<div class="gantt-bar ${b.dead?'killed':b.p==='high'?'high':'norm'} ${b.a>1?'retry':''}" style="left:${l}%;width:${w}%;" onclick="selectDecisionBySeq(${b.seq})">${b.dead?'✕':b.discarded?'丢弃 ':b.invalid?'错误 ':''}J${b.j}#${b.t} A${b.a}${b.active?'…':''}</div>`;
         }).join('');
         const lines = highLines.filter(h => h.time_ms>=minT && h.time_ms<=maxT).map(h => `<div class="gantt-vline" style="left:${((h.time_ms-minT)/span)*100}%;"></div>`).join('');
         return `<div class="gantt-row"><div class="mono" style="font-size:12px;font-weight:600;color:${retired?'var(--danger)':'var(--text-primary)'};">PID ${pid} ${retired?'✕':''}</div><div class="gantt-lane">${lines}${bars}</div></div>`;
@@ -2921,7 +2957,8 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
       const usedB = fs ? fs.used_blocks : (state.enospcSim ? 1984 : 614);
       const totB = fs ? fs.total_blocks : 2048;
       document.getElementById('fsUsageKpi').textContent = `${usedB} / ${totB}`;
-      document.getElementById('fsAtomicKpi').textContent = state.enospcSim ? 'ENOSPC 已回滚' : `Gen v${fs ? fs.generation : 42} · 已同步`;
+      document.getElementById('enospcBtn').textContent = state.live ? 'ENOSPC 验收说明' : '模拟 ENOSPC（预览）';
+      document.getElementById('fsAtomicKpi').textContent = state.enospcSim && !state.live ? 'ENOSPC 回滚示意' : `Gen v${fs ? fs.generation : 42} · 已同步`;
       document.getElementById('fsInodeKpi').textContent = `${fs ? fs.used_inodes : 18} / ${fs ? fs.total_inodes : 8192}`;
 
       const tree = fs ? fs.tree : [
@@ -2986,7 +3023,11 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
         box.innerHTML = `<span class="muted">文件 <code>${path}</code>（写前拷贝 + sync() 原子发布）</span>`;
       }
     }
-    function toggleEnospc() { state.enospcSim = !state.enospcSim; renderStorage(); toast(state.enospcSim ? '⚠ 模拟 ENOSPC：旧作业完好可读' : '空间已恢复正常'); }
+    function toggleEnospc() {
+      if (state.live) { toast('真实 ENOSPC 验收请运行 tests/storage.py 或 tests/network.py；本按钮不修改在线磁盘，也不生成回滚结果'); return; }
+      state.enospcSim = !state.enospcSim; renderStorage();
+      toast(state.enospcSim ? '离线 ENOSPC 回滚示意，非验收证据' : '已关闭离线空间不足示意');
+    }
 
     function renderLru() {
       const pts = state.lruBench?.points || [];
@@ -3014,7 +3055,8 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
 
     function renderLabs() {
       const policies = state.policyBench?.policies || [];
-      const labels = { fifo:'纯 FIFO', strict_priority:'严格双优先级', aging:'优先级+老化', sjf:'短作业 SJF' };
+      const labels = { fifo:'纯 FIFO', strict_priority:'严格双优先级', aging:'优先级+老化', sjf:'短作业 SJF', predictable_wfq:'PCS 公平实验' };
+      document.getElementById('benchmarkSource').textContent = state.policyBench?.source === 'real_linux_workers' ? `真实 Linux Worker · ${state.policyBench.rounds} 轮 · delay=0 · compiler ${state.policyBench.compiler}` : '尚无本轮真实基准；离线数据仅为示例';
       document.getElementById('policyCards').innerHTML = policies.map(p => `
         <div class="kpi-card" style="cursor:pointer; ${state.policy===p.policy?'border-color:var(--accent);background:var(--accent-soft);':''}" onclick="changePolicy('${p.policy}')">
           <div style="font-weight:700; margin-bottom:4px;">${labels[p.policy]||p.policy}</div>
@@ -3023,12 +3065,12 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
         </div>`).join('');
 
       const tc = state.theme==='dark'?'#94a3b8':'#64748b', gc = state.theme==='dark'?'#232f42':'#e5e7eb';
-      const maxV = Math.max(850, ...policies.map(p => p.normal_turnaround_ms));
+      const maxV = Math.max(1, ...policies.map(p => Math.max(p.normal_turnaround_ms,p.high_wait_ms)));
       document.getElementById('policySvg').innerHTML = `
         <line x1="50" y1="25" x2="750" y2="25" stroke="${gc}" stroke-dasharray="3 3"/>
         <line x1="50" y1="175" x2="750" y2="175" stroke="${gc}"/>
         ${policies.map((p,i) => {
-          const x = 95 + i*170, h1 = (p.high_wait_ms/maxV)*145, h2 = (p.normal_turnaround_ms/maxV)*145;
+          const x = 65 + i*140, h1 = (p.high_wait_ms/maxV)*145, h2 = (p.normal_turnaround_ms/maxV)*145;
           return `<rect x="${x}" y="${175-h1}" width="36" height="${Math.max(2,h1)}" rx="5" fill="#ea580c"/>
             <text x="${x+18}" y="${169-h1}" text-anchor="middle" fill="${tc}" font-size="10.5" font-family="monospace">${p.high_wait_ms}</text>
             <rect x="${x+42}" y="${175-h2}" width="36" height="${Math.max(2,h2)}" rx="5" fill="#2563eb"/>
@@ -3100,29 +3142,67 @@ fsck 检查结果: ok=${res.fsck.ok} · inodes=${res.fsck.checked_inodes} · blo
     }
 
     function renderCrash() {
-      const g = document.getElementById('crashGrid'), l = document.getElementById('crashLog'); if (!g) return;
-      const s = state.crashStage;
-      let html = '';
-      for (let i=0;i<20;i++) {
-        const cls = i<12?'saved':s===1?'lost':s>=2?'resumed':'';
-        const sym = i<12?'✓':s===1?'✕':s===2?'↻':s===3?'✓':'…';
-        html += `<div class="mini-cell mono ${cls}">#${i} ${sym}</div>`;
-      }
-      g.innerHTML = html;
-      const logs = [
-        '[运行中] 已落盘 12/20 块至 /jobs/3/tiles/，剩余 8 块仍在执行...',
-        '[崩溃] 调度服务异常退出！已提交的 #0..#11 完整保留在 course.img 中。',
-        '[重启] ServerJobs::load() 扫描到 12 个有效 .rgb 图块，自动跳过并仅将 #12..#19 重新入队...',
-        '[续跑完成] 仅补算 8 块即拼出完整 /jobs/3/result.ppm，串行校验 0 byte diff！'
-      ];
-      l.textContent = logs[s];
-      document.getElementById('crashBtn').disabled = s !== 0;
-      document.getElementById('resumeBtn').disabled = s !== 1;
-      document.getElementById('liveDot').classList.toggle('crashed', s === 1);
+      const g = document.getElementById('crashGrid'), l = document.getElementById('crashLog');
+      const r = state.crashEvidence;
+      if (!r) { g.innerHTML=''; l.textContent='选择一个真实恢复实验：服务会创建专用临时镜像、启动独立 Linux 进程、SIGKILL、重新挂载和计算。这里不显示预制成功动画。'; return; }
+      g.innerHTML = Array.from({length:r.total},(_,i)=>`<div class="mini-cell mono ${i<r.before_committed?'saved':'resumed'}">#${i} ${i<r.before_committed?'保留':'补算'}</div>`).join('');
+      l.textContent = JSON.stringify(r,null,2);
     }
-    function doServerCrash() { state.crashStage = 1; renderCrash(); toast('💥 已模拟调度服务端崩溃'); }
-    function doServerResume() { state.crashStage = 2; renderCrash(); setTimeout(() => { state.crashStage = 3; renderCrash(); toast('✓ 重启续跑完成：跳过已提交 12 块'); }, 800); }
-    function resetCrash() { state.crashStage = 0; renderCrash(); }
+    async function doServerCrash(phase='zero') {
+      if (!state.live || !state.isAdmin) return toast('需连接真实 Linux 服务并登录管理员');
+      document.getElementById('crashLog').textContent='真实实验运行中…';
+      try {
+        state.crashEvidence = await api('/api/admin/recovery-demo',{method:'POST',body:new URLSearchParams({phase})});
+        renderCrash(); toast(state.crashEvidence.serial_match ? '✓ SIGKILL → 重启 → 串行校验通过' : '恢复结果未通过校验');
+      } catch(e) { document.getElementById('crashLog').textContent=e.message; toast('真实恢复实验失败：'+e.message); }
+    }
+    function resetCrash() { state.crashEvidence=null; renderCrash(); }
+    function renderResearch() {
+      const r=state.research, box=document.getElementById('researchStats');
+      if (!box) return;
+      document.getElementById('researchCard').style.display=state.isAdmin?'block':'none';
+      document.getElementById('researchChecks').textContent='语义检查：'+(r?.semantic_checks?'开':'关');
+      document.getElementById('researchSpec').textContent='推测执行：'+(r?.speculation?'开':'关');
+      box.textContent=r ? `像素检查 ${r.pixel_checks} · 语义违例 ${r.violations} · 备份派发 ${r.speculative_dispatches} · 重复结果丢弃 ${r.duplicates_discarded}\n落败尝试占用时间 ${r.duplicate_work_ms.toFixed(1)}ms（墙钟，非 CPU 时间） · 耗时样本 ${r.timing_samples} · 当前权重 ${r.high_weight}:1 · 阈值下限 ${r.threshold_ms}ms` : '需连接真实后端；离线不生成研究实验数据';
+    }
+    async function applyResearch(checks=state.research?.semantic_checks??true,spec=state.research?.speculation??false) {
+      if (!state.live || !state.isAdmin) return toast('需真实后端和管理员权限');
+      try {
+        const r=await api('/api/admin/research',{method:'POST',body:new URLSearchParams({semantic_checks:Number(checks),speculation:Number(spec),threshold_ms:document.getElementById('researchThreshold').value,high_weight:document.getElementById('researchWeight').value})});
+        state.research=r.research; renderResearch(); return r;
+      } catch(e) { toast(e.message); }
+    }
+    function toggleResearch(kind) { return applyResearch(kind==='checks'?!state.research?.semantic_checks:state.research?.semantic_checks,kind==='spec'?!state.research?.speculation:state.research?.speculation); }
+    async function runResearchDemo(kind) {
+      if (!state.live || !state.isAdmin) return toast('需真实后端和管理员权限');
+      if (state.jobs.some(j=>['queued','running'].includes(j.status)) || state.workers.some(w=>w.current)) return toast('请先等待当前作业与所有尝试结束，再运行研究演示');
+      try {
+        await api('/api/admin/config',{method:'POST',body:new URLSearchParams({workers:4,delay_ms:250,policy:'strict_priority'})});
+        document.getElementById('researchThreshold').value=80;
+        if(!await applyResearch(true,kind==='slow')) throw Error('研究配置未生效');
+        const src=makeSample('sunset'), data=new Uint8ClampedArray(128*128*4);
+        for(let y=0;y<128;y++) data.set(src.data.subarray(y*src.width*4,y*src.width*4+128*4),y*128*4);
+        const id=await submitJobImage({width:128,height:128,data},'invert','normal');
+        state.activeJobId=id;
+        let worker;
+        for(let n=0;n<40&&!worker;n++) {
+          const st=await api('/api/admin/state'); worker=st.workers.find(w=>w.current?.job===id);
+          if(!worker) await new Promise(resolve=>setTimeout(resolve,25));
+        }
+        if(!worker) throw Error('未观察到该作业的忙进程，请重试');
+        const t=worker.current; state.selectedTileId=t.tile;
+        await api('/api/admin/fault',{method:'POST',body:new URLSearchParams({kind,pid:worker.pid,job:id,tile:t.tile,attempt:t.attempt})});
+        await pollLive(); switchView('scheduler');
+        toast(kind==='slow'?'已向真实进程注入 900ms 额外等待；观察两 PID 竞算':'已令真实进程返回错误像素；观察 semantic_violation → requeue → commit');
+      } catch(e) { toast('研究演示失败：'+e.message); }
+    }
+    async function exportResearchEvidence() {
+      try {
+        const events=state.live&&state.isAdmin?await api('/api/admin/events'):null;
+        const blob=new Blob([JSON.stringify({research:state.research, jobs:state.jobs, events, policy:state.policyBench, recovery:state.crashEvidence,storage_crash:state.storageCrashEvidence},null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='tileos-research-evidence.json';a.click();URL.revokeObjectURL(url);
+      } catch(e) { toast(e.message); }
+    }
 
     function toast(msg) {
       const b = document.getElementById('toastBox'), el = document.createElement('div');
