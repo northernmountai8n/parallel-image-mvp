@@ -183,3 +183,7 @@ cmake --build build -j
 ```
 
 HTTP 服务依赖单头文件库 [cpp-httplib v0.67.0](https://github.com/yhirose/cpp-httplib/releases/tag/v0.67.0)（MIT 许可证见 `third_party/cpp-httplib/`）。
+
+## 局域网答辩演示
+
+[老师扫码上传、电脑查看调度和故障恢复](docs/LAN-demo.md)。可选访客入口单独启动，默认本机模式继续可用。

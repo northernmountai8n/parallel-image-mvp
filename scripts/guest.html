@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TileOS · 图像体验</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f7f7;color:#163640;font:16px/1.5 system-ui;margin:0}
+main{max-width:520px;padding:22px;margin:auto}header{display:flex;justify-content:space-between;align-items:center}
+strong{font-size:25px}small,p{color:#526873;font-size:14px}h1{margin:28px 0 6px;font-size:26px}
+form,section{background:white;border:1px solid #dbe6e7;border-radius:16px;padding:18px;margin-top:16px}
+input,select,button,a{display:block;font:inherit;width:100%;border-radius:9px;padding:12px}
+input,select{color:inherit;background:#f4f8fa;border:1px solid #d6e1e6;margin:6px 0 15px}
+button,a{color:white;background:#00766c;border:0;text-align:center;text-decoration:none;font-weight:600}
+button:disabled{opacity:.55}img{display:block;max-width:100%;max-height:36vh;margin:12px auto}
+progress{accent-color:#00766c;width:100%} [hidden]{display:none} #msg{overflow-wrap:anywhere}
+</style>
+<main>
+<header><strong>TileOS</strong><small>Group 11 · Bob 访客</small></header>
+<h1>试试并行图像处理</h1>
+<p>请选择非敏感的 JPG 或 PNG。图片会发送到答辩电脑，最长边缩至 384 像素后由 Linux 处理并保存。限 8 MB、2000 万像素。</p>
+<form>
+<label>选择图片<input id="file" type="file" accept="image/png,image/jpeg" required></label>
+<label>处理效果<select id="op"><option value="sobel">Sobel 边缘检测</option><option value="invert">反色</option><option value="grayscale">灰度</option><option value="blur">模糊</option><option value="sharpen">锐化</option><option value="emboss">浮雕</option></select></label>
+<label>优先级<select id="priority"><option value="high">高优先级</option><option value="normal">普通</option></select></label>
+<button>提交到 Linux</button></form>
+<section aria-live="polite"><div id="msg">已打开邀请，请选择图片。</div>
+<progress hidden></progress><img hidden alt="处理结果"><a hidden download="TileOS.png">下载 PNG</a></section>
+</main>
+<script>
+const $ = q=>document.querySelector(q), key=location.hash.slice(1), message=$('#msg'),
+button=$('button'), result=$('img'), link=$('a'), bar=$('progress');
+if(!key){button.disabled=true;message.textContent='请扫描答辩电脑上的完整二维码。'}
+async function api(path,body){
+ const r=await fetch(path,{method:body?'POST':'GET',body,headers:{'X-Invitation':key},signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw Error(({403:'邀请已失效，请重新扫码。',413:'图片过大，请选小图。',422:'请选择有效的 JPG 或 PNG。',429:'本次邀请已达上限。',401:'后端登录过期，请重启访客入口。'})[r.status]||'服务暂不可用，请联系演示者。');
+ return path.endsWith('/result')?r.blob():r.json();
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();button.disabled=true;link.hidden=result.hidden=bar.hidden=true;
+ if(result.src)URL.revokeObjectURL(result.src);
+ message.textContent='正在上传…';
+ try{
+  const file=$('#file').files[0];
+  if(file.size>8388608)throw Error('图片超过 8 MB，请选小图。');
+  const {id}=await api('/submit/'+$('#op').value+'/'+$('#priority').value,file);
+  const path='/job/'+id;
+  for(let i=0;i<360;i++){
+   const j=await api(path);
+   bar.hidden=false;bar.max=j.total;bar.value=j.completed;
+   message.textContent='作业 #'+id+' · 已完成 '+j.completed+' / '+j.total+' 块';
+   if(j.status==='failed')throw Error('处理失败，请联系演示者。');
+   if(j.status==='completed'){
+    const check=await api(path+'/verify');
+    if(!check.match)throw Error('串行校验发现差异，请联系演示者。');
+    result.src=link.href=URL.createObjectURL(await api(path+'/result'));
+    link.hidden=result.hidden=false;message.textContent+=' · 校验一致';
+    return;
+   }
+   await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  throw Error('等待超时，请在管理员页面检查作业。');
+ }catch(err){message.textContent=err instanceof TypeError?'连接中断，请检查热点和服务。':err.message;}
+ finally{button.disabled=false;}
+};
+</script></html>
