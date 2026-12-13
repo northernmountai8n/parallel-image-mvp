@@ -7,6 +7,7 @@ import re
 import secrets
 import threading
 import tempfile
+import time
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,11 +24,20 @@ class Demo(ThreadingHTTPServer):
         self.backend = port
         self.token = secrets.token_urlsafe(24)
         self.jobs = set()
+        self.last_seen = 0
+        self.latest = None
         self.lock = threading.Lock()
         self.cookie = ""
         self.login()
         super().__init__(address, Guest)
         self.host = "%s:%s" % self.server_address
+
+    def rotate(self):
+        with self.lock:
+            self.token = secrets.token_urlsafe(24)
+            self.jobs.clear()
+            self.latest = None
+            self.last_seen = 0
 
     def request_local(self, path, data=None):
         conn = HTTPConnection("127.0.0.1", self.backend, timeout=10)
@@ -76,6 +86,9 @@ class Guest(BaseHTTPRequestHandler):
             return self.reply(200, PAGE, "text/html; charset=utf-8")
         if not secrets.compare_digest(self.headers.get("X-Invitation", "").encode(), demo.token.encode()):
             return self.reply(403)
+        demo.last_seen = time.monotonic()
+        if self.path == "/presence" and self.command == "GET":
+            return self.reply(200, b"{}", "application/json")
         try:
             if self.command == "POST":
                 return self.submit()
@@ -119,12 +132,15 @@ class Guest(BaseHTTPRequestHandler):
             return self.reply(422)
         demo = self.server
         with demo.lock:
+            if self.headers.get("X-Invitation") != demo.token:
+                return self.reply(403)
             if len(demo.jobs) >= 10:
                 return self.reply(429)
             path = f"/api/jobs?operation={match[1]}&priority={match[2]}"
             status, body = demo.request_local(path, ppm.getvalue())
             if status == 202:
-                demo.jobs.add(json.loads(body)["id"])
+                demo.latest = json.loads(body)["id"]
+                demo.jobs.add(demo.latest)
         self.reply(status, body if status == 202 else b"", "application/json")
 
 

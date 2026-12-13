@@ -34,6 +34,13 @@ async function api(path,body){
  if(!r.ok)throw Error(({403:'邀请已失效，请重新扫码。',413:'图片过大，请选小图。',422:'请选择有效的 JPG 或 PNG。',429:'本次邀请已达上限。',401:'后端登录过期，请重启访客入口。'})[r.status]||'服务暂不可用，请联系演示者。');
  return path.endsWith('/result')?r.blob():r.json();
 }
+async function announce(){
+ if(!key || document.hidden)return;
+ try{await api('/presence');}
+ catch(err){if(err.message.includes('失效')){button.disabled=true;message.textContent=err.message;}}
+}
+announce();
+setInterval(announce,4000);
 $('form').onsubmit=async e=>{
  e.preventDefault();button.disabled=true;link.hidden=result.hidden=bar.hidden=true;
  if(result.src)URL.revokeObjectURL(result.src);

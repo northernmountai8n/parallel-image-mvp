@@ -1,0 +1,66 @@
+<style>
+#invitePanel{margin:auto;inset:0;border:0;border-radius:18px;color:#16263c;background:white;padding:24px;width:min(94vw,438px);box-shadow:0 16px 80px #10213b33;text-align:center}
+#invitePanel::backdrop{background:#10203988}
+#invitePanel h2{font-size:21px;margin:0}
+#invitePanel p{font-size:14px;color:#53667c;margin:9px 0}
+#invitePanel img{display:block;margin:auto;width:min(100%,46vh);image-rendering:pixelated}
+:fullscreen #invitePanel[open]{width:100vw;height:100vh;max-width:none;max-height:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+:fullscreen #invitePanel img{width:min(68vh,85vw);margin:0 auto}
+#inviteState{color:#00776c;font-weight:600;font-size:16px}
+#invitePanel footer{display:flex;justify-content:center;gap:9px;margin-top:16px;flex-wrap:wrap}
+#inviteClose{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;cursor:pointer;color:#48617b}
+</style>
+<dialog id="invitePanel" aria-labelledby="inviteHeading">
+<button id="inviteClose" aria-label="关闭">×</button>
+<h2 id="inviteHeading">扫码提交图片</h2>
+<p>连接同一 Wi-Fi，使用手机相机扫码</p>
+<img id="inviteQR" alt="本次 Bob 访客邀请二维码">
+<div id="inviteState" aria-live="polite"></div>
+<p id="inviteDetail"></p>
+<footer><button class="btn btn-sm" id="inviteCopy">复制链接</button>
+<button class="btn btn-sm btn-primary" id="inviteFull">全屏展示</button>
+<button class="btn btn-sm" id="inviteRenew">刷新邀请</button></footer>
+</dialog>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id),panel=el('invitePanel'),qr=el('inviteQR');
+ const invite=document.createElement('button');
+ invite.id='inviteOpen';invite.className='btn btn-sm';invite.textContent='邀请访问';
+ invite.style.display='none';el('autoShowcaseBtn').before(invite);
+ let url='',previous=0,busy=false;
+ function clear(){
+   panel.close();url='';previous=0;qr.removeAttribute('src');
+   invite.style.display='none';
+ }
+ async function refresh(renew=false){
+   if(!state.live||!state.isAdmin){clear();return;}
+   if(busy&&!renew)return;
+   busy=true;
+   try{
+     const info=await api('/invite',{method:renew?'POST':'GET',headers:{'X-TileOS':'invite'},signal:AbortSignal.timeout(4000)});
+     if(!state.isAdmin||!state.live){clear();return;}
+     if(url!==info.url){url=info.url;qr.src=info.qr;previous=0;}
+     invite.style.display='';invite.textContent=info.present?'访客在线':'邀请访问';
+     el('inviteState').textContent=info.present?'● Bob 已连接':'等待访客扫码';
+     el('inviteDetail').textContent=info.host+' · 已提交 '+info.count+' / 10 份'+(info.latest?' · 最近作业 #'+info.latest:'');
+     if(info.latest && previous!==info.latest)toast('访客 Bob 已提交作业 #'+info.latest);
+     previous=info.latest;
+   }catch(e){if(panel.open)toast('邀请服务不可用，请检查启动窗口');clear();}
+   finally{busy=false;}
+ }
+ invite.onclick=()=>{if(url&&state.isAdmin)panel.showModal();};
+ el('inviteClose').onclick=()=>panel.close();
+ panel.onclose=()=>{if(document.fullscreenElement)document.exitFullscreen();};
+ el('inviteFull').onclick=async()=>{
+   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
+   catch{el('inviteState').textContent='请按 F11 全屏';}
+ };
+ document.addEventListener('fullscreenchange',()=>el('inviteFull').textContent=document.fullscreenElement?'退出全屏':'全屏展示');
+ el('inviteCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);el('inviteState').textContent='链接已复制';}catch{prompt('复制当前邀请',url);}};
+ el('inviteRenew').onclick=()=>{if(!busy&&confirm('旧链接将失效，旧访客无法再下载。确认刷新？'))refresh(true);};
+ window.addEventListener('keydown',e=>{if(panel.open)e.stopImmediatePropagation();},true);
+ const update=updateAuthUI;
+ updateAuthUI=function(){update();if(!state.isAdmin)clear();else refresh();};
+ setInterval(()=>refresh(),1800);refresh();
+})();
+</script>
