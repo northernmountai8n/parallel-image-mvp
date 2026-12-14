@@ -14,6 +14,8 @@ double since(Clock::time_point t) { return std::chrono::duration<double, std::mi
 void Scheduler::configure_research(bool checks, bool speculation, int threshold, int weight) {
     if (threshold < 20 || threshold > 5000 || weight < 1 || weight > 16)
         throw std::invalid_argument("threshold_ms must be 20..5000; high_weight must be 1..16");
+    if (speculation && policy_ == Policy::preemptive)
+        throw std::invalid_argument("Disable preemption before enabling speculation");
     semantic_checks_ = checks;
     speculation_ = speculation;
     speculation_threshold_ms_ = threshold;
@@ -92,7 +94,7 @@ double Scheduler::predicted_remaining_ms(std::uint32_t id) const {
         work += estimated_cost(unit) * job.remaining;
         count += job.remaining;
     }
-    double parallelism = static_cast<double>(pool_.workers().size());
+    double parallelism = static_cast<double>(slots_);
     if (policy_ == Policy::predictable_wfq) {
         const bool other = std::any_of(jobs_.begin(), jobs_.end(), [&](const auto& j) {
             return !j.second.paused && j.second.priority != target.priority;
@@ -151,7 +153,7 @@ void Scheduler::dispatch_speculation() {
 
 bool Scheduler::inject_slow(pid_t pid, std::uint32_t job, std::uint32_t tile, std::uint32_t attempt) {
     for (const auto& w : pool_.workers())
-        if (w.pid == pid && w.current && w.current->job_id == job && w.current->tile_id == tile && w.current->attempt_id == attempt)
+        if (!w.suspended && w.pid == pid && w.current && w.current->job_id == job && w.current->tile_id == tile && w.current->attempt_id == attempt)
             return kill(pid, SIGUSR2) == 0;
     return false;
 }

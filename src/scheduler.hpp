@@ -9,11 +9,12 @@
 #include <string>
 #include <vector>
 
-enum class Policy { strict_priority, fifo, aging, sjf, predictable_wfq };
+enum class Policy { preemptive, strict_priority, fifo, aging, sjf, predictable_wfq };
 
 inline const char* policy_to_string(Policy p) {
     switch (p) {
     case Policy::strict_priority: return "strict_priority";
+    case Policy::preemptive: return "preemptive";
     case Policy::fifo: return "fifo";
     case Policy::aging: return "aging";
     case Policy::sjf: return "sjf";
@@ -89,7 +90,8 @@ public:
 
     void set_delay(std::chrono::milliseconds delay);
     std::chrono::milliseconds delay() const { return delay_; }
-    void set_policy(Policy policy) { policy_ = policy; }
+    void set_policy(Policy policy);
+    std::size_t slots() const { return slots_; }
     Policy policy() const { return policy_; }
     void resize_pool(std::size_t count);
     void configure_research(bool semantic_checks, bool speculation, int threshold_ms, int high_weight);
@@ -143,6 +145,8 @@ private:
     bool delay_overridden_ = false;
     Policy policy_ = Policy::strict_priority;
     std::size_t normal_wait_ticks_ = 0;
+    void balance_preemption();
+    std::size_t slots_ = worker_count;
     WorkerPool pool_;
     std::map<std::uint32_t, Job> jobs_;
     std::deque<TileHeader> high_, normal_;

@@ -90,7 +90,12 @@ int worker_loop(int fd, std::chrono::milliseconds delay) {
                 ? delay
                 : std::chrono::milliseconds(std::min<std::uint32_t>(tile->header.delay_override_ms, 5000U));
             if (effective_delay.count() > 0) {
-                std::this_thread::sleep_for(effective_delay);
+                // A stopped process should not consume its entire demonstration delay.
+                for (auto left = effective_delay; left.count() > 0; ) {
+                    const auto step = std::min(left, std::chrono::milliseconds(10));
+                    std::this_thread::sleep_for(step);
+                    left -= step;
+                }
             }
             apply_tile_operation(*tile);
             if (slow_result) {
@@ -200,7 +205,7 @@ int WorkerPool::reap(Worker& worker) {
 }
 
 std::vector<pid_t> WorkerPool::resize(std::size_t target_count) {
-    target_count = std::max<std::size_t>(min_worker_count, std::min<std::size_t>(max_worker_count, target_count));
+    target_count = std::max<std::size_t>(min_worker_count, std::min<std::size_t>(2 * max_worker_count, target_count));
     std::vector<pid_t> spawned;
     while (workers_.size() < target_count) {
         Worker w{};
@@ -227,6 +232,7 @@ WorkerPool::~WorkerPool() {
 
 void WorkerPool::cleanup() noexcept {
     for (const auto& worker : workers_) {
+        if (worker.pid > 0 && (worker.suspended || worker.hung)) kill(worker.pid, SIGCONT);
         if (worker.fd >= 0) {
             close(worker.fd);
         }
@@ -262,7 +268,7 @@ bool WorkerPool::dispatch(Worker& worker, const Tile& tile) {
 Worker* WorkerPool::wait_ready(int timeout_ms) {
     std::vector<pollfd> descriptors(workers_.size());
     for (std::size_t i = 0; i < workers_.size(); ++i) {
-        descriptors[i] = {workers_[i].fd, POLLIN, 0};
+        descriptors[i] = {workers_[i].fd, static_cast<short>(workers_[i].suspended ? 0 : POLLIN), 0};
     }
     int ready;
     do {

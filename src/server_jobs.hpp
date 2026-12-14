@@ -95,6 +95,8 @@ private:
         double initial_eta_ms = -1;
         double elapsed_ms = -1;
         std::size_t initial_samples = 0;
+        double response_ms = -1;
+        bool fresh_submission = false;
     };
     struct Event {
         std::size_t seq;
@@ -133,5 +135,9 @@ private:
     std::uint32_t newest_ = 0;
     std::size_t sequence_ = 0;
     const std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
+    double response_sum_ms_ = 0;
+    std::size_t responses_ = 0, failed_jobs_ = 0, exits_ = 0, violations_ = 0;
+    std::size_t preemptions_ = 0, resumes_ = 0;
+    std::deque<long long> completion_times_;
     Scheduler scheduler_;
 };

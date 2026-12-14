@@ -17,6 +17,8 @@ const char* event_name(EventKind kind) {
     case EventKind::job_queued: return "job_queued";
     case EventKind::dispatch: return "dispatch";
     case EventKind::commit: return "commit";
+    case EventKind::preempt: return "preempt";
+    case EventKind::resume: return "resume";
     case EventKind::worker_exit: return "worker_exit";
     case EventKind::requeue: return "requeue";
     case EventKind::rejected: return "rejected";

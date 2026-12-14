@@ -36,6 +36,9 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/extensions.py $<TARGET_FILE:image_mvp>
         ${CMAKE_CURRENT_BINARY_DIR}/extensions-output)
     set_tests_properties(image_mvp_extensions PROPERTIES TIMEOUT 50)
+    add_test(NAME image_mvp_preemption COMMAND ${Python3_EXECUTABLE} -B
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/preemption.py $<TARGET_FILE:image_mvp>)
+    set_tests_properties(image_mvp_preemption PROPERTIES TIMEOUT 40)
     add_test(NAME image_mvp_research COMMAND ${Python3_EXECUTABLE} -B
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/research.py $<TARGET_FILE:image_mvp>
         ${CMAKE_CURRENT_BINARY_DIR}/research-output)

@@ -16,9 +16,9 @@ else
     g++ --version | head -n 1
     g++ -std=c++17 -Wall -Wextra -Wpedantic -pthread -isystem third_party/cpp-httplib src/*.cpp -o "$build_dir/image_mvp.new"
     mv -f "$build_dir/image_mvp.new" "$build_dir/image_mvp"
-    for suite in smoke scheduling storage network extensions research; do
+    for suite in smoke scheduling storage network extensions preemption research; do
         timeout 90s python3 -B "tests/$suite.py" "$build_dir/image_mvp" "$build_dir/$suite-output"
     done
 fi
 sha256sum CMakeLists.txt src/*.* web/index.html tests/*.py scripts/*.sh scripts/*.py > "$build_dir/source-manifest.sha256"
-printf 'Verified six suites. Evidence: %s\n' "$build_dir"
+printf 'Verified seven suites. Evidence: %s\n' "$build_dir"

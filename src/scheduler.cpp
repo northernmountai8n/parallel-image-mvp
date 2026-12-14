@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <csignal>
 #include <limits>
+#include <poll.h>
+#include <cerrno>
 #include <cmath>
 #include <sstream>
 #include <stdexcept>
@@ -128,7 +130,11 @@ void Scheduler::set_delay(std::chrono::milliseconds delay) {
 }
 
 void Scheduler::resize_pool(std::size_t count) {
+    if (count == slots_ && policy_ == Policy::preemptive) return;
+    if (policy_ == Policy::preemptive && busy())
+        throw std::invalid_argument("Resize only while preemptive pool is idle");
     const auto spawned = pool_.resize(count);
+    slots_ = pool_.workers().size();
     for (pid_t pid : spawned) {
         emit_({EventKind::worker_ready, pid, std::nullopt});
     }
@@ -165,7 +171,7 @@ std::optional<TileHeader> Scheduler::pop_next_tile(std::string& reason) {
         return std::nullopt;
     };
 
-    if (policy_ == Policy::strict_priority) {
+    if (policy_ == Policy::strict_priority || policy_ == Policy::preemptive) {
         if (auto t = pop_first_runnable(high_)) {
             reason = t->attempt_id > 1
                 ? "高优队列非空，严格优先级优先派发故障重试块 (Attempt #" + std::to_string(t->attempt_id) + ")"
@@ -275,11 +281,74 @@ std::optional<TileHeader> Scheduler::pop_next_tile(std::string& reason) {
     return std::nullopt;
 }
 
+void Scheduler::set_policy(Policy policy) {
+    if (policy == Policy::preemptive && speculation_)
+        throw std::invalid_argument("Disable speculation before enabling preemption");
+    if (policy_ == Policy::preemptive && policy != policy_ && busy())
+        throw std::invalid_argument("Wait until all suspended and running tiles finish");
+    if (policy_ == Policy::preemptive && !busy()) pool_.resize(slots_);
+    policy_ = policy;
+}
+
+// Park the actual PID, retaining its socket, stack, tile and attempt number.
+// A replacement process takes the released execution slot. Never exceed N
+// runnable assignments or N parked assignments.
+void Scheduler::balance_preemption() {
+    using Clock = std::chrono::steady_clock;
+    auto& workers = pool_.workers();
+    std::size_t available = slots_, parked = 0, pending = 0;
+    for (const auto& tile : high_) {
+        if (!jobs_.at(tile.job_id).paused && ++pending == slots_) break;
+    }
+    for (const auto& w : workers) {
+        if (w.suspended) ++parked;
+        else if (w.current) --available;
+    }
+    for (auto& w : workers) {
+        if (pending <= available || parked >= slots_) break;
+        if (!w.current || w.suspended || w.hung) continue;
+        const auto job = jobs_.find(w.current->job_id);
+        if (job == jobs_.end() || job->second.priority != Priority::normal) continue;
+        pollfd socket{w.fd, POLLIN, 0};
+        if (poll(&socket, 1, 0) != 0 || kill(w.pid, SIGSTOP) != 0) continue;
+        siginfo_t info{};
+        int rc;
+        do {
+            rc = waitid(P_PID, w.pid, &info, WSTOPPED | WEXITED | WNOWAIT);
+        } while (rc < 0 && errno == EINTR);
+        // Leave exits for normal socket recovery. A queued result already
+        // finished before the stop and must never be labelled preempted.
+        if (rc || info.si_code != CLD_STOPPED || poll(&socket, 1, 0) != 0) {
+            kill(w.pid, SIGCONT);
+            continue;
+        }
+        w.suspended = true;
+        w.stopped_at = Clock::now();
+        ++parked;
+        ++available;
+        emit_({EventKind::preempt, w.pid, *w.current});
+    }
+    for (auto& w : workers) {
+        if (available <= pending) break;
+        if (!w.suspended || kill(w.pid, SIGCONT) != 0) continue;
+        w.suspended = false;
+        w.dispatch_time += Clock::now() - w.stopped_at;
+        --parked;
+        --available;
+        emit_({EventKind::resume, w.pid, *w.current});
+    }
+    if (workers.size() != slots_ + parked) {
+        for (auto pid : pool_.resize(slots_ + parked))
+            emit_({EventKind::worker_ready, pid, std::nullopt});
+    }
+}
+
 void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
     auto is_runnable = [&](const TileHeader& t) {
         const auto it = jobs_.find(t.job_id);
         return it != jobs_.end() && !it->second.paused;
     };
+    if (policy_ == Policy::preemptive) balance_preemption();
     auto queue_head = [&](const std::deque<TileHeader>& q) -> std::optional<QueueHeadSnapshot> {
         for (const auto& t : q) {
             if (is_runnable(t)) {
@@ -326,7 +395,7 @@ void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
             }
         }
     }
-    dispatch_speculation();
+    if (policy_ != Policy::preemptive) dispatch_speculation();
 }
 
 void Scheduler::check_watchdog() {
@@ -433,7 +502,7 @@ bool Scheduler::hang_worker(pid_t pid, std::uint32_t job, std::uint32_t tile, st
     for (auto& worker : pool_.workers()) {
         if (worker.pid == pid && worker.current && worker.current->job_id == job &&
             worker.current->tile_id == tile && worker.current->attempt_id == attempt) {
-            if (kill(pid, SIGSTOP) == 0) {
+            if (!worker.suspended && kill(pid, SIGSTOP) == 0) {
                 worker.hung = true;
                 worker.dispatch_time = std::chrono::steady_clock::now();
                 return true;

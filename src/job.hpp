@@ -10,7 +10,7 @@
 #include <vector>
 
 enum class Priority { normal, high };
-enum class EventKind { worker_ready, job_queued, dispatch, commit, worker_exit, requeue, rejected, speculation_started, duplicate_discarded, semantic_violation };
+enum class EventKind { worker_ready, job_queued, dispatch, commit, worker_exit, preempt, resume, requeue, rejected, speculation_started, duplicate_discarded, semantic_violation };
 
 struct QueueHeadSnapshot {
     std::uint32_t job_id = 0;

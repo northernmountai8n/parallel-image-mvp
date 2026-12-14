@@ -22,6 +22,8 @@ struct Worker {
     std::size_t tiles_completed = 0;
     std::uint64_t ipc_bytes = 0;
     bool hung = false;
+    bool suspended = false;
+    std::chrono::steady_clock::time_point stopped_at{};
 };
 
 class WorkerPool {

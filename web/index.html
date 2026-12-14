@@ -710,19 +710,31 @@
             </div>
             <div class="row" style="gap:8px;">
               <span class="muted" style="font-size:12px;">策略:</span>
-              <select id="policySelect" class="btn btn-xs" onchange="changePolicy(this.value)">
-                <option value="strict_priority">严格双优先级</option>
+              <select id="policySelect" class="btn btn-xs" onchange="this.blur(); changePolicy(this.value)">
+                <option value="strict_priority">严格双优先级（非抢占）</option>
+                <option value="preemptive">抢占式优先级</option>
                 <option value="fifo">纯 FIFO</option>
                 <option value="aging">优先级+Aging老化</option>
                 <option value="sjf">短作业优先 SJF</option><option value="predictable_wfq">PCS 公平调度实验</option>
               </select>
-              <span class="muted" style="font-size:12px;">进程数:</span>
+              <span class="muted" style="font-size:12px;">并发数:</span>
+              <button class="btn btn-xs" data-wcnt="1" onclick="scaleWorkers(1)">1</button>
               <button class="btn btn-xs" data-wcnt="2" onclick="scaleWorkers(2)">2</button>
               <button class="btn btn-xs btn-primary" data-wcnt="4" onclick="scaleWorkers(4)">4</button>
               <button class="btn btn-xs" data-wcnt="6" onclick="scaleWorkers(6)">6</button>
               <button class="btn btn-xs" data-wcnt="8" onclick="scaleWorkers(8)">8</button>
             </div>
           </div>
+
+          <section id="liveMetrics" hidden style="margin-bottom:18px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px">
+              <div class="kpi-card"><div class="kpi-label">平均响应时间 · 首次派发</div><div class="kpi-val mono" id="responseKpi"></div><small class="muted" id="responseNote"></small></div>
+              <div class="kpi-card"><div class="kpi-label">吞吐量 · 完成作业</div><div class="kpi-val mono" id="throughputKpi"></div><small class="muted" id="throughputNote"></small></div>
+              <div class="kpi-card"><div class="kpi-label">故障次数 · 执行中</div><div class="kpi-val mono" id="failureKpi"></div><small class="muted" id="failureNote"></small></div>
+              <div class="kpi-card"><div class="kpi-label">抢占 / 恢复 · 图块</div><div class="kpi-val mono" id="preemptKpi"></div><small class="muted" id="preemptNote"></small></div>
+            </div>
+            <div id="preemptHint" style="margin-top:9px;font-size:13px" hidden>按 P 演示。普通进程暂停（T），高优图块接手空出的名额。出现可用名额后，原 PID 继续执行。切换策略或调整并发数请等待作业结束。</div>
+          </section>
 
           <div class="card" id="researchCard" style="margin-bottom:18px;">
   <div class="card-header"><div><div class="card-title">研究增强 · PCS 2024 / T2C 2025 / LATE 2008</div><div class="card-sub">真实耗时 ETA · 独立像素语义检查 · 最多一组双 PID 备份计算</div></div></div>
@@ -1290,7 +1302,7 @@
       <div class="shortcut-row"><strong style="color:var(--success);">▶ 一键全流程自动展示（自动串联高优插队→SIGKILL恢复→画布履历→串行校验）</strong><kbd>A</kbd></div>
       <div class="shortcut-row"><span>切换 5 大视图（画布 / 调度 / 存储 / 基准 / 容错）</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span></div>
       <div class="shortcut-row"><span>打开「手动新建作业」抽屉</span><kbd>N</kbd></div>
-      <div class="shortcut-row"><span>一键触发「普通 + 高优插队」非抢占调度演示</span><kbd>P</kbd></div>
+      <div class="shortcut-row"><span>普通 + 高优插队（按当前优先级策略）</span><kbd>P</kbd></div>
       <div class="shortcut-row"><span>向当前首个忙 Worker 发送 SIGKILL(9) 演示故障接力</span><kbd>K</kbd></div>
       <div class="shortcut-row"><span>模拟 Worker 假死挂起 (SIGSTOP → Watchdog 超时恢复)</span><kbd>W</kbd></div>
       <div class="shortcut-row"><span>当前普通作业动态提权至高优先级 (Boost)</span><kbd>B</kbd></div>
@@ -1542,6 +1554,8 @@
       state.jobs = [];
       state.activeTiles = [];
       state.activeJobId = null;
+      document.getElementById('liveMetrics').hidden = true;
+      state.slots = null;
       state.retiredPids = [];
       state.workers = [];
       state.highQ = []; state.normQ = [];
@@ -1610,6 +1624,8 @@
           const st = await api('/api/admin/state');
           if (version !== pollVersion) return;
           state.workers = st.workers;
+          state.slots = st.worker_count;
+          renderMetrics(st);
           state.research = st.research;
           state.backendTime = st.time_ms;
           state.highQ = st.high;
@@ -1877,7 +1893,7 @@
       if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
       try {
         const id = await submitJobImage(makeSample('sunset'), 'grayscale', 'normal');
-        toast(`① 已分步提交普通作业 Job #${id} (257×193 · 20 块灰度化)，观察 4 个 Worker 满载并行`);
+        toast(`① 已分步提交普通作业 Job #${id} (257×193 · 20 块灰度化)，观察工作进程并行`);
         return id;
       } catch (e) { toast('提交失败: ' + e.message); return null; }
     }
@@ -1886,7 +1902,7 @@
       if (state.delayMs < 400) { onDelayInput(600); await applyDelayToBackend(600); }
       try {
         const id = await submitJobImage(makeSample('arch'), 'sobel', 'high');
-        toast(`② 已分步插入高优作业 Job #${id} (Sobel+Halo · 12 块)，观察下一空闲 PID 立即优先领取`);
+        toast(`② 已分步插入高优作业 Job #${id} (Sobel+Halo · 12 块)，${state.policy==='preemptive'?'观察普通 PID 暂停与恢复':'观察后续派发'}`);
         return id;
       } catch (e) { toast('提交失败: ' + e.message); return null; }
     }
@@ -1898,13 +1914,13 @@
         const snapshot = state.live ? await api('/api/admin/state') :
           {workers:state.workers, normal:state.normQ, high:state.highQ, policy:state.policy};
         if (!active()) return false;
-        if (snapshot.policy !== 'strict_priority') throw new Error('请切换到严格双优先级后重试');
-        if (snapshot.workers.length >= 4 && snapshot.workers.every(w => w.current?.job === job)
+        if (snapshot.policy !== 'strict_priority' && !(snapshot.policy === 'preemptive' && !showcase.running)) throw new Error('全自动展示请选严格双优先级，按 P 也可演示抢占式优先级');
+        if (snapshot.workers.length >= (snapshot.policy === 'preemptive' ? 1 : 4) && snapshot.workers.every(w => w.current?.job === job)
             && snapshot.normal.some(tile => tile.job === job) && snapshot.high.length === 0) return true;
         await new Promise(resolve => setTimeout(resolve, 100));
       }
       if (!active()) return false;
-      throw new Error('未观察到至少四个进程同时处理本作业且普通队列仍有积压。请清空竞争作业、检查进程数后重试。');
+      throw new Error('未观察到工作进程满载且普通队列仍有积压。请清空竞争作业、检查进程数后重试。');
     }
     let priorityDemoBusy = false;
     async function runPriorityDemo(viaKey = false) {
@@ -2005,6 +2021,7 @@
       showcase.step = n;
 
       if (n === 1) {
+        if (state.policy === 'preemptive') { stopAutoShowcase(); toast('抢占模式请按 P 演示，全自动展示请切回严格双优先级'); return; }
         closeOverlays();
         switchView('scheduler');
         onDelayInput(700); await applyDelayToBackend(700);
@@ -2087,7 +2104,7 @@
 
     async function injectFault(kind, viaKey = false) {
       if (!state.isAdmin) { toast('🔒 仅管理员可执行故障注入'); return; }
-      const busy = state.workers.find(w => w.current);
+      const busy = state.workers.find(w => w.current && !w.suspended);
       if (!busy) {
         toast('当前无忙进程，先启动高优插队演示...');
         if (!await runPriorityDemo()) return;
@@ -2235,11 +2252,31 @@
         try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ delay_ms: v }) }); } catch (_) {}
       }
     }
+    function renderMetrics(st) {
+      const m = st.metrics;
+      document.getElementById('liveMetrics').hidden = !m;
+      if (!m) return;
+      const set = (id, value) => { document.getElementById(id).textContent = value; };
+      set('responseKpi', m.response_samples ? `${m.mean_response_ms.toFixed(2)} ms` : '—');
+      set('responseNote', `启动以来 · ${m.response_samples} 个新作业`);
+      set('throughputKpi', `${m.jobs_per_sec.toFixed(3)} 作业/秒`);
+      set('throughputNote', `近 ${(m.window_ms/1000).toFixed(1)} 秒 · 完成 ${m.completed_in_window} 个`);
+      set('failureKpi', `${m.failure_count} 次`);
+      set('failureNote', `进程退出 ${m.worker_exits} · 像素错误 ${m.pixel_errors} · 失败作业 ${m.failed_jobs}`);
+      set('preemptKpi', `${m.preemptions} / ${m.resumes}`);
+      set('preemptNote', `当前暂停 ${st.workers.filter(w => w.suspended).length} · 并发上限 ${st.worker_count}`);
+      document.getElementById('preemptHint').hidden = st.policy !== 'preemptive';
+    }
+
     async function changePolicy(p) {
-      state.policy = p;
+      const revert = msg => { document.getElementById('policySelect').value = state.policy; toast(msg); };
+      if (p === 'preemptive' && (!state.live || !state.isAdmin)) return revert('抢占演示需要连接 Linux 服务并登录管理员');
+      if (p === 'preemptive' && state.research?.speculation) return revert('请先关闭推测执行再启用抢占');
       if (state.live && state.isAdmin) {
-        try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ policy: p }) }); } catch (e) { toast(e.message); }
+        try { await api('/api/admin/config', { method:'POST', body: new URLSearchParams({ policy: p }) }); } catch (e) { return revert(e.message); }
       }
+      state.policy = p;
+      if (state.live) await pollLive();
       toast(`调度策略已切换为 ${p}`);
       renderAll();
     }
@@ -2631,8 +2668,8 @@
     }
 
     function renderAll() {
-      const busy = state.workers.filter(w => w.current).length;
-      document.getElementById('topWorkerPill').textContent = `${state.workers.length} Workers (${busy} 忙)`;
+      const busy = state.workers.filter(w => w.current && !w.suspended).length;
+      document.getElementById('topWorkerPill').textContent = `${state.slots ?? state.workers.length} 并发 (${busy} 忙)`;
       document.getElementById('topQueuePill').textContent = `高优 ${state.highQ.length} · 普通 ${state.normQ.length}`;
       document.getElementById('navJobCount').textContent = getVisibleJobs().length;
       document.getElementById('navWorkerCount').textContent = state.workers.length;
@@ -2709,7 +2746,7 @@
 
       if(state.live && job.eta_initial_ms>=0) {
         const current=job.eta_remaining_ms<0?'暂停，无法估计':`${job.eta_remaining_ms.toFixed(0)}ms`;
-        document.getElementById('canvasMeta').textContent += ` · 当前 ETA ${current} · 首次估计 ${job.eta_initial_ms.toFixed(0)}ms (${job.eta_initial_samples===0?'冷启动先验':job.eta_initial_samples<8?'低样本 '+job.eta_initial_samples:'已有样本 '+job.eta_initial_samples})${job.elapsed_ms>=0?` · 实际 ${job.elapsed_ms.toFixed(0)}ms / 误差 ${job.eta_error_ms.toFixed(0)}ms`:''}`;
+        document.getElementById('canvasMeta').textContent += `${job.response_ms>=0?' · 首次响应 '+job.response_ms.toFixed(2)+'ms':''} · 当前 ETA ${current} · 首次估计 ${job.eta_initial_ms.toFixed(0)}ms (${job.eta_initial_samples===0?'冷启动先验':job.eta_initial_samples<8?'低样本 '+job.eta_initial_samples:'已有样本 '+job.eta_initial_samples})${job.elapsed_ms>=0?` · 实际 ${job.elapsed_ms.toFixed(0)}ms / 误差 ${job.eta_error_ms.toFixed(0)}ms`:''}`;
       }
       const live = job.status !== 'completed' && job.status !== 'failed';
       document.getElementById('boostJobBtn').style.display = (live && job.priority === 'normal') ? 'inline-flex' : 'none';
@@ -2763,6 +2800,7 @@
         for (const t of tiles) {
           const rx = t.x*scale, ry = t.y*scale, rw = t.width*scale, rh = t.height*scale;
           if (t.status === 'waiting') { ctx.fillStyle = 'rgba(15,23,42,0.42)'; ctx.fillRect(rx,ry,rw,rh); }
+          else if (t.status === 'suspended') { ctx.fillStyle = 'rgba(124,58,237,0.32)'; ctx.fillRect(rx,ry,rw,rh); }
           else if (t.status === 'running') { ctx.fillStyle = 'rgba(37,99,235,0.28)'; ctx.fillRect(rx,ry,rw,rh); }
           else if (t.status === 'retry') { ctx.fillStyle = 'rgba(217,119,6,0.34)'; ctx.fillRect(rx,ry,rw,rh); }
           const sel = t.tile === state.selectedTileId;
@@ -2839,7 +2877,7 @@
             const c = w.current;
             const job = c ? state.jobs.find(j => j.id === c.job) : null;
             const cls = w.hung ? 'hung' : c ? (job?.priority === 'high' ? 'high-busy' : 'busy') : '';
-            const label = w.hung ? `PID ${w.pid} · 假死` : c ? `PID ${w.pid} · J${c.job}#${c.tile}` : `PID ${w.pid} · 空闲`;
+            const label = w.suspended ? `PID ${w.pid} · 抢占暂停` : w.hung ? `PID ${w.pid} · 假死` : c ? `PID ${w.pid} · J${c.job}#${c.tile}` : `PID ${w.pid} · 空闲`;
             const killX = (c && state.isAdmin)
               ? `<button class="w-kill-x" title="SIGKILL 终止 PID ${w.pid}" onclick="killWorker(${w.pid},${c.job},${c.tile},${c.attempt})">✕</button>`
               : '';
@@ -2851,7 +2889,7 @@
         return `<div class="worker-card ${busy?'busy':''} ${w.hung?'hung':''}">
           <div class="between">
             <strong class="mono">PID ${w.pid}</strong>
-            <span class="badge ${w.hung?'badge-retry':busy?'badge-running':'badge-normal'}">${w.hung?'HUNG':busy?'BUSY':'IDLE'}</span>
+            <span class="badge ${w.hung?'badge-retry':busy?'badge-running':'badge-normal'}">${w.suspended?'抢占暂停':w.hung?'HUNG':busy?'BUSY':'IDLE'}</span>
           </div>
           <div style="min-height:40px;">
             ${busy ? `<div class="between mono" style="font-size:11.5px;"><span>Job #${c.job} · #${c.tile}</span><span>Att#${c.attempt}</span></div>
@@ -2882,23 +2920,26 @@
       const maxT = Math.max(2400, lastT + 200), minT = Math.max(0, maxT - 3800), span = Math.max(1000, maxT - minT);
       const segs = {}, open = {}; pids.forEach(p => segs[p] = []);
       for (const e of state.events) {
-        if (e.type === 'dispatch' && e.tile !== undefined) open[`${e.pid}-${e.job}-${e.tile}-${e.attempt}`] = e;
-        else if ((['commit','worker_exit','duplicate_discarded','semantic_violation'].includes(e.type)) && e.tile !== undefined) {
+        if (['dispatch','resume'].includes(e.type) && e.tile !== undefined) open[`${e.pid}-${e.job}-${e.tile}-${e.attempt}`] = e;
+        else if ((['commit','preempt','worker_exit','duplicate_discarded','semantic_violation'].includes(e.type)) && e.tile !== undefined) {
           const k = `${e.pid}-${e.job}-${e.tile}-${e.attempt}`, st = open[k];
           if (st) {
             delete open[k];
             const j = state.jobs.find(x => x.id === e.job);
-            (segs[e.pid] ||= []).push({ seq:st.seq, s:st.time_ms, e:Math.max(st.time_ms+1,e.time_ms), j:e.job, t:e.tile, a:e.attempt, p:j?.priority||'normal', dead:e.type==='worker_exit', discarded:e.type==='duplicate_discarded', invalid:e.type==='semantic_violation' });
+            (segs[e.pid] ||= []).push({ seq:st.seq, s:st.time_ms, e:Math.max(st.time_ms+1,e.time_ms), j:e.job, t:e.tile, a:e.attempt, p:j?.priority||'normal', stopped:e.type==='preempt',dead:e.type==='worker_exit', discarded:e.type==='duplicate_discarded', invalid:e.type==='semantic_violation' });
           }
         }
       }
       for(const st of Object.values(open)) (segs[st.pid] ||= []).push({seq:st.seq,s:st.time_ms,e:Math.max(st.time_ms+1,lastT),j:st.job,t:st.tile,a:st.attempt,p:state.jobs.find(j=>j.id===st.job)?.priority||'normal',active:true});
+      for (const [pid, bars] of Object.entries(segs)) {
+        if (!pids.includes(+pid) && bars.some(b => b.e >= minT)) pids.push(+pid);
+      }
       const highLines = state.events.filter(e => e.type === 'job_queued' && state.jobs.find(x => x.id === e.job)?.priority === 'high');
       document.getElementById('ganttArea').innerHTML = pids.map(pid => {
         const retired = state.retiredPids.includes(pid) && !state.workers.some(w => w.pid === pid);
         const bars = (segs[pid] || []).filter(b => b.e >= minT).map(b => {
           const l = Math.max(0, ((b.s - minT)/span)*100), w = Math.max(2.4, ((Math.min(maxT,b.e)-Math.max(minT,b.s))/span)*100);
-          return `<div class="gantt-bar ${b.dead?'killed':b.p==='high'?'high':'norm'} ${b.a>1?'retry':''}" style="left:${l}%;width:${w}%;" onclick="selectDecisionBySeq(${b.seq})">${b.dead?'✕':b.discarded?'丢弃 ':b.invalid?'错误 ':''}J${b.j}#${b.t} A${b.a}${b.active?'…':''}</div>`;
+          return `<div class="gantt-bar ${b.dead?'killed':b.p==='high'?'high':'norm'} ${b.a>1?'retry':''}" style="left:${l}%;width:${w}%;" onclick="selectDecisionBySeq(${b.seq})">${b.stopped?'Ⅱ ':b.dead?'✕':b.discarded?'丢弃 ':b.invalid?'错误 ':''}J${b.j}#${b.t} A${b.a}${b.active?'…':''}</div>`;
         }).join('');
         const lines = highLines.filter(h => h.time_ms>=minT && h.time_ms<=maxT).map(h => `<div class="gantt-vline" style="left:${((h.time_ms-minT)/span)*100}%;"></div>`).join('');
         return `<div class="gantt-row"><div class="mono" style="font-size:12px;font-weight:600;color:${retired?'var(--danger)':'var(--text-primary)'};">PID ${pid} ${retired?'✕':''}</div><div class="gantt-lane">${lines}${bars}</div></div>`;
@@ -3227,7 +3268,8 @@
     async function exportResearchEvidence() {
       try {
         const events=state.live&&state.isAdmin?await api('/api/admin/events'):null;
-        const blob=new Blob([JSON.stringify({research:state.research, jobs:state.jobs, events, policy:state.policyBench, recovery:state.crashEvidence,storage_crash:state.storageCrashEvidence},null,2)],{type:'application/json'});
+        const metrics=state.live&&state.isAdmin?(await api('/api/admin/state')).metrics:null;
+        const blob=new Blob([JSON.stringify({metrics, research:state.research, jobs:state.jobs, events, policy:state.policyBench, recovery:state.crashEvidence,storage_crash:state.storageCrashEvidence},null,2)],{type:'application/json'});
         const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='tileos-research-evidence.json';a.click();URL.revokeObjectURL(url);
       } catch(e) { toast(e.message); }
     }

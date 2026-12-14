@@ -42,6 +42,8 @@ const char* name(EventKind kind) {
     case EventKind::job_queued: return "job_queued";
     case EventKind::dispatch: return "dispatch";
     case EventKind::commit: return "commit";
+    case EventKind::preempt: return "preempt";
+    case EventKind::resume: return "resume";
     case EventKind::worker_exit: return "worker_exit";
     case EventKind::requeue: return "requeue";
     case EventKind::rejected: return "rejected";
@@ -372,6 +374,7 @@ std::uint32_t ServerJobs::submit(const std::string& owner, const std::string& da
     }
     auto& stored = jobs_.emplace(id, std::move(job)).first->second;
     newest_ = id;
+    stored.fresh_submission = true;
     scheduler_.submit(id, *stored.input, operation, priority);
     stored.initial_eta_ms = scheduler_.predicted_remaining_ms(id);
     stored.initial_samples = scheduler_.prediction_samples(id);
@@ -404,6 +407,10 @@ void ServerJobs::store(const Tile& tile) {
 void ServerJobs::record(const JobEvent& event) {
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now() - started_).count();
+    if (event.kind == EventKind::worker_exit && event.tile) ++exits_;
+    if (event.kind == EventKind::semantic_violation) ++violations_;
+    if (event.kind == EventKind::preempt) ++preemptions_;
+    if (event.kind == EventKind::resume) ++resumes_;
     events_.push_back({++sequence_, elapsed, event});
     if (events_.size() > max_events) {
         events_.pop_front();
@@ -419,7 +426,16 @@ void ServerJobs::record(const JobEvent& event) {
     auto& job = it->second;
     auto& tile = job.tiles.at(event.tile->tile_id);
     tile.header = *event.tile;
-    if (event.kind == EventKind::dispatch) {
+    if (event.kind == EventKind::preempt) {
+        tile.state = "suspended";
+    } else if (event.kind == EventKind::dispatch || event.kind == EventKind::resume) {
+        if (std::string_view(job.state) == "failed") return;
+        if (job.fresh_submission && job.response_ms < 0 && event.kind == EventKind::dispatch) {
+            job.response_ms = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - job.submitted_at).count();
+            response_sum_ms_ += job.response_ms;
+            ++responses_;
+        }
         job.state = "running";
         tile.state = "running";
         tile.pid = event.pid;
@@ -433,6 +449,9 @@ void ServerJobs::record(const JobEvent& event) {
             throw std::logic_error("semantic rule count_matches_durable_ledger violated");
         tile.state = "completed";
         if (++job.done == job.tiles.size()) {
+            while (!completion_times_.empty() && completion_times_.front() <= elapsed - 60000)
+                completion_times_.pop_front();
+            completion_times_.push_back(elapsed);
             job.elapsed_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - job.submitted_at).count();
             job.input.reset();
             job.output = {};
@@ -444,6 +463,7 @@ void ServerJobs::fail(std::uint32_t id, const std::string& reason) {
     const auto it = jobs_.find(id);
     if (it == jobs_.end()) return;
     auto& job = it->second;
+    ++failed_jobs_;
     job.state = "failed";
     job.input.reset();
     job.output = {};
@@ -518,6 +538,7 @@ void ServerJobs::job_json(std::ostringstream& json, std::uint32_t id, const Job&
          << ",\"eta_remaining_ms\":" << scheduler_.predicted_remaining_ms(id)
          << ",\"eta_initial_ms\":" << job.initial_eta_ms
          << ",\"eta_initial_samples\":" << job.initial_samples
+         << ",\"response_ms\":" << job.response_ms
          << ",\"elapsed_ms\":" << job.elapsed_ms
          << ",\"eta_error_ms\":" << (job.elapsed_ms < 0 || job.initial_eta_ms < 0 ? -1 : job.elapsed_ms-job.initial_eta_ms)
          << ",\"prediction_scope\":\"current_queue_no_future_arrivals\"}";
@@ -557,10 +578,23 @@ std::string ServerJobs::status(std::uint32_t id) const {
 
 std::string ServerJobs::state() {
     std::ostringstream json;
-    json << "{\"delay_ms\":" << scheduler_.delay().count()
+    const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - started_).count();
+    const auto window_ms = std::clamp<long long>(now_ms, 1, 60000);
+    const auto count = std::count_if(completion_times_.begin(), completion_times_.end(),
+        [now_ms](auto t) { return t > now_ms - 60000; });
+    json << "{\"metrics\":{\"mean_response_ms\":" << (responses_ ? response_sum_ms_ / responses_ : -1)
+         << ",\"response_samples\":" << responses_
+         << ",\"jobs_per_sec\":" << count * 1000.0 / window_ms
+         << ",\"window_ms\":" << window_ms << ",\"completed_in_window\":" << count
+         << ",\"failure_count\":" << exits_ + violations_
+         << ",\"worker_exits\":" << exits_ << ",\"pixel_errors\":" << violations_
+         << ",\"failed_jobs\":" << failed_jobs_
+         << ",\"preemptions\":" << preemptions_ << ",\"resumes\":" << resumes_
+         << "},\"delay_ms\":" << scheduler_.delay().count()
          << ",\"time_ms\":" << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started_).count()
          << ",\"policy\":\"" << policy_to_string(scheduler_.policy()) << "\""
-         << ",\"worker_count\":" << scheduler_.workers().size()
+         << ",\"worker_count\":" << scheduler_.slots()
          << ",\"research\":" << scheduler_.research_json()
          << ",\"workers\":[";
     bool comma = false;
@@ -572,6 +606,7 @@ std::string ServerJobs::state() {
              << ",\"proc_state\":\"" << pstats.state << "\""
              << ",\"tiles_done\":" << worker.tiles_completed
              << ",\"ipc_bytes\":" << worker.ipc_bytes
+             << ",\"suspended\":" << (worker.suspended ? "true" : "false")
              << ",\"hung\":" << (worker.hung ? "true" : "false")
              << ",\"current\":";
         if (worker.current) {
@@ -708,6 +743,7 @@ std::string ServerJobs::update_config(std::optional<int> delay_ms, std::optional
     }
     if (policy) {
         if (*policy == "strict_priority") scheduler_.set_policy(Policy::strict_priority);
+        else if (*policy == "preemptive") scheduler_.set_policy(Policy::preemptive);
         else if (*policy == "fifo") scheduler_.set_policy(Policy::fifo);
         else if (*policy == "aging") scheduler_.set_policy(Policy::aging);
         else if (*policy == "sjf") scheduler_.set_policy(Policy::sjf);
@@ -891,11 +927,11 @@ std::string ServerJobs::run_lru_benchmark() const {
 }
 
 std::string ServerJobs::run_policy_benchmark() const {
-    const auto rows = Scheduler::benchmark_policies(scheduler_.workers().size());
+    const auto rows = Scheduler::benchmark_policies(scheduler_.slots());
     std::ostringstream json;
     json << "{\"source\":\"real_linux_workers\",\"delay_ms\":0,\"rounds\":2,\"operation\":\"blur\","
          << "\"scope\":\"compute_ipc_no_filesystem_no_semantic_oracle\",\"high_wait_definition\":\"first_dispatch_minus_actual_admission\","
-         << "\"compiler\":\"" << __VERSION__ << "\",\"workers\":" << scheduler_.workers().size() << ",\"policies\":[";
+         << "\"compiler\":\"" << __VERSION__ << "\",\"workers\":" << scheduler_.slots() << ",\"policies\":[";
     for (std::size_t i = 0; i < rows.size(); ++i) {
         if (i) json << ',';
         json << "{\"policy\":\"" << policy_to_string(rows[i].policy)

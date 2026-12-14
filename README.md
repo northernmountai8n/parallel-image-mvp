@@ -92,6 +92,7 @@ cmake --build build -j
 - `image_mvp_storage`：自建 Inode 多级目录、跨块读写、删除复用、重启挂载与 `ENOSPC` 回滚；
 - `image_mvp_network`：多用户独立会话、越权拦截、并发提交、实时优先级、管理员终止与重启下载；
 - `image_mvp_extensions`（新增）：`GET /` 托管网页、4 种 Halo 卷积算子逐字节串行校验、动态扩缩容、LRU 命中率对比、整盘备份校验恢复、5 策略真实对比、动态提权/删除回收、以及服务端 `SIGKILL` 崩溃后跳过已提交块增量续跑。
+- `image_mvp_preemption`：单并发原 PID 抢占恢复、四并发中止暂停进程、串行结果和服务指标；
 - `image_mvp_research`：零块/部分/全块恢复、真实错误像素检测、推测竞算两种胜序及任一进程退出/取消、ETA 和五策略原始指标复算。
 
 ### 3. 启动完整 Web 交互系统（C++ 服务端 + HTML 前端）
@@ -117,7 +118,7 @@ cmake --build build -j
 - **LATE-inspired 有界推测（OSDI 2008）**：默认关闭；无原始就绪任务且进程空闲时至多一组竞算；首个成功保存结果唯一提交，落败尝试自然结束后丢弃，不抢占。
 - **真实进程恢复实验**：网页「容错注入与续跑」中可运行零块/部分/全块但未标完成三种实验，专用镜像和独立进程 SIGKILL 后恢复；不终止当前服务。
 - **真实存储写阶段退出**：三个阶段均在专用副本进程中停到精确故障点，由监督进程 SIGKILL，再挂载、fsck 和图像验证。它验证进程崩溃，未验证设备掉电/写重排。
-- **推荐验证入口**：`bash scripts/verify_linux.sh /absolute/path/to/build`。自动选择 CMake/CTest 或 g++ + 同六套 Python 入口，保留日志和源码摘要。
+- **推荐验证入口**：`bash scripts/verify_linux.sh /absolute/path/to/build`。自动选择 CMake/CTest 或 g++ + 同七套 Python 入口，保留日志和源码摘要。
 
 新增接口：`POST /api/admin/research`（`semantic_checks=0|1`、`speculation=0|1`、`threshold_ms=20..5000`、`high_weight=1..16`）；`POST /api/admin/recovery-demo`（`phase=zero|partial|final`）。状态返回研究计数，作业返回首次 ETA、预测样本数、实际耗时与误差。配置为本次运行期实验配置，重启恢复安全默认值。
 
@@ -187,3 +188,11 @@ HTTP 服务依赖单头文件库 [cpp-httplib v0.67.0](https://github.com/yhiros
 ## 局域网答辩演示
 
 [老师扫码上传、电脑查看调度和故障恢复](docs/LAN-demo.md)。可选访客入口单独启动，默认本机模式继续可用。
+
+## 抢占式优先级与服务指标
+
+管理员打开「调度与进程」，关闭推测竞算，选择抢占式优先级（`preemptive`）。保留 4 个并发名额，按 P。普通作业占满名额后，高优图块到达，调度器只在空闲名额不足时暂停正在执行普通图块的 Linux 进程（SIGSTOP，/proc 状态 T）。为高优图块临时增开进程，最多 N 个执行名额和 N 个暂停进程。高优需求下降时用 SIGCONT 恢复原 PID，同一图块的 attempt 不变，回收空闲进程。单块履历应有 dispatch → preempt → resume → commit。持续到达的高优任务可能使普通任务长时间等待。请等任务结束后再切出抢占模式或调整并发数。
+
+默认 `strict_priority` 保持非抢占语义，可用相同输入按 P 对照。A 键综合演示使用默认策略。五策略基准仍只比较原有策略，报告旧数据不包含抢占。这里控制的是应用工作进程，不改变 Linux 内核 CPU 时间片策略。演示延时便于观察，性能测量应关闭延时。
+
+管理员接口 `/api/admin/state` 的 metrics 为当前服务进程统计，重启清零。平均响应时间从新建作业到第一次派发，含输入落盘，不含客户端上传和恢复的历史作业。作业详情 response_ms 为 -1 表示尚无样本。吞吐量为最近 60 秒完成的作业数除以窗口秒数，启动未满 60 秒取实际运行时长。故障次数为执行中进程退出与像素校验错误之和，最终失败作业另计。抢占与恢复单独计数，不算失败或重试。
