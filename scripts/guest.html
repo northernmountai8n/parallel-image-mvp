@@ -19,7 +19,7 @@ progress{accent-color:#00766c;width:100%} [hidden]{display:none} #msg{overflow-w
 <p>请选择非敏感的 JPG 或 PNG。图片会发送到答辩电脑，最长边缩至 384 像素后由 Linux 处理并保存。限 8 MB、2000 万像素。</p>
 <form>
 <label>选择图片<input id="file" type="file" accept="image/png,image/jpeg" required></label>
-<label>处理效果<select id="op"><option value="sobel">Sobel 边缘检测</option><option value="invert">反色</option><option value="grayscale">灰度</option><option value="blur">模糊</option><option value="sharpen">锐化</option><option value="emboss">浮雕</option></select></label>
+<label>处理效果<select id="op"><option value="sobel">Sobel 边缘检测</option><option value="invert">反色</option><option value="grayscale">灰度</option><option value="blur">模糊</option><option value="sharpen">锐化</option><option value="emboss">浮雕</option><option value="rotate90">顺时针旋转 90°</option></select></label>
 <label>优先级<select id="priority"><option value="high">高优先级</option><option value="normal">普通</option></select></label>
 <button>提交到 Linux</button></form>
 <section aria-live="polite"><div id="msg">已打开邀请，请选择图片。</div>

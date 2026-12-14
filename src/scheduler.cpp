@@ -34,7 +34,8 @@ void Scheduler::submit(std::uint32_t id, const Image& input, Operation operation
 
 void Scheduler::submit_partial(std::uint32_t id, const Image& input, Operation operation, Priority priority,
                                const std::vector<bool>& already_committed) {
-    const auto tiles = split_tiles(input, id, operation);
+    const auto [width, height] = output_dimensions(input, operation);
+    const auto tiles = split_tiles({width, height, {}}, id, operation);
     std::vector<bool> committed = already_committed.size() == tiles.size()
         ? already_committed
         : std::vector<bool>(tiles.size(), false);
@@ -311,7 +312,7 @@ void Scheduler::dispatch(const std::function<void()>& after_dispatch) {
             if (delay_overridden_) {
                 next->delay_override_ms = static_cast<std::uint32_t>(delay_.count());
             }
-            if (!pool_.dispatch(worker, extract_tile(jobs_.at(next->job_id).image, *next))) {
+            if (!pool_.dispatch(worker, extract_worker_input(jobs_.at(next->job_id).image, *next))) {
                 queue(jobs_.at(next->job_id).priority).push_front(*next);
                 recover(worker);
                 continue;
@@ -476,12 +477,12 @@ SpeedupBenchmarkReport Scheduler::benchmark_speedup(Operation op, std::uint32_t 
         input.pixels[i] = static_cast<std::uint8_t>((i * 37U + (i / 17U) * 13U + 29U) % 256U);
     }
     const Image reference = process_serial(input, op);
-    const auto headers = split_tiles(input, 1, op);
+    const auto headers = split_tiles(reference, 1, op);
 
     double baseline_ms = 0.0;
     for (std::size_t wcount : {std::size_t{1}, std::size_t{2}, std::size_t{4}, std::size_t{8}}) {
         WorkerPool pool(std::chrono::milliseconds{0}, wcount);
-        Image output{width, height, std::vector<std::uint8_t>(input.pixels.size())};
+        Image output{reference.width, reference.height, std::vector<std::uint8_t>(input.pixels.size())};
 
         const auto t0 = std::chrono::steady_clock::now();
         for (std::size_t r = 0; r < rounds; ++r) {
@@ -493,7 +494,7 @@ SpeedupBenchmarkReport Scheduler::benchmark_speedup(Operation op, std::uint32_t 
                         auto h = pending.front();
                         h.delay_override_ms = 0;
                         pending.pop_front();
-                        if (!pool.dispatch(worker, extract_tile(input, h))) {
+                        if (!pool.dispatch(worker, extract_worker_input(input, h))) {
                             throw std::runtime_error("benchmark worker dispatch failed");
                         }
                     }

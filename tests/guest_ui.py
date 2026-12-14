@@ -1,4 +1,4 @@
-"""Run against a disposable TileOS server with six free job slots."""
+"""Run against a disposable TileOS server with seven free job slots."""
 import io
 import sys
 import threading
@@ -25,9 +25,11 @@ with Demo(('127.0.0.1',0),int(sys.argv[1])) as d:
         page.goto('http://'+d.host+'/#'+d.token)
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         buf=io.BytesIO()
-        Image.new('RGB',(257,129),(30,55,100)).save(buf,'PNG')
+        sample=Image.new('RGB',(257,129),(30,55,100))
+        sample.putpixel((0,128),(190,12,75))
+        sample.save(buf,'PNG')
         page.set_input_files('#file',dict(name='test.png',mimeType='image/png',buffer=buf.getvalue()))
-        for op in ['invert','sobel','grayscale','sharpen','emboss','blur']:
+        for op in ['invert','sobel','grayscale','sharpen','emboss','rotate90','blur']:
             if op=='blur':
                 page.select_option('#priority','normal')
                 buf=io.BytesIO()
@@ -40,7 +42,11 @@ with Demo(('127.0.0.1',0),int(sys.argv[1])) as d:
             with page.expect_download() as dl:
                 page.click('a')
             with Image.open(dl.value.path()) as im:
-                assert im.size==((384,256) if op=="blur" else (257,129))
+                if op=='rotate90':
+                    expected=sample.transpose(Image.Transpose.ROTATE_270)
+                    assert im.size==expected.size and im.convert('RGB').tobytes()==expected.tobytes()
+                else:
+                    assert im.size==((384,256) if op=="blur" else (257,129))
                 if op=='invert':assert im.getpixel((0,0))==(225,200,155)
             print('PASS',op)
         browser.close()

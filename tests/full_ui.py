@@ -78,7 +78,7 @@ async def main():
                 await click('openSubmitDrawer(false)')
                 for sample in ['sunset','circuit','arch']:
                     await click("pickSample('"+sample+"', this)")
-                for op in ['invert','grayscale','blur','sobel','sharpen','emboss']:
+                for op in ['invert','grayscale','blur','sobel','sharpen','rotate90','emboss']:
                     await click("pickOp('"+op+"', this)")
                 await click("pickPrio('high')"); await click("pickPrio('normal')")
                 previous = await page.evaluate('state.jobs.length')
@@ -89,12 +89,14 @@ async def main():
                 await click('boostActiveJob()')
                 await check('boost', "getActiveJob().priority==='high'")
                 await click('togglePauseJob()'); await idle()
-                for op in ['invert','grayscale','blur','sobel','sharpen','emboss']:
+                for op in ['invert','grayscale','blur','sobel','sharpen','rotate90','emboss']:
                     await click('openSubmitDrawer(false)')
                     await click("pickOp('"+op+"', this)")
                     await click('confirmSubmitJob()');await idle()
                     await click('verifyActiveJob()')
                     await check('operator '+op,"document.getElementById('verifyBadge').textContent.includes('0 byte diff')")
+                    if op == 'rotate90':
+                        await check('rotated output dimensions','getActiveJob().width===129 && getActiveJob().height===193')
                 for mode in ['tiles','original','compare']:
                     await click("setCanvasMode('"+mode+"')")
                     await check('canvas '+mode, 'state.canvasMode==='+json.dumps(mode))

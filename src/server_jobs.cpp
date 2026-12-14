@@ -353,10 +353,11 @@ std::uint32_t ServerJobs::submit(const std::string& owner, const std::string& da
     }
     const auto id = newest_ + 1;
     const auto path = job_path(id);
-    Job job{owner, operation, priority, "queued", input.width, input.height, std::move(input),
+    const auto [width, height] = output_dimensions(input, operation);
+    Job job{owner, operation, priority, "queued", width, height, std::move(input),
             {}, {}, 0, false, 0};
     job.output = {job.width, job.height, Bytes(job.input->pixels.size())};
-    for (const auto& header : split_tiles(*job.input, id, operation)) {
+    for (const auto& header : split_tiles(job.output, id, operation)) {
         job.tiles.push_back({header});
     }
     try {

@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 PAGE = Path(__file__).with_name("guest.html").read_bytes()
 NETWORKS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
-SUBMIT = re.compile(r"/submit/(invert|grayscale|blur|sobel|sharpen|emboss)/(normal|high)")
+SUBMIT = re.compile(r"/submit/(invert|grayscale|blur|sobel|sharpen|emboss|rotate90)/(normal|high)")
 
 
 class Demo(ThreadingHTTPServer):

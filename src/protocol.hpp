@@ -22,13 +22,14 @@ enum class Operation : std::uint32_t {
     blur = 3,
     sobel = 4,
     sharpen = 5,
-    emboss = 6
+    emboss = 6,
+    rotate90 = 7
 };
 
 inline bool valid_operation(Operation op) {
     const auto v = static_cast<std::uint32_t>(op);
     return v >= static_cast<std::uint32_t>(Operation::invert) &&
-           v <= static_cast<std::uint32_t>(Operation::emboss);
+           v <= static_cast<std::uint32_t>(Operation::rotate90);
 }
 
 inline std::uint32_t halo_radius(Operation op) {
@@ -51,6 +52,7 @@ inline const char* operation_to_string(Operation op) {
     case Operation::sobel: return "sobel";
     case Operation::sharpen: return "sharpen";
     case Operation::emboss: return "emboss";
+    case Operation::rotate90: return "rotate90";
     }
     return "invert";
 }
@@ -62,6 +64,7 @@ inline bool parse_operation(std::string_view text, Operation& out) {
     if (text == "sobel") { out = Operation::sobel; return true; }
     if (text == "sharpen") { out = Operation::sharpen; return true; }
     if (text == "emboss") { out = Operation::emboss; return true; }
+    if (text == "rotate90") { out = Operation::rotate90; return true; }
     return false;
 }
 

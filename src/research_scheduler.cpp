@@ -135,7 +135,7 @@ void Scheduler::dispatch_speculation() {
     auto& job = jobs_.at(t.job_id);
     t.attempt_id = ++job.attempts.at(t.tile_id);
     t.delay_override_ms = static_cast<std::uint32_t>(delay_.count());
-    if (!pool_.dispatch(*idle, extract_tile(job.image, t))) { recover(*idle); return; }
+    if (!pool_.dispatch(*idle, extract_worker_input(job.image, t))) { recover(*idle); return; }
     if (!observed_assignments_.emplace(idle->pid, t).second)
         throw std::logic_error("semantic rule worker_single_assignment violated");
     job.speculated[t.tile_id] = true;

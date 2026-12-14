@@ -973,6 +973,7 @@
                       <option value="sobel">Sobel (Halo)</option>
                       <option value="blur">Blur 5×5 (Halo)</option>
                       <option value="sharpen">Sharpen (Halo)</option>
+                      <option value="rotate90">顺时针旋转 90°</option>
                       <option value="invert">Invert</option>
                     </select>
                     <button class="btn btn-xs btn-primary" id="runSpeedupBtn" onclick="runRealSpeedupBench()">▶ 实测 1/2/4/8 进程</button>
@@ -1199,6 +1200,7 @@
           <button class="chip-btn" data-op="sobel" onclick="pickOp('sobel', this)">Sobel 边缘 ✦</button>
           <button class="chip-btn" data-op="sharpen" onclick="pickOp('sharpen', this)">锐化 Sharp ✦</button>
           <button class="chip-btn" data-op="emboss" onclick="pickOp('emboss', this)">浮雕 Emboss ✦</button>
+          <button class="chip-btn" data-op="rotate90" onclick="pickOp('rotate90', this)">顺时针旋转 90°</button>
         </div>
       </div>
 
@@ -1329,7 +1331,7 @@
        ========================================================================= */
 
     const TILE_EDGE = 64;
-    const OP_NAMES = { invert:'反色', grayscale:'灰度', blur:'模糊', sobel:'Sobel边缘', sharpen:'锐化', emboss:'浮雕' };
+    const OP_NAMES = { invert:'反色', grayscale:'灰度', blur:'模糊', sobel:'Sobel边缘', sharpen:'锐化', emboss:'浮雕', rotate90:'顺时针旋转 90°' };
     const VIEW_META = {
       workspace: ['画布工作台', '手动提交或按 N 新建 · 点击图块查看单块执行履历 · 按 ? 查看快捷键'],
       scheduler: ['调度与进程', '真实工作进程池、双优先级就绪队列与多 PID 甘特时间线'],
@@ -1470,6 +1472,15 @@
     function runOpLocal(srcImg, tile, op, useHalo = true) {
       const { width: W, height: H, data: src } = srcImg;
       const out = new Uint8ClampedArray(tile.width * tile.height * 4);
+      if (op === 'rotate90') {
+        for (let dy = 0; dy < tile.height; dy++) {
+          for (let dx = 0; dx < tile.width; dx++) {
+            const from = ((H - 1 - tile.x - dx) * W + tile.y + dy) * 4;
+            out.set(src.subarray(from, from + 4), (dy * tile.width + dx) * 4);
+          }
+        }
+        return out;
+      }
       const minX = useHalo ? 0 : tile.x, maxX = useHalo ? W - 1 : tile.x + tile.width - 1;
       const minY = useHalo ? 0 : tile.y, maxY = useHalo ? H - 1 : tile.y + tile.height - 1;
       const at = (x, y) => {
@@ -1822,13 +1833,14 @@
         }
         const id = state.simNextJobId++;
         state.inputImages.set(id, img);
+        const [width, height] = operation === 'rotate90' ? [img.height, img.width] : [img.width, img.height];
         const tiles = []; let idx = 0;
-        for (let y = 0; y < img.height; y += TILE_EDGE) {
-          for (let x = 0; x < img.width; x += TILE_EDGE) {
-            tiles.push({ job:id, tile:idx++, attempt:1, x, y, width:Math.min(TILE_EDGE,img.width-x), height:Math.min(TILE_EDGE,img.height-y), pid:0, status:'waiting' });
+        for (let y = 0; y < height; y += TILE_EDGE) {
+          for (let x = 0; x < width; x += TILE_EDGE) {
+            tiles.push({ job:id, tile:idx++, attempt:1, x, y, width:Math.min(TILE_EDGE,width-x), height:Math.min(TILE_EDGE,height-y), pid:0, status:'waiting' });
           }
         }
-        const job = { id, owner:state.user, status:'queued', priority, operation, width:img.width, height:img.height, total:tiles.length, completed:0, paused:false, _tiles:tiles };
+        const job = { id, owner:state.user, status:'queued', priority, operation, width, height, total:tiles.length, completed:0, paused:false, _tiles:tiles };
         state.jobs.push(job);
         simPushEvt('job_queued', 0, id);
         const q = priority === 'high' ? state.highQ : state.normQ;
@@ -2709,29 +2721,45 @@
       canvas.width = Math.round(job.width * scale); canvas.height = Math.round(job.height * scale);
 
       const origImg = state.inputImages.get(job.id);
-      const origC = document.createElement('canvas'); origC.width = job.width; origC.height = job.height;
-      if (origImg) origC.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(origImg.data), job.width, job.height), 0, 0);
+      const rotating = job.operation === 'rotate90';
+      const origC = document.createElement('canvas');
+      if (origImg) {
+        origC.width = origImg.width;
+        origC.height = origImg.height;
+        origC.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(origImg.data), origImg.width, origImg.height), 0, 0);
+      }
 
       const procC = document.createElement('canvas'); procC.width = job.width; procC.height = job.height;
       const pCtx = procC.getContext('2d');
-      if (origImg) { pCtx.globalAlpha = 0.25; pCtx.drawImage(origC, 0, 0); pCtx.globalAlpha = 1; }
+      if (origImg && !rotating) { pCtx.globalAlpha = 0.25; pCtx.drawImage(origC, 0, 0); pCtx.globalAlpha = 1; }
       for (const t of tiles) {
         const px = state.tilePixels.get(`${job.id}:${t.tile}`);
         if (px && px !== 'loading') pCtx.putImageData(px, t.x, t.y);
       }
 
       ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (state.canvasMode === 'original' && origImg) ctx.drawImage(origC, 0, 0, canvas.width, canvas.height);
+      const drawOriginal = () => {
+        if (!rotating) {
+          ctx.drawImage(origC, 0, 0, canvas.width, canvas.height);
+          return;
+        }
+        const ratio = Math.min(canvas.width / origC.width, canvas.height / origC.height);
+        const w = origC.width * ratio, h = origC.height * ratio;
+        ctx.drawImage(origC, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      };
+      if (state.canvasMode === 'original' && origImg) drawOriginal();
       else if (state.canvasMode === 'compare' && origImg) {
         const sx = Math.round(canvas.width * state.curtainPos);
-        ctx.drawImage(origC, 0, 0, canvas.width, canvas.height);
+        drawOriginal();
+        if (rotating) ctx.clearRect(sx, 0, canvas.width - sx, canvas.height);
         ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, canvas.width - sx, canvas.height); ctx.clip();
         ctx.drawImage(procC, 0, 0, canvas.width, canvas.height); ctx.restore();
       } else {
         ctx.drawImage(procC, 0, 0, canvas.width, canvas.height);
       }
 
-      if (document.getElementById('showGridCheck').checked && state.canvasMode !== 'compare') {
+      if (document.getElementById('showGridCheck').checked && state.canvasMode !== 'compare' &&
+          !(rotating && state.canvasMode === 'original')) {
         for (const t of tiles) {
           const rx = t.x*scale, ry = t.y*scale, rw = t.width*scale, rh = t.height*scale;
           if (t.status === 'waiting') { ctx.fillStyle = 'rgba(15,23,42,0.42)'; ctx.fillRect(rx,ry,rw,rh); }
@@ -2754,7 +2782,7 @@
     }
 
     document.getElementById('tileCanvas').addEventListener('click', (e) => {
-      const job = getActiveJob(); if (!job) return;
+      const job = getActiveJob(); if (!job || (job.operation === 'rotate90' && state.canvasMode === 'original')) return;
       const tiles = state.live ? state.activeTiles : (job._tiles || []);
       const r = e.target.getBoundingClientRect();
       const px = ((e.clientX - r.left)/r.width)*job.width, py = ((e.clientY - r.top)/r.height)*job.height;

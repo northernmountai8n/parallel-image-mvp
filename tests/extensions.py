@@ -129,11 +129,22 @@ def test_extensions(binary, directory, logs):
         )
         require(req_del.code == 200, "DELETE job failed")
 
-    # 3. Server Crash Recovery / Resume (§2.6)
-    crash_disk = directory / "crash.img"
+    # Exercise unchanged and swapped output dimensions across partial recovery.
+    width, height = 257, 193
+    pixels = bytes((i * 19 + 5) % 256 for i in range(width * height * 3))
+    image = ppm(width, height, pixels)
+    rotated = bytearray()
+    for x in range(width):
+        for y in range(height - 1, -1, -1):
+            offset = (y * width + x) * 3
+            rotated.extend(pixels[offset:offset + 3])
+    test_resume(binary, directory, logs, "invert", image, ppm(width, height, bytes(255 - value for value in pixels)))
+    test_resume(binary, directory, logs, "rotate90", image, ppm(height, width, rotated))
+
+
+def test_resume(binary, directory, logs, operation, image, expected):
+    crash_disk = directory / f"crash-{operation}.img"
     subprocess.run([binary, "--fs-init", str(crash_disk), "8"], check=True, timeout=6)
-    big_pixels = bytes((i * 19 + 5) % 256 for i in range(257 * 193 * 3))
-    big_img = ppm(257, 193, big_pixels)
 
     cmd = [binary, "--serve", str(crash_disk), "0", "--delay-ms", "220"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -144,14 +155,13 @@ def test_extensions(binary, directory, logs):
         port = int(re.fullmatch(r"server_ready port=(\d+)\n", proc.stdout.readline())[1])
         c = Client(port)
         c.login("alice")
-        jid = c.submit(big_img, "normal", "invert")
+        jid = c.submit(image, "normal", operation)
 
         def some_committed():
             st = c.json(f"/api/jobs/{jid}")["job"]
             return st if 2 <= st["completed"] < st["total"] else None
 
         mid = eventually(some_committed)
-        require(mid["completed"] >= 2, "expected partial commit before crash")
         proc.send_signal(signal.SIGKILL)
         proc.wait(timeout=5)
     finally:
@@ -159,11 +169,15 @@ def test_extensions(binary, directory, logs):
             proc.kill()
             proc.wait()
 
-    with server(binary, crash_disk, logs / "crash-resume-stderr.log", 20) as port:
+    with server(binary, crash_disk, logs / f"crash-resume-{operation}.log", 20) as port:
         c = Client(port)
         c.login("alice")
         done = wait_done(c, jid)
-        require(done["resumed_skipped"] >= 2, f"expected crash resume to skip committed tiles: {done}")
+        require(done["resumed_skipped"] >= mid["completed"], f"expected crash resume to skip committed tiles: {done}")
+        require((done["width"], done["height"]) == tuple(map(int, expected.split(b"\n", 2)[1].split())),
+                f"wrong persisted output dimensions for {operation}: {done}")
+        require(c.request(f"/api/jobs/{jid}/input") == image, f"{operation} changed the persisted original")
+        require(c.request(f"/api/jobs/{jid}/result") == expected, f"wrong resumed {operation} result")
         verify = c.json(f"/api/jobs/{jid}/verify")
         require(verify["match"] is True and verify["diff_bytes"] == 0,
                 f"resumed job failed serial verification: {verify}")
@@ -175,4 +189,4 @@ if __name__ == "__main__":
     logs.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=logs) as tmp:
         test_extensions(binary, Path(tmp), logs)
-    print("PASS: web UI, Halo convolutions, decision replay, real speedup bench, fsck & crash-stage lab, enforced quota, cross-restart backup restore, server crash resume")
+    print("PASS: web UI, Halo convolutions, decision replay, real speedup bench, fsck & crash-stage lab, enforced quota, cross-restart backup restore, invert and rotation crash resume")

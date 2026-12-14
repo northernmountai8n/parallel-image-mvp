@@ -118,16 +118,23 @@ void write_ppm(const std::string& path, const Image& image) {
     }
 }
 
-std::vector<TileHeader> split_tiles(const Image& image, std::uint32_t job_id,
+std::pair<std::uint32_t, std::uint32_t> output_dimensions(const Image& input, Operation operation) {
+    if (operation == Operation::rotate90) {
+        return {input.height, input.width};
+    }
+    return {input.width, input.height};
+}
+
+std::vector<TileHeader> split_tiles(const Image& output, std::uint32_t job_id,
                                     Operation operation) {
     std::vector<TileHeader> headers;
     const auto radius = halo_radius(operation);
-    for (std::uint32_t y = 0; y < image.height; y += tile_edge) {
-        for (std::uint32_t x = 0; x < image.width; x += tile_edge) {
+    for (std::uint32_t y = 0; y < output.height; y += tile_edge) {
+        for (std::uint32_t x = 0; x < output.width; x += tile_edge) {
             headers.push_back({job_id, static_cast<std::uint32_t>(headers.size()), 1,
                                operation, x, y,
-                               std::min(tile_edge, image.width - x),
-                               std::min(tile_edge, image.height - y),
+                               std::min(tile_edge, output.width - x),
+                               std::min(tile_edge, output.height - y),
                                radius, use_default_delay});
         }
     }
@@ -165,12 +172,38 @@ Tile extract_tile(const Image& image, const TileHeader& header) {
     return tile;
 }
 
+Tile extract_worker_input(const Image& input, const TileHeader& output_header) {
+    if (output_header.operation != Operation::rotate90) {
+        return extract_tile(input, output_header);
+    }
+    // The task header stays in output coordinates. Send the source rectangle in row order.
+    auto source = output_header;
+    source.x = output_header.y;
+    source.y = input.height - output_header.x - output_header.width;
+    std::swap(source.width, source.height);
+    auto tile = extract_tile(input, source);
+    tile.header = output_header;
+    return tile;
+}
+
 void apply_tile_operation(Tile& tile) {
     const auto& h = tile.header;
     const auto r = h.halo;
     const auto pw = h.width + 2 * r;
     const auto& src = tile.pixels;
 
+    if (h.operation == Operation::rotate90) {
+        std::vector<std::uint8_t> out(pixel_bytes(h));
+        for (std::uint32_t y = 0; y < h.height; ++y) {
+            for (std::uint32_t x = 0; x < h.width; ++x) {
+                const auto from = (static_cast<std::size_t>(h.width - 1 - x) * h.height + y) * rgb_channels;
+                const auto to = (static_cast<std::size_t>(y) * h.width + x) * rgb_channels;
+                std::copy_n(src.data() + from, rgb_channels, out.data() + to);
+            }
+        }
+        tile.pixels = std::move(out);
+        return;
+    }
     if (h.operation == Operation::invert && r == 0) {
         for (auto& value : tile.pixels) {
             value = static_cast<std::uint8_t>(255 - value);
@@ -238,7 +271,17 @@ void apply_tile_operation(Tile& tile) {
 }
 
 Image process_serial(const Image& image, Operation operation) {
-    Image output{image.width, image.height, std::vector<std::uint8_t>(image.pixels.size())};
+    const auto [width, height] = output_dimensions(image, operation);
+    Image output{width, height, std::vector<std::uint8_t>(image.pixels.size())};
+    if (operation == Operation::rotate90) {
+        for (std::uint32_t y = 0; y < image.height; ++y) {
+            for (std::uint32_t x = 0; x < image.width; ++x) {
+                std::copy_n(image.pixels.data() + offset(image, x, y), rgb_channels,
+                            output.pixels.data() + offset(output, image.height - 1 - y, x));
+            }
+        }
+        return output;
+    }
     const auto r = halo_radius(operation);
     auto sample = [&](int x, int y, std::size_t c) -> int {
         const auto cx = static_cast<std::uint32_t>(std::max(0, std::min(static_cast<int>(image.width) - 1, x)));
